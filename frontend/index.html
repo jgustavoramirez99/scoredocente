@@ -1173,6 +1173,8 @@
     .lgl-n2 { animation: lgl-nube 34s linear -12s infinite; }
     .lgl-est { animation: lgl-est 2.2s ease-in-out var(--d, 0s) infinite alternate; }
     .lgl-cor { opacity: 0; animation: lgl-cor 5s ease-out var(--d, 5s) infinite; }
+    .laura-foto-carnet.sube { top: auto; bottom: -130px; animation-name: laura-foto-sube; }
+    @keyframes laura-foto-sube { from { transform: translate(0, 0) rotate(var(--r0, -8deg)); opacity: 0; } 6% { opacity: 1; } to { transform: translate(var(--dx, 20px), calc(-100vh - 160px)) rotate(var(--r1, 10deg)); opacity: 1; } }
     .lab-pareja { transform-origin: 160px 240px; animation: lab-sway 5s ease-in-out 4.6s infinite alternate; }
     .lab-gus { animation: lab-gus 4s ease-in-out both; }
     .lab-lau { animation: lab-lau 4s ease-in-out both; }
@@ -5678,11 +5680,19 @@
         panel: {
           badge: "💌 Tu mensajito de tu chico Gus ❤️",
           titulo: "Alerta del sistema: llegó diciembre, y ya solo faltan 12 días para nuestros 3 meses juntos 💕",
-          sub: "Que tengas un lindo martes 💛",
-          luciernagas: true,
-          retrasoTitulo: 8000,
+          sub: "Bienvenido diciembre 🎄 Que tengas un lindo martes 💛",
+          navidad: true,
+          retrasoTitulo: 4500,
           boton: "Gracias ❤️"
-        }
+        },
+        minis: [
+          "Feliz diciembre, mi amor 🎄",
+          "Sistema: Laura = prioridad #1 🚨",
+          "Mi lugar favorito eres tú 💛",
+          "Te debo un abrazo con intereses 🧸",
+          "Qué orgulloso estoy de ti ❤️",
+          "Siempre a tu lado, mi amor"
+        ]
       },
       // Lunes 30: globo aerostatico con corazon que sube (mensajes de los costados normales)
       '2026-11-30': {
@@ -5848,8 +5858,32 @@
     function detenerConstelacionLaura() {
       if (laura_conRaf) { cancelAnimationFrame(laura_conRaf); laura_conRaf = null; }
     }
+    let laura_navidadTimer = null;
+    function iniciarNavidadLaura() {
+      detenerNavidadLaura();
+      const adornos = ['🎄', '🎁', '⭐', '❄️', '🔔', '🎅', '🎄', '🎁'];
+      function brotar() {
+        const overlay = document.getElementById('laura-welcome-overlay');
+        if (!overlay || !overlay.classList.contains('show')) return;
+        const c = document.createElement('span');
+        c.className = 'laura-criatura laura-navidad';
+        c.textContent = adornos[Math.floor(Math.random() * adornos.length)];
+        c.style.left = (Math.random() * 88 + 3) + 'vw';
+        c.style.fontSize = (30 + Math.random() * 18) + 'px';
+        const dur = 9 + Math.random() * 3;
+        c.style.animationDuration = dur + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), dur * 1000 + 200);
+      }
+      brotar();
+      laura_navidadTimer = setInterval(brotar, 1300);
+    }
+    function detenerNavidadLaura() {
+      if (laura_navidadTimer) { clearInterval(laura_navidadTimer); laura_navidadTimer = null; }
+      document.querySelectorAll('.laura-navidad').forEach(el => el.remove());
+    }
     let laura_fotosTimer = null;
-    function iniciarLluviaFotosLaura() {
+    function iniciarLluviaFotosLaura(subir) {
       detenerLluviaFotosLaura();
       const fotos = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'laura-carnet-' + n + '.jpg');
       fotos.forEach(src => { const im = new Image(); im.src = src; });
@@ -5858,7 +5892,7 @@
         const overlay = document.getElementById('laura-welcome-overlay');
         if (!overlay || !overlay.classList.contains('show')) return;
         const d = document.createElement('div');
-        d.className = 'laura-foto-carnet';
+        d.className = 'laura-foto-carnet' + (subir ? ' sube' : '');
         const im = document.createElement('img');
         im.src = fotos[k % fotos.length]; k++;
         im.alt = '';
@@ -6461,7 +6495,8 @@
       if (!LAURA_PANEL_A.conejo) { iniciarCorazonesFlotantesLaura(); iniciarCohetesLaura(); }
       iniciarGatoLaura();
       iniciarCriaturasLaura();
-      if (LAURA_PANEL_A.lluviaFotos) iniciarLluviaFotosLaura();
+      if (LAURA_PANEL_A.lluviaFotos) iniciarLluviaFotosLaura(false);
+      if (LAURA_PANEL_A.navidad) { iniciarLluviaFotosLaura(true); iniciarNavidadLaura(); }
       if (!LAURA_PANEL_A.conejo) iniciarCorazonesGrandesLaura();
       iniciarPastelCumpleLaura();
       explotarConfettiDoradoCumpleLaura();
@@ -6494,6 +6529,7 @@
       detenerFuegosLaura();
       detenerLuciernagasLaura();
       detenerLluviaFotosLaura();
+      detenerNavidadLaura();
       laura_limpiarEscurridizo();
     }
 
