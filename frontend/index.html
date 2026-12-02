@@ -1175,6 +1175,20 @@
     .lgl-cor { opacity: 0; animation: lgl-cor 5s ease-out var(--d, 5s) infinite; }
     .laura-foto-carnet.sube { top: auto; bottom: -130px; animation-name: laura-foto-sube; }
     @keyframes laura-foto-sube { from { transform: translate(0, 0) rotate(var(--r0, -8deg)); opacity: 0; } 6% { opacity: 1; } to { transform: translate(var(--dx, 20px), calc(-100vh - 160px)) rotate(var(--r1, 10deg)); opacity: 1; } }
+    .laura-adv { width: 100%; max-width: 330px; margin: 0 auto 0.4rem; }
+    .laura-adv-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; perspective: 500px; }
+    .laura-adv-d { position: relative; height: 38px; border-radius: 5px; background: #3a3680; }
+    .laura-adv-in { position: absolute; inset: 0; border-radius: 5px; background: #fff1c2; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #8c3b5a; }
+    .laura-adv-f { position: absolute; inset: 0; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff1c2; border: 1px solid #fff1c2; transform-origin: left center; transition: transform 1.1s ease; }
+    .laura-adv-d.r .laura-adv-f { background: #b5384f; }
+    .laura-adv-d.v .laura-adv-f { background: #2c7a58; }
+    .laura-adv-d.esp .laura-adv-f { background: #7a2f6b; }
+    .laura-adv-d.abierta .laura-adv-f { transform: rotateY(-90deg); }
+    .laura-adv-d.pasada .laura-adv-f { transform: rotateY(-90deg); transition: none; }
+    .laura-adv-d.pasada .laura-adv-in { background: #6f6bb8; color: #fff1c2; }
+    .laura-adv-foto { width: 128px; margin: 12px auto 0; padding: 5px 5px 16px; background: #fff; border-radius: 3px; box-shadow: 0 4px 14px rgba(0,0,0,.4); opacity: 0; transform: scale(.4) rotate(-6deg); transform-origin: 50% 0; transition: transform 1.2s cubic-bezier(.2,.8,.3,1), opacity .8s ease; }
+    .laura-adv-foto.on { opacity: 1; transform: scale(1) rotate(-3deg); }
+    .laura-adv-foto img { width: 100%; height: 140px; object-fit: cover; display: block; }
     .lab-pareja { transform-origin: 160px 240px; animation: lab-sway 5s ease-in-out 4.6s infinite alternate; }
     .lab-gus { animation: lab-gus 4s ease-in-out both; }
     .lab-lau { animation: lab-lau 4s ease-in-out both; }
@@ -2486,6 +2500,10 @@
             <div class="laura-welcome-date" id="laura-welcome-date"></div>
             <div class="laura-welcome-badge" id="laura-welcome-badge-a" style="display:none"></div>
             <img class="laura-welcome-photo laura-welcome-photo-panel" id="laura-welcome-photo-a" alt="" style="display:none">
+            <div class="laura-adv" id="laura-adviento-a" style="display:none">
+              <div class="laura-adv-grid" id="laura-adv-grid"></div>
+              <div class="laura-adv-foto" id="laura-adv-foto"><img id="laura-adv-img" alt=""></div>
+            </div>
             <div class="laura-fuegos" id="laura-globo-a" style="display:none">
               <svg viewBox="0 20 320 280" role="img" aria-label="Un globo aerostático con un corazón que sube por el cielo, con un cartel que dice Lau">
                 <defs><clipPath id="lgl-foto"><circle cx="160" cy="132" r="42"/></clipPath><clipPath id="lgl-env"><path d="M160 56 C228 56 238 146 190 198 L130 198 C82 146 92 56 160 56 Z"/></clipPath></defs>
@@ -5570,8 +5588,8 @@
     const LAURA_DIA_HOY = LAURA_DIAS_SEMANA[LAURA_HOY_OBJ.getDay()];
     // Día grande (2 meses): activa pastel con velitas, confeti dorado y corazones/globos
     const LAURA_FECHA_ESPECIAL = '2026-11-13';
-    const LAURA_CUMPLE_HOY = LAURA_FECHA_HOY === LAURA_FECHA_ESPECIAL;
-    const LAURA_NUM_VELITAS = 2; // una velita por cada mes
+    const LAURA_CUMPLE_HOY = LAURA_FECHA_HOY === LAURA_FECHA_ESPECIAL || LAURA_FECHA_HOY === '2026-12-13';
+    const LAURA_NUM_VELITAS = LAURA_FECHA_HOY === '2026-12-13' ? 3 : 2; // una velita por cada mes
     let laura_velitasApagadas = 0;
 
     const LAURA_MENSAJES_POR_FECHA = {
@@ -5796,6 +5814,43 @@
     };
 
     // Mensaje normal (cualquier otro día): el día de la semana sale solo
+    // 🎄 Calendario de adviento (2 al 13 de diciembre): se abre solo la casilla del dia.
+    // foto = numero de laura-adv-N.jpg. Cambia aqui las frases o las fotos de cada dia.
+    const LAURA_ADVIENTO = {
+      2:  { foto: 9, titulo: "Alerta del sistema: se abrió la casilla del 2 de diciembre, y adentro estabas tú 🎁" },
+      3:  { foto: 1, titulo: "Aviso del sistema: se detectó que contigo hasta los jueves brillan como luces de Navidad ✨" },
+      4:  { foto: 2, titulo: "Alerta del sistema: tu sonrisa es el mejor regalo que me dio este año 💕" },
+      5:  { foto: 7, titulo: "Aviso del sistema: ya sé qué quiero para Navidad, y se llama Laura 🎄" },
+      6:  { foto: 5, titulo: "Alerta del sistema: se detectó un abrazo pendiente, con intereses navideños 🧸" },
+      7:  { foto: 4, titulo: "Aviso del sistema: cada día contigo es mi casilla favorita del calendario 💛" },
+      8:  { foto: 8, titulo: "Alerta del sistema: faltan solo 5 días y mi corazón ya no aguanta la emoción 💕" },
+      9:  { foto: 6, titulo: "Aviso del sistema: se detectó que me pones feliz sin necesidad de regalos 🎁" },
+      10: { foto: 3, titulo: "Alerta del sistema: gracias por ser mi hogar, mi compañía y mi lugar favorito 🏠" },
+      11: { foto: 1, titulo: "Aviso del sistema: faltan 2 días, y ya estoy ensayando mi mejor abrazo 🤗" },
+      12: { foto: 9, titulo: "Alerta del sistema: mañana cumplimos 3 meses, y quiero que sepas que eres lo mejor de mi año 💌" },
+      13: { foto: 5, titulo: "Aviso del sistema: ¡hoy cumplimos 3 meses! Gracias por cada día, mi amor ❤️" }
+    };
+    Object.keys(LAURA_ADVIENTO).forEach(k => {
+      const dia = parseInt(k, 10);
+      const clave = '2026-12-' + String(dia).padStart(2, '0');
+      const faltan = 13 - dia;
+      const nombreDia = LAURA_DIAS_SEMANA[new Date(2026, 11, dia).getDay()];
+      const panel = {
+        badge: dia === 13 ? "💌 ¡Feliz mesiversario, mi amor!" : "💌 Tu mensajito de tu chico Gus ❤️",
+        titulo: LAURA_ADVIENTO[dia].titulo,
+        sub: dia === 13 ? "Feliz " + nombreDia + ", y feliz 3 meses 🎉" : (faltan === 1 ? "Falta 1 día para nuestros 3 meses 💕" : "Faltan " + faltan + " días para nuestros 3 meses 💕"),
+        adviento: dia,
+        advFoto: 'laura-adv-' + LAURA_ADVIENTO[dia].foto + '.jpg',
+        retrasoTitulo: 4200,
+        boton: "Gracias, mi amor ❤️"
+      };
+      const entrada = { panel: panel };
+      if (dia === 13) {
+        entrada.minis = ["¡Feliz mesiversario, mi amor! 🎉", "3 meses contigo y los que vengan 💕", "Gracias por quedarte a mi lado 💛", "Contigo todo es mejor 🧸", "Te elegiría una y mil veces ❤️", "Siempre a tu lado, mi amor"];
+      }
+      if (!LAURA_MENSAJES_POR_FECHA[clave]) LAURA_MENSAJES_POR_FECHA[clave] = entrada;
+    });
+
     const LAURA_MENSAJE_NORMAL = {
       panel: {
         badge: "💌 Tu mensajito de tu chico Gus ❤️",
@@ -5857,6 +5912,34 @@
     let laura_conRaf = null;
     function detenerConstelacionLaura() {
       if (laura_conRaf) { cancelAnimationFrame(laura_conRaf); laura_conRaf = null; }
+    }
+    let laura_advTimers = [];
+    function detenerAdvientoLaura() {
+      laura_advTimers.forEach(t => clearTimeout(t));
+      laura_advTimers = [];
+    }
+    function iniciarAdvientoLaura(sufijo, panel) {
+      detenerAdvientoLaura();
+      const cont = document.getElementById('laura-adviento-' + sufijo);
+      if (!cont) return;
+      if (!panel.adviento) { cont.style.display = 'none'; return; }
+      cont.style.display = '';
+      const grid = document.getElementById('laura-adv-grid');
+      const foto = document.getElementById('laura-adv-foto');
+      const img = document.getElementById('laura-adv-img');
+      grid.innerHTML = '';
+      foto.classList.remove('on');
+      img.src = panel.advFoto || '';
+      let puertaHoy = null;
+      for (let n = 2; n <= 13; n++) {
+        const d = document.createElement('div');
+        d.className = 'laura-adv-d ' + (n === 13 ? 'esp' : (n % 2 === 0 ? 'r' : 'v')) + (n < panel.adviento ? ' pasada' : '');
+        d.innerHTML = '<div class="laura-adv-in">' + n + '</div><div class="laura-adv-f">' + (n === 13 ? '❤️' : n) + '</div>';
+        grid.appendChild(d);
+        if (n === panel.adviento) puertaHoy = d;
+      }
+      laura_advTimers.push(setTimeout(() => { if (puertaHoy) puertaHoy.classList.add('abierta'); }, 1200));
+      laura_advTimers.push(setTimeout(() => { foto.classList.add('on'); }, 2400));
     }
     let laura_navidadTimer = null;
     function iniciarNavidadLaura() {
@@ -6103,7 +6186,7 @@
       detenerConstelacionLaura();
       const cont = document.getElementById('laura-const-' + sufijo);
       const card = document.getElementById('laura-welcome-card-' + sufijo);
-      if (card) card.classList.toggle('laura-tema-sueno', !!(panel.constelacion || panel.farolitos || panel.fuegos || panel.luciernagas || panel.conejo || panel.abrazo || panel.globo));
+      if (card) card.classList.toggle('laura-tema-sueno', !!(panel.constelacion || panel.farolitos || panel.fuegos || panel.luciernagas || panel.conejo || panel.abrazo || panel.globo || panel.adviento));
       if (!cont) return;
       if (!panel.constelacion) { cont.style.display = 'none'; return; }
       cont.style.display = '';
@@ -6315,6 +6398,7 @@
       iniciarConstelacionLaura(sufijo, panel);
       iniciarFarolitosLaura(sufijo, panel);
       iniciarFuegosLaura(sufijo, panel);
+      iniciarAdvientoLaura(sufijo, panel);
       iniciarLuciernagasLaura(sufijo, panel);
       { const gb = document.getElementById('laura-globo-' + sufijo); if (gb) gb.style.display = panel.globo ? '' : 'none'; }
       { const ab = document.getElementById('laura-abrazo-' + sufijo); if (ab) ab.style.display = panel.abrazo ? '' : 'none'; }
@@ -6530,6 +6614,7 @@
       detenerLuciernagasLaura();
       detenerLluviaFotosLaura();
       detenerNavidadLaura();
+      detenerAdvientoLaura();
       laura_limpiarEscurridizo();
     }
 
