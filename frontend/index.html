@@ -1199,6 +1199,19 @@
     .laura-nieve { position: fixed; top: -30px; z-index: 10000; color: #fff; pointer-events: none; opacity: .85; animation: laura-nieve-cae linear forwards; }
     @keyframes laura-nieve-cae { 0% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(24px, 50vh) rotate(180deg); } 100% { transform: translate(-16px, 108vh) rotate(360deg); } }
     .laura-adv-foto { width: 128px; margin: 12px auto 0; padding: 5px 5px 16px; background: #fff; border-radius: 3px; box-shadow: 0 4px 14px rgba(0,0,0,.4); opacity: 0; transform: scale(.4) rotate(-6deg); transform-origin: 50% 0; transition: transform 1.2s cubic-bezier(.2,.8,.3,1), opacity .8s ease; }
+    .laura-santa { position: fixed; left: 1.5vw; bottom: 1.5vh; width: 128px; z-index: 10002; pointer-events: none; transform: translateY(130%); transition: transform 1s cubic-bezier(.2,1.3,.4,1); }
+    .laura-santa.on { transform: translateY(0); }
+    .laura-santa svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); animation: laura-santa-baila 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+    .laura-santa .sg-brazo { animation: laura-santa-flex 1.1s ease-in-out infinite; }
+    .laura-santa .sg-brazo-d { animation-delay: .55s; }
+    @keyframes laura-santa-baila { 0%, 100% { transform: rotate(-2deg) scaleY(1); } 50% { transform: rotate(2deg) scaleY(1.02); } }
+    @keyframes laura-santa-flex { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .laura-santa-globo { position: absolute; left: 70%; bottom: 88%; width: 150px; background: #fff; color: #b03060; font-size: 13px; font-weight: 700; text-align: center; padding: 7px 9px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,.3); opacity: 0; transform: scale(.6); transform-origin: 0 100%; transition: opacity .5s, transform .5s; }
+    .laura-santa-globo::after { content: ''; position: absolute; left: 14px; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
+    .laura-santa.on .laura-santa-globo { opacity: 1; transform: scale(1); transition-delay: 1.1s; }
+    @media (max-width: 899px) { .laura-santa { width: 96px; } .laura-santa-globo { width: 120px; font-size: 12px; } }
+    .laura-santa.on.callado .laura-santa-globo { opacity: 0; transform: scale(.6); transition-delay: 0s; }
+    @media (min-width: 900px) { .laura-santa { width: 170px; left: 3vw; } }
     .laura-adv-foto::before { content: '🎀'; position: absolute; top: -13px; left: -11px; font-size: 26px; transform: rotate(-18deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
     .laura-adv-foto::after { content: '🎄'; position: absolute; bottom: -8px; right: -10px; font-size: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
     .laura-adv-foto { position: relative; }
@@ -5983,6 +5996,36 @@
       if (laura_nieveTimer) { clearInterval(laura_nieveTimer); laura_nieveTimer = null; }
       document.querySelectorAll('.laura-nieve').forEach(el => el.remove());
     }
+    let laura_santaTimers = [];
+    const LAURA_SANTA_FRASES = ["¡Ho ho ho, mi amor! 🎅", "¡Santa Gus te saluda! 💪", "Me puse fuerte por ti 💪❤️", "Tu Papá Noel favorito 🎅", "¡Ho ho ho! Te traigo mi cariño 🎁", "Con músculo y con amor 💪💕"];
+    function iniciarSantaLaura(dia) {
+      detenerSantaLaura();
+      const el = document.createElement('div');
+      el.className = 'laura-santa';
+      const frase = dia === 13 ? '¡Feliz mesiversario, mi amor! 🎉' : LAURA_SANTA_FRASES[dia % LAURA_SANTA_FRASES.length];
+      const brazo = '<g class="sg-brazo %C"><path d="M70 178 L30 175 L32 120" stroke="#d64045" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="62" cy="176" rx="19" ry="17" fill="#d64045"/><ellipse cx="36" cy="150" rx="18" ry="23" fill="#e5565a"/><rect x="14" y="160" width="36" height="9" rx="4" fill="#fff"/><circle cx="32" cy="106" r="14" fill="#fff"/></g>';
+      el.innerHTML = '<div class="laura-santa-globo">' + frase + '</div>' +
+        '<svg viewBox="0 0 220 345" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M72 240 L106 240 L102 312 L66 312 Z" fill="#d64045"/><path d="M114 240 L148 240 L154 312 L118 312 Z" fill="#d64045"/>' +
+        '<ellipse cx="82" cy="278" rx="19" ry="15" fill="#e5565a"/><ellipse cx="138" cy="278" rx="19" ry="15" fill="#e5565a"/>' +
+        '<path d="M58 308 L106 308 L106 338 L52 338 Q50 322 58 308 Z" fill="#222"/><path d="M114 308 L162 308 Q170 322 168 338 L114 338 Z" fill="#222"/>' +
+        '<path d="M60 322 H104 M60 330 H104 M116 322 H160 M116 330 H160" stroke="#bbb" stroke-width="2"/>' +
+        '<path d="M62 166 Q110 150 158 166 L150 236 L70 236 Z" fill="#d64045"/>' +
+        '<rect x="68" y="228" width="84" height="15" fill="#222"/><rect x="102" y="226" width="16" height="19" rx="2" fill="#f5c542"/><rect x="106" y="231" width="8" height="9" fill="#222"/>' +
+        brazo.replace('%C', 'sg-brazo-i') + '<g transform="translate(220,0) scale(-1,1)">' + brazo.replace('%C', 'sg-brazo-d') + '</g>' +
+        '<image href="laura-santa-gus.png" x="68" y="40" width="84" height="120" preserveAspectRatio="xMidYMid slice"/>' +
+        '<path d="M70 140 Q110 152 150 140 Q154 192 110 226 Q66 192 70 140 Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/>' +
+        '<circle cx="68" cy="136" r="9" fill="#fff"/><circle cx="152" cy="136" r="9" fill="#fff"/>' +
+        '<path d="M62 62 Q66 12 118 8 Q152 6 176 40 L160 62 Z" fill="#c9302c"/><rect x="56" y="56" width="108" height="19" rx="9" fill="#fff"/><circle cx="176" cy="42" r="11" fill="#fff"/>' +
+        '</svg>';
+      document.body.appendChild(el);
+      laura_santaTimers.push(setTimeout(() => el.classList.add('on'), 5200));
+      laura_santaTimers.push(setTimeout(() => el.classList.add('callado'), 10500));
+    }
+    function detenerSantaLaura() {
+      laura_santaTimers.forEach(t => clearTimeout(t)); laura_santaTimers = [];
+      document.querySelectorAll('.laura-santa').forEach(e => e.remove());
+    }
     let laura_navidadTimer = null;
     function iniciarNavidadLaura() {
       detenerNavidadLaura();
@@ -6624,6 +6667,7 @@
       if (LAURA_PANEL_A.lluviaFotos) iniciarLluviaFotosLaura(false);
       if (LAURA_PANEL_A.navidad) { iniciarLluviaFotosLaura(true); iniciarNavidadLaura(); }
       if (LAURA_PANEL_A.adviento && LAURA_PANEL_A.adviento !== 13) iniciarNieveLaura();
+      if (LAURA_PANEL_A.adviento) iniciarSantaLaura(LAURA_PANEL_A.adviento);
       if (!LAURA_PANEL_A.conejo) iniciarCorazonesGrandesLaura();
       iniciarPastelCumpleLaura();
       explotarConfettiDoradoCumpleLaura();
@@ -6659,6 +6703,7 @@
       detenerNavidadLaura();
       detenerAdvientoLaura();
       detenerNieveLaura();
+      detenerSantaLaura();
       laura_limpiarEscurridizo();
     }
 
