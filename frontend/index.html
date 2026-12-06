@@ -5852,7 +5852,7 @@
       4:  { foto: 2, titulo: "Alerta del sistema: tu sonrisa es el mejor regalo que me dio este año 💕" },
       5:  { foto: 7, titulo: "Aviso del sistema: ya sé qué quiero para Navidad, y se llama Laura 🎄" },
       6:  { foto: 5, titulo: "Alerta del sistema: se detectó un abrazo pendiente, con intereses navideños 🧸" },
-      7:  { foto: 4, titulo: "Aviso del sistema: cada día contigo es mi casilla favorita del calendario 💛" },
+      7:  { foto: 4, titulo: "Alerta del sistema: faltan 6 días para nuestros 3 meses, y ya los estoy contando con una sonrisa 🎄", sub: "Feliz lunes, mi amor 💕" },
       8:  { foto: 8, titulo: "Alerta del sistema: faltan solo 5 días y mi corazón ya no aguanta la emoción 💕" },
       9:  { foto: 6, titulo: "Aviso del sistema: se detectó que me pones feliz sin necesidad de regalos 🎁" },
       10: { foto: 3, titulo: "Alerta del sistema: gracias por ser mi hogar, mi compañía y mi lugar favorito 🏠" },
@@ -5868,7 +5868,7 @@
       const panel = {
         badge: dia === 13 ? "💌 ¡Feliz mesiversario, mi amor!" : "💌 Tu mensajito de tu chico Gus ❤️",
         titulo: LAURA_ADVIENTO[dia].titulo,
-        sub: dia === 13 ? "Feliz " + nombreDia + ", y feliz 3 meses 🎉" : (faltan === 1 ? "Falta 1 día para nuestros 3 meses 💕" : "Faltan " + faltan + " días para nuestros 3 meses 💕"),
+        sub: LAURA_ADVIENTO[dia].sub || (dia === 13 ? "Feliz " + nombreDia + ", y feliz 3 meses 🎉" : (faltan === 1 ? "Falta 1 día para nuestros 3 meses 💕" : "Faltan " + faltan + " días para nuestros 3 meses 💕")),
         adviento: dia,
         advFoto: 'laura-adv-' + LAURA_ADVIENTO[dia].foto + '.jpg',
         retrasoTitulo: 4200,
@@ -6046,10 +6046,14 @@
       brotar();
       laura_navidadTimer = setInterval(brotar, 1300);
     }
+    //Esta funcion sirve para poder detener la animacion de navidad cuando
+    // se cierra el panel de mensajes y no quede corriendo en segundo plano.
     function detenerNavidadLaura() {
       if (laura_navidadTimer) { clearInterval(laura_navidadTimer); laura_navidadTimer = null; }
       document.querySelectorAll('.laura-navidad').forEach(el => el.remove());
     }
+    // Esta funcion busca codificar la mejor manera de hacer una lluvia de fotos tamaño carnet
+    // que caen despacio y se van subiendo (subir = true) o bajando (subir = false)
     let laura_fotosTimer = null;
     function iniciarLluviaFotosLaura(subir) {
       detenerLluviaFotosLaura();
@@ -6079,6 +6083,8 @@
       setTimeout(caer, 1100);
       laura_fotosTimer = setInterval(caer, 1000);
     }
+    // Esta funcion sirve para poder detener la animacion de la lluvia de fotos cuando
+    // se cierra el panel de mensajes y no se puede quedar corriendo en segundo plano
     function detenerLluviaFotosLaura() {
       if (laura_fotosTimer) { clearInterval(laura_fotosTimer); laura_fotosTimer = null; }
       document.querySelectorAll('.laura-foto-carnet').forEach(el => el.remove());
@@ -6152,6 +6158,8 @@
     function detenerFuegosLaura() {
       if (laura_fuegosRaf) { cancelAnimationFrame(laura_fuegosRaf); laura_fuegosRaf = null; }
     }
+    // Esta funcion sirve para poder tener un control de la animacion de los fuegos artificiales,
+    // para poder detenerla cuando se cierra el panel de mensajes y no quede corriendo en segundo plano.
     function iniciarFuegosLaura(sufijo, panel) {
       detenerFuegosLaura();
       const cont = document.getElementById('laura-fuegos-' + sufijo);
