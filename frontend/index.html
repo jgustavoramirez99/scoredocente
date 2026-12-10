@@ -5997,26 +5997,32 @@
       document.querySelectorAll('.laura-nieve').forEach(el => el.remove());
     }
     let laura_santaTimers = [];
-    const LAURA_SANTA_FRASES = ["¡Ho ho ho, mi amor! 🎅", "¡Santa Gus te saluda! 💪", "Me puse fuerte por ti 💪❤️", "Tu Papá Noel favorito 🎅", "¡Ho ho ho! Te traigo mi cariño 🎁", "Con músculo y con amor 💪💕"];
+    const LAURA_SANTA_FRASES = ["¡Hola, mi amor! 🐰", "Conejo Gus a tu servicio 🐰💪", "Te cuido con todo mi cariño 🐰💕", "Saltando a darte un abrazo 🤗", "Tu conejito favorito 🐰❤️", "Con orejitas y con amor 🐰💕"];
     function iniciarSantaLaura(dia) {
       detenerSantaLaura();
       const el = document.createElement('div');
       el.className = 'laura-santa';
       const frase = dia === 13 ? '¡Feliz mesiversario, mi amor! 🎉' : LAURA_SANTA_FRASES[dia % LAURA_SANTA_FRASES.length];
-      const brazo = '<g class="sg-brazo %C"><path d="M70 178 L30 175 L32 120" stroke="#d64045" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="62" cy="176" rx="19" ry="17" fill="#d64045"/><ellipse cx="36" cy="150" rx="18" ry="23" fill="#e5565a"/><rect x="14" y="160" width="36" height="9" rx="4" fill="#fff"/><circle cx="32" cy="106" r="14" fill="#fff"/></g>';
+      const G = '#a3a3ad', G2 = '#b8b8c2';
+      const brazo = '<g class="sg-brazo %C"><path d="M70 178 L30 175 L32 120" stroke="' + G + '" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="62" cy="176" rx="19" ry="17" fill="' + G + '"/><ellipse cx="36" cy="150" rx="18" ry="23" fill="' + G2 + '"/><circle cx="32" cy="106" r="14" fill="#fff"/><circle cx="32" cy="106" r="6" fill="#ffc9d6"/></g>';
       el.innerHTML = '<div class="laura-santa-globo">' + frase + '</div>' +
         '<svg viewBox="0 0 220 345" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M72 240 L106 240 L102 312 L66 312 Z" fill="#d64045"/><path d="M114 240 L148 240 L154 312 L118 312 Z" fill="#d64045"/>' +
-        '<ellipse cx="82" cy="278" rx="19" ry="15" fill="#e5565a"/><ellipse cx="138" cy="278" rx="19" ry="15" fill="#e5565a"/>' +
-        '<path d="M58 308 L106 308 L106 338 L52 338 Q50 322 58 308 Z" fill="#222"/><path d="M114 308 L162 308 Q170 322 168 338 L114 338 Z" fill="#222"/>' +
-        '<path d="M60 322 H104 M60 330 H104 M116 322 H160 M116 330 H160" stroke="#bbb" stroke-width="2"/>' +
-        '<path d="M62 166 Q110 150 158 166 L150 236 L70 236 Z" fill="#d64045"/>' +
-        '<rect x="68" y="228" width="84" height="15" fill="#222"/><rect x="102" y="226" width="16" height="19" rx="2" fill="#f5c542"/><rect x="106" y="231" width="8" height="9" fill="#222"/>' +
+        '<ellipse cx="170" cy="250" rx="18" ry="18" fill="#fff"/>' +
+        '<path d="M72 240 L106 240 L102 312 L66 312 Z" fill="' + G + '"/><path d="M114 240 L148 240 L154 312 L118 312 Z" fill="' + G + '"/>' +
+        '<ellipse cx="82" cy="278" rx="19" ry="15" fill="' + G2 + '"/><ellipse cx="138" cy="278" rx="19" ry="15" fill="' + G2 + '"/>' +
+        '<ellipse cx="78" cy="326" rx="32" ry="14" fill="' + G2 + '"/><ellipse cx="142" cy="326" rx="32" ry="14" fill="' + G2 + '"/>' +
+        '<circle cx="62" cy="324" r="4" fill="#ffc9d6"/><circle cx="76" cy="328" r="4" fill="#ffc9d6"/><circle cx="90" cy="324" r="4" fill="#ffc9d6"/>' +
+        '<circle cx="130" cy="324" r="4" fill="#ffc9d6"/><circle cx="144" cy="328" r="4" fill="#ffc9d6"/><circle cx="158" cy="324" r="4" fill="#ffc9d6"/>' +
+        '<path d="M62 166 Q110 150 158 166 L150 242 L70 242 Z" fill="' + G + '"/>' +
+        '<ellipse cx="110" cy="205" rx="30" ry="38" fill="#f4f1f1"/>' +
+        '<path d="M96 176 Q110 192 124 176" stroke="#fff" stroke-width="0" fill="none"/>' +
         brazo.replace('%C', 'sg-brazo-i') + '<g transform="translate(220,0) scale(-1,1)">' + brazo.replace('%C', 'sg-brazo-d') + '</g>' +
-        '<image href="laura-santa-gus.png" x="68" y="40" width="84" height="120" preserveAspectRatio="xMidYMid slice"/>' +
-        '<path d="M70 140 Q110 152 150 140 Q154 192 110 226 Q66 192 70 140 Z" fill="#fff" stroke="#ddd" stroke-width="1.5"/>' +
-        '<circle cx="68" cy="136" r="9" fill="#fff"/><circle cx="152" cy="136" r="9" fill="#fff"/>' +
-        '<path d="M62 62 Q66 12 118 8 Q152 6 176 40 L160 62 Z" fill="#c9302c"/><rect x="56" y="56" width="108" height="19" rx="9" fill="#fff"/><circle cx="176" cy="42" r="11" fill="#fff"/>' +
+        '<ellipse cx="82" cy="22" rx="17" ry="46" fill="' + G + '" transform="rotate(-10 82 60)"/><ellipse cx="82" cy="24" rx="8" ry="34" fill="#ffc9d6" transform="rotate(-10 82 60)"/>' +
+        '<ellipse cx="138" cy="22" rx="17" ry="46" fill="' + G + '" transform="rotate(12 138 60)"/><ellipse cx="138" cy="24" rx="8" ry="34" fill="#ffc9d6" transform="rotate(12 138 60)"/>' +
+        '<path d="M64 60 Q110 36 156 60 L152 78 Q110 62 68 78 Z" fill="' + G + '"/>' +
+        '<image href="laura-santa-gus.png" x="68" y="48" width="84" height="120" preserveAspectRatio="xMidYMid slice"/>' +
+        '<ellipse cx="110" cy="152" rx="10" ry="7" fill="#ffb3c6"/><path d="M110 152 V160 M110 160 Q104 166 98 162 M110 160 Q116 166 122 162" stroke="#d66a85" stroke-width="2" fill="none"/>' +
+        '<path d="M62 150 L40 144 M62 156 L38 158 M158 150 L180 144 M158 156 L182 158" stroke="#fff" stroke-width="2" opacity=".85"/>' +
         '</svg>';
       document.body.appendChild(el);
       laura_santaTimers.push(setTimeout(() => el.classList.add('on'), 5200));
