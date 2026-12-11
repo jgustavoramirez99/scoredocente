@@ -11263,12 +11263,14 @@ async function guardarEvaluacionTutor() {
     // Leídas de las fotos del examen físico: el director debe confirmarlas con la clave oficial.
     const EXAMENES_CLAVE_SUGERIDA_GRADO = {
       'Comprensión Lectora (IV Bimestre)': {
-        '1ro Primaria': {1:'C',2:'A',3:'B',4:'B',5:'A',6:'C',7:'A',8:'B',9:'A',10:'A',11:'C',12:'B',13:'C',14:'A',15:'A',16:'A',17:'B',18:'B',19:'C',20:'C'}
+        '1ro Primaria': {1:'C',2:'A',3:'B',4:'B',5:'A',6:'C',7:'A',8:'B',9:'A',10:'A',11:'C',12:'B',13:'C',14:'A',15:'A',16:'A',17:'B',18:'B',19:'C',20:'C'},
+        '2do Primaria': {1:'B',2:'A',3:'B',4:'A',5:'A',6:'A',7:'A',8:'B',9:'B',10:'A',11:'A',12:'B',13:'B',14:'B',15:'A',16:'A',17:'C',18:'B',19:'B',20:'C',21:'A'}
       }
     };
     const EXAMENES_CLAVE_DUDAS_GRADO = {
       'Comprensión Lectora (IV Bimestre)': {
-        '1ro Primaria': { 9: 'Dudosa: el texto dice que a Alonso le gusta jugar pelota y también ayudar a su mamá, así que podría ser A o C. Confírmala con la clave oficial.' }
+        '1ro Primaria': { 9: 'Dudosa: el texto dice que a Alonso le gusta jugar pelota y también ayudar a su mamá, así que podría ser A o C. Confírmala con la clave oficial.' },
+        '2do Primaria': { 5: 'Pregunta ABIERTA (se responde escribiendo): la clave A significa respuesta bien hecha. La auxiliar digita A si la profesora la calificó correcta y B si incorrecta.', 7: 'Dudosa: A (hierba que crece en frío) y C (hojas duras y rígidas, forma circular) son ciertas según el texto. Confirma con la clave oficial.', 10: 'Pregunta ABIERTA (se responde escribiendo): la clave A significa respuesta bien hecha. La auxiliar digita A si la profesora la calificó correcta y B si incorrecta. (Aquí la respuesta esperada es SÍ.)', 15: 'Dudosa: el texto no dice claramente cómo era el gallo; puse A (astuto) porque engaña al zorro, pero podría ser otra. Confirma con la clave oficial.', 16: 'Pregunta ABIERTA (se responde escribiendo): la clave A significa respuesta bien hecha. La auxiliar digita A si la profesora la calificó correcta y B si incorrecta.', 19: 'Dudosa: puse B (prepara una torta) porque Pilar les enseñará la receta; podría ser A (comer pan con tomate y queso). Confirma con la clave oficial.', 21: 'Pregunta ABIERTA (se responde escribiendo): la clave A significa respuesta bien hecha. La auxiliar digita A si la profesora la calificó correcta y B si incorrecta.' }
       }
     };
     const EXAMENES_CLAVE_DUDAS = {
