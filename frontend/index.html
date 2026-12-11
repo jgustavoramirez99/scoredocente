@@ -12448,6 +12448,21 @@ async function guardarEvaluacionTutor() {
     // ══════════════════════════════════════════════════════════════════
     //  CLAVE DE EXÁMENES (Director: configurar la respuesta correcta)
     // ══════════════════════════════════════════════════════════════════
+    // salones.grado no tiene formato fijo: se arma la clave '1ro Primaria', '3ro Secundaria'...
+    // a partir del número de grado y del nivel (columna nivel, grado o nombre).
+    function claveGradoSalon(s) {
+      const pal = { primero: 1, primer: 1, segundo: 2, tercero: 3, tercer: 3, cuarto: 4, quinto: 5, sexto: 6 };
+      const g = String(s.grado || '').toLowerCase();
+      const nm = String(s.nombre || '').toLowerCase();
+      let num = null;
+      const m = g.match(/\d+/) || nm.match(/\d+/);
+      if (m) num = parseInt(m[0], 10);
+      else { for (const w in pal) { if (g.includes(w) || nm.includes(w)) { num = pal[w]; break; } } }
+      const txt = [s.nivel, s.grado, s.nombre].map(x => String(x || '').toLowerCase()).join(' ');
+      const niv = /secundaria/.test(txt) ? 'Secundaria' : (/primaria/.test(txt) ? 'Primaria' : '');
+      const ord = { 1: '1ro', 2: '2do', 3: '3ro', 4: '4to', 5: '5to', 6: '6to' };
+      return (num && niv && ord[num]) ? ord[num] + ' ' + niv : '';
+    }
     async function cargarSelectsClaveDirector() {
       const salonSelect = document.getElementById('clave-salon-select');
       if (!salonSelect.dataset.cargado) {
@@ -12456,7 +12471,7 @@ async function guardarEvaluacionTutor() {
           const res = await fetch('/api/alumnos/salones', { headers });
           const salones = await res.json();
           salonSelect.innerHTML = '<option value="">Selecciona un salón...</option>' +
-            salones.map(s => `<option value="${s.id}" data-grado="${(s.grado || '').replace(/"/g, '')}">${s.nombre}</option>`).join('');
+            salones.map(s => `<option value="${s.id}" data-grado="${claveGradoSalon(s)}">${s.nombre}</option>`).join('');
           salonSelect.dataset.cargado = '1';
         } catch (err) { console.error('Error cargando salones (clave):', err); }
       }

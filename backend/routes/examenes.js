@@ -66,6 +66,24 @@ function nivelVacio() {
 // - Exámenes por puntaje (IV Bimestre): el máximo depende del grado (1.º–3.º de
 //   primaria hasta 21 preguntas, resto 25) y el total REAL lo define la clave del
 //   salón: preguntas seguidas 1..N con su letra, sin huecos.
+// salones.grado no tiene un formato fijo ("1", "1ro", "Primero"...) y el nivel
+// puede venir en otra columna o dentro del nombre, así que se interpreta con
+// tolerancia: número de grado (1-6) y nivel ('primaria' | 'secundaria').
+function interpretarGradoSalon(grado, nivel, nombre) {
+  const palabras = { primero: 1, primer: 1, segundo: 2, tercero: 3, tercer: 3, cuarto: 4, quinto: 5, sexto: 6 };
+  const g = String(grado || '').toLowerCase();
+  const n = String(nombre || '').toLowerCase();
+  let numero = null;
+  const m = g.match(/\d+/) || n.match(/\d+/);
+  if (m) numero = parseInt(m[0], 10);
+  else {
+    for (const w in palabras) { if (g.includes(w) || n.includes(w)) { numero = palabras[w]; break; } }
+  }
+  const texto = [nivel, grado, nombre].map(x => String(x || '').toLowerCase()).join(' ');
+  const nv = /secundaria/.test(texto) ? 'secundaria' : (/primaria/.test(texto) ? 'primaria' : null);
+  return { numero, nivel: nv };
+}
+
 async function configSalon(salon_id, curso) {
   const base = configExamen(curso);
   const claveRes = await db.query(
@@ -77,9 +95,10 @@ async function configSalon(salon_id, curso) {
     const completa = claveRes.rows.length === base.total && claveRes.rows.every(f => f.respuesta_correcta);
     return { ...base, max: base.total, completa };
   }
-  const salonRes = await db.query('SELECT grado FROM salones WHERE id = $1', [salon_id]);
-  const grado = salonRes.rows[0] ? String(salonRes.rows[0].grado || '') : '';
-  const primariaBaja = /^\s*(1ro|2do|3ro|1er|1\.?º|2\.?º|3\.?º|primero|segundo|tercero)\b.*primaria/i.test(grado);
+  const salonRes = await db.query('SELECT grado, nivel, nombre FROM salones WHERE id = $1', [salon_id]);
+  const fila = salonRes.rows[0] || {};
+  const { numero, nivel } = interpretarGradoSalon(fila.grado, fila.nivel, fila.nombre);
+  const primariaBaja = nivel === 'primaria' && numero >= 1 && numero <= 3;
   const max = primariaBaja ? 21 : 25;
   const letras = primariaBaja ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D', 'E'];
   let n = 0;
