@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../db');
 const { verificarToken } = require('./auth');
 const { registrarAuditoria } = require('../utils/auditoria');
+const { configExamen, CURSO_COMPRENSION_BIMESTRE } = require('../utils/examenesConfig');
 
 // Quién puede digitar las respuestas de los alumnos (la auxiliar, como pidió Gustavo)
 const ROLES_RESPUESTAS = ['auxiliar'];
@@ -27,7 +28,10 @@ function permitirRoles(...rolesPermitidos) {
 const CURSOS = [
   'Razonamiento Matemático', 'Geometría', 'Álgebra', 'Trigonometría', 'Aritmética',
   // Cursos de letras (mismo formato: 25 preguntas, 10 básico + 10 intermedio + 5 avanzado)
-  'Lenguaje', 'Literatura', 'Razonamiento Verbal'
+  'Lenguaje', 'Literatura', 'Razonamiento Verbal',
+  // Examen del IV Bimestre: 20 preguntas, alternativas A–C, se califica por puntaje
+  // (ver utils/examenesConfig.js). El diagnóstico no cambia.
+  CURSO_COMPRENSION_BIMESTRE
 ];
 const LETRAS_VALIDAS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -37,6 +41,13 @@ function nivelDePregunta(n) {
   if (n >= 11 && n <= 20) return 'INTERMEDIO';
   if (n >= 21 && n <= 25) return 'AVANZADO';
   return null;
+}
+// Nivel de una pregunta según el curso: el diagnóstico usa básico/intermedio/avanzado;
+// los exámenes por puntaje (IV Bimestre) usan un único nivel 'GENERAL'.
+function nivelPreguntaCurso(n, curso, max) {
+  const cfg = configExamen(curso);
+  if (cfg.modo === 'puntaje') return (n >= 1 && n <= (max || cfg.total)) ? 'GENERAL' : null;
+  return nivelDePregunta(n);
 }
 // % mínimo para aprobar cada nivel (AVANZADO = literal 1 de 5 = 20%)
 const UMBRAL_NIVEL = { BASICO: 0.8, INTERMEDIO: 0.5, AVANZADO: 0.2 };
@@ -50,12 +61,39 @@ function nivelVacio() {
 // Resuelve si la clave de un salón+curso está completa y, si lo está, si ya fue
 // aprobada por el Gerente General. Se usa tanto para mostrar el estado en pantalla
 // como para bloquear el guardado de respuestas de alumnos mientras no esté aprobada.
-async function obtenerEstadoClave(salon_id, curso) {
+// Configuración efectiva de un examen para un salón concreto.
+// - Diagnóstico: siempre 25 preguntas (A–E).
+// - Exámenes por puntaje (IV Bimestre): el máximo depende del grado (1.º–3.º de
+//   primaria hasta 21 preguntas, resto 25) y el total REAL lo define la clave del
+//   salón: preguntas seguidas 1..N con su letra, sin huecos.
+async function configSalon(salon_id, curso) {
+  const base = configExamen(curso);
   const claveRes = await db.query(
-    'SELECT respuesta_correcta FROM examenes_clave WHERE salon_id = $1 AND curso = $2',
+    'SELECT pregunta, respuesta_correcta FROM examenes_clave WHERE salon_id = $1 AND curso = $2',
     [salon_id, curso]
   );
-  const completa = claveRes.rows.length === 25 && claveRes.rows.every(f => f.respuesta_correcta);
+  const conLetra = new Set(claveRes.rows.filter(f => f.respuesta_correcta).map(f => Number(f.pregunta)));
+  if (base.modo !== 'puntaje') {
+    const completa = claveRes.rows.length === base.total && claveRes.rows.every(f => f.respuesta_correcta);
+    return { ...base, max: base.total, completa };
+  }
+  const salonRes = await db.query('SELECT grado FROM salones WHERE id = $1', [salon_id]);
+  const grado = salonRes.rows[0] ? String(salonRes.rows[0].grado || '') : '';
+  const primariaBaja = /^\s*(1ro|2do|3ro|1er|1\.?º|2\.?º|3\.?º|primero|segundo|tercero)\b.*primaria/i.test(grado);
+  const max = primariaBaja ? 21 : 25;
+  const letras = primariaBaja ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D', 'E'];
+  let n = 0;
+  while (conLetra.has(n + 1)) n++;
+  const completa = n >= 1 && n <= max && conLetra.size === n;
+  return { ...base, letras, max, total: n, completa };
+}
+
+// Resuelve si la clave de un salón+curso está completa y, si lo está, si ya fue
+// aprobada por el Gerente General. Se usa tanto para mostrar el estado en pantalla
+// como para bloquear el guardado de respuestas de alumnos mientras no esté aprobada.
+async function obtenerEstadoClave(salon_id, curso) {
+  const cfg = await configSalon(salon_id, curso);
+  const completa = cfg.completa;
   const estadoRes = await db.query(
     'SELECT aprobada, aprobada_por, aprobada_en FROM examenes_clave_estado WHERE salon_id = $1 AND curso = $2',
     [salon_id, curso]
@@ -65,6 +103,8 @@ async function obtenerEstadoClave(salon_id, curso) {
   return {
     completa,
     aprobada,
+    total: cfg.total,
+    config: cfg,
     aprobada_por: aprobada ? estado.aprobada_por : null,
     aprobada_en: aprobada ? estado.aprobada_en : null
   };
@@ -93,6 +133,7 @@ router.get('/clave', verificarToken, permitirRoles(...ROLES_CLAVE), async (req, 
     const filas = result.rows;
     const estado = await obtenerEstadoClave(salon_id, curso);
     res.json({
+      config: estado.config,
       preguntas: filas,
       completa: estado.completa,
       aprobada: estado.aprobada,
@@ -111,12 +152,14 @@ router.put('/clave/lote', verificarToken, permitirRoles(...ROLES_CLAVE), async (
   if (!salon_id || !curso || !Array.isArray(respuestas) || respuestas.length === 0) {
     return res.status(400).json({ error: 'salon_id, curso y respuestas[] son requeridos' });
   }
+  let cfg;
+  try { cfg = await configSalon(salon_id, curso); } catch (e) { return res.status(500).json({ error: 'Error al leer la configuración del examen' }); }
   for (const r of respuestas) {
     const pregunta = Number(r.pregunta);
-    if (!Number.isInteger(pregunta) || pregunta < 1 || pregunta > 25) {
+    if (!Number.isInteger(pregunta) || pregunta < 1 || pregunta > cfg.max) {
       return res.status(400).json({ error: `Pregunta inválida: ${r.pregunta}` });
     }
-    if (r.respuesta_correcta && !LETRAS_VALIDAS.includes(r.respuesta_correcta)) {
+    if (r.respuesta_correcta && !cfg.letras.includes(r.respuesta_correcta)) {
       return res.status(400).json({ error: `Respuesta inválida en la pregunta ${pregunta}: ${r.respuesta_correcta}` });
     }
   }
@@ -126,7 +169,7 @@ router.put('/clave/lote', verificarToken, permitirRoles(...ROLES_CLAVE), async (
     await client.query('BEGIN');
     for (const r of respuestas) {
       const pregunta = Number(r.pregunta);
-      const nivel = nivelDePregunta(pregunta);
+      const nivel = nivelPreguntaCurso(pregunta, curso, cfg.max);
       const letra = r.respuesta_correcta || null;
       await client.query(
         `INSERT INTO examenes_clave (salon_id, curso, pregunta, nivel, respuesta_correcta, actualizado_por)
@@ -152,7 +195,8 @@ router.put('/clave/lote', verificarToken, permitirRoles(...ROLES_CLAVE), async (
       [salon_id, curso]
     );
     const filas = result.rows;
-    const completa = filas.length === 25 && filas.every(f => f.respuesta_correcta);
+    const estadoFinal = await obtenerEstadoClave(salon_id, curso);
+    const completa = estadoFinal.completa;
 
     registrarAuditoria({
       tabla: 'examenes_clave',
@@ -188,7 +232,7 @@ router.put('/clave/aprobar', verificarToken, permitirRoles(...ROLES_APROBAR_CLAV
     if (aprobar) {
       const estadoPrevio = await obtenerEstadoClave(salon_id, curso);
       if (!estadoPrevio.completa) {
-        return res.status(400).json({ error: 'La clave todavía no tiene las 25 preguntas completas — no se puede aprobar' });
+        return res.status(400).json({ error: 'La clave todavía no está completa (preguntas seguidas desde la 1, todas con su letra) — no se puede aprobar' });
       }
       await db.query(
         `INSERT INTO examenes_clave_estado (salon_id, curso, aprobada, aprobada_por, aprobada_en)
@@ -236,8 +280,9 @@ router.get('/grid', verificarToken, permitirRoles(...ROLES_LECTURA), async (req,
     );
     const clave = {}; // { pregunta: 'A' }
     claveRes.rows.forEach(f => { if (f.respuesta_correcta) clave[f.pregunta] = f.respuesta_correcta; });
-    const claveCompleta = Object.keys(clave).length === 25;
     const estadoClave = await obtenerEstadoClave(salon_id, curso);
+    const cfg = estadoClave.config;
+    const claveCompleta = estadoClave.completa;
 
     const alumnosRes = await db.query(
       'SELECT id, numero, apellidos_nombres FROM alumnos WHERE salon_id = $1 AND activo = true ORDER BY numero',
@@ -265,30 +310,51 @@ router.get('/grid', verificarToken, permitirRoles(...ROLES_LECTURA), async (req,
       const niveles = { BASICO: nivelVacio(), INTERMEDIO: nivelVacio(), AVANZADO: nivelVacio() };
       NIVELES.forEach(n => { niveles[n].total = TOTAL_NIVEL[n]; });
 
-      for (let p = 1; p <= 25; p++) {
-        const nivel = nivelDePregunta(p);
+      // Totales generales (sirven para los exámenes por puntaje y como resumen en el diagnóstico)
+      let correctasTotal = 0, respondidasTotal = 0;
+
+      for (let p = 1; p <= cfg.total; p++) {
         const marcada = marcadas[p];
         if (marcada) {
-          niveles[nivel].respondidas++;
-          if (clave[p] && marcada === clave[p]) niveles[nivel].correctas++;
+          respondidasTotal++;
+          if (clave[p] && marcada === clave[p]) correctasTotal++;
+        }
+        if (cfg.modo === 'niveles') {
+          const nivel = nivelDePregunta(p);
+          if (marcada) {
+            niveles[nivel].respondidas++;
+            if (clave[p] && marcada === clave[p]) niveles[nivel].correctas++;
+          }
         }
       }
-      NIVELES.forEach(n => {
-        if (niveles[n].respondidas > 0 && claveCompleta) {
-          niveles[n].aprobado = (niveles[n].correctas / niveles[n].total) >= UMBRAL_NIVEL[n];
-        }
-      });
+      if (cfg.modo === 'niveles') {
+        NIVELES.forEach(n => {
+          if (niveles[n].respondidas > 0 && claveCompleta) {
+            niveles[n].aprobado = (niveles[n].correctas / niveles[n].total) >= UMBRAL_NIVEL[n];
+          }
+        });
+      }
+
+      const resumen = {
+        correctas: correctasTotal,
+        respondidas: respondidasTotal,
+        total: cfg.total,
+        porcentaje: (claveCompleta && respondidasTotal > 0)
+          ? Math.round((correctasTotal / cfg.total) * 1000) / 10
+          : null
+      };
 
       return {
         alumno_id: a.id,
         numero: a.numero,
         apellidos_nombres: a.apellidos_nombres,
         respuestas: marcadas,
-        niveles
+        niveles,
+        resumen
       };
     });
 
-    res.json({ clave_completa: claveCompleta, clave_aprobada: estadoClave.aprobada, alumnos: data });
+    res.json({ clave_completa: claveCompleta, clave_aprobada: estadoClave.aprobada, config: cfg, alumnos: data });
   } catch (err) {
     res.status(500).json({ error: 'Error al obtener la cuadrícula del examen' });
   }
@@ -302,11 +368,8 @@ router.post('/respuesta', verificarToken, permitirRoles(...ROLES_RESPUESTAS), as
   try {
     const { alumno_id, curso, pregunta, respuesta } = req.body;
     const p = Number(pregunta);
-    if (!alumno_id || !curso || !Number.isInteger(p) || p < 1 || p > 25) {
-      return res.status(400).json({ error: 'alumno_id, curso y pregunta (1-25) son requeridos' });
-    }
-    if (respuesta && !LETRAS_VALIDAS.includes(respuesta)) {
-      return res.status(400).json({ error: 'La respuesta debe ser A, B, C, D o E' });
+    if (!alumno_id || !curso || !Number.isInteger(p) || p < 1) {
+      return res.status(400).json({ error: 'alumno_id, curso y pregunta son requeridos' });
     }
 
     const alumnoRes = await db.query('SELECT salon_id FROM alumnos WHERE id = $1', [alumno_id]);
@@ -314,6 +377,13 @@ router.post('/respuesta', verificarToken, permitirRoles(...ROLES_RESPUESTAS), as
       return res.status(404).json({ error: 'Alumno no encontrado' });
     }
     const estado = await obtenerEstadoClave(alumnoRes.rows[0].salon_id, curso);
+    const cfg = estado.config;
+    if (p > cfg.total && estado.completa) {
+      return res.status(400).json({ error: `Este examen tiene ${cfg.total} preguntas` });
+    }
+    if (respuesta && !cfg.letras.includes(respuesta)) {
+      return res.status(400).json({ error: `La respuesta debe ser ${cfg.letras.join(', ')}` });
+    }
     if (!estado.aprobada) {
       return res.status(403).json({ error: 'La clave de este curso todavía no fue aprobada por el Gerente General. No se pueden registrar respuestas todavía.' });
     }
@@ -342,16 +412,6 @@ router.post('/respuesta/lote', verificarToken, permitirRoles(...ROLES_RESPUESTAS
   if (!alumno_id || !curso || !Array.isArray(respuestas) || respuestas.length === 0) {
     return res.status(400).json({ error: 'alumno_id, curso y respuestas[] son requeridos' });
   }
-  for (const r of respuestas) {
-    const pregunta = Number(r.pregunta);
-    if (!Number.isInteger(pregunta) || pregunta < 1 || pregunta > 25) {
-      return res.status(400).json({ error: `Pregunta inválida: ${r.pregunta}` });
-    }
-    if (r.respuesta && !LETRAS_VALIDAS.includes(r.respuesta)) {
-      return res.status(400).json({ error: `Respuesta inválida en la pregunta ${pregunta}: ${r.respuesta}` });
-    }
-  }
-
   try {
     const alumnoRes = await db.query('SELECT salon_id FROM alumnos WHERE id = $1', [alumno_id]);
     if (!alumnoRes.rows.length) {
@@ -360,6 +420,16 @@ router.post('/respuesta/lote', verificarToken, permitirRoles(...ROLES_RESPUESTAS
     const estado = await obtenerEstadoClave(alumnoRes.rows[0].salon_id, curso);
     if (!estado.aprobada) {
       return res.status(403).json({ error: 'La clave de este curso todavía no fue aprobada por el Gerente General. No se pueden registrar respuestas todavía.' });
+    }
+    const cfgLote = estado.config;
+    for (const r of respuestas) {
+      const pregunta = Number(r.pregunta);
+      if (!Number.isInteger(pregunta) || pregunta < 1 || pregunta > cfgLote.total) {
+        return res.status(400).json({ error: `Pregunta inválida: ${r.pregunta}` });
+      }
+      if (r.respuesta && !cfgLote.letras.includes(r.respuesta)) {
+        return res.status(400).json({ error: `Respuesta inválida en la pregunta ${pregunta}: ${r.respuesta}` });
+      }
     }
   } catch (err) {
     return res.status(500).json({ error: 'Error al verificar el estado de la clave' });
@@ -427,6 +497,24 @@ const ESQUEMA_ANALISIS_FOTO = {
   required: ['respuestas']
 };
 
+// Prompt según el examen: el diagnóstico (25 preguntas en 3 bloques) o los exámenes por
+// puntaje como el IV Bimestre (otra cantidad de preguntas y alternativas).
+function promptAnalisisFoto(curso, cfgSalon) {
+  const cfg = cfgSalon || configExamen(curso);
+  if (cfg.modo === 'niveles') return PROMPT_ANALISIS_FOTO;
+  return `Estás viendo la foto de un examen de opción múltiple ya resuelto por un estudiante de un colegio en Perú. El examen tiene exactamente ${cfg.total} preguntas numeradas del 1 al ${cfg.total}. Cada pregunta tiene alternativas con las letras ${cfg.letras.join(', ')} (puede que las alternativas sean dibujos o frases con su letra al lado).
+
+El estudiante marca la opción que eligió de distintas formas: puede encerrarla en un círculo, subrayarla, marcarla con una X, pintarla o tacharla. Identifica, para cada pregunta, qué letra marcó el estudiante como su respuesta final.
+
+Reglas importantes:
+- Si una pregunta quedó sin marcar (en blanco), usa respuesta "" (vacío) y confianza "alta".
+- Si el estudiante tachó una opción y marcó claramente otra como su respuesta final, esa marcada es la respuesta — ignora las tachadas.
+- Si la marca es ambigua (dos opciones marcadas o no se lee con claridad), da tu mejor estimación en "respuesta" y marca "confianza": "dudosa" para que una persona lo revise contra el papel físico.
+- Usa "confianza": "alta" solo cuando la marca es clara e inequívoca.
+
+Devuelve exactamente ${cfg.total} entradas, una por cada pregunta del 1 al ${cfg.total}, en orden.`;
+}
+
 // Busca el texto generado dentro de la respuesta de la Interactions API,
 // que puede venir en distintas formas según el tipo de contenido.
 function extraerTextoGemini(data) {
@@ -448,7 +536,7 @@ function extraerTextoGemini(data) {
 // solo sugiere. El guardado real lo hace la auxiliar al aprobar (POST /respuesta/lote).
 router.post('/analizar-foto', verificarToken, permitirRoles(...ROLES_RESPUESTAS), async (req, res) => {
   try {
-    const { imagen_base64, mime_type, curso } = req.body;
+    const { imagen_base64, mime_type, curso, salon_id } = req.body;
     if (!imagen_base64) {
       return res.status(400).json({ error: 'imagen_base64 es requerida' });
     }
@@ -456,10 +544,16 @@ router.post('/analizar-foto', verificarToken, permitirRoles(...ROLES_RESPUESTAS)
       return res.status(500).json({ error: 'Falta configurar GEMINI_API_KEY en el servidor' });
     }
 
+    let cfgFoto = null;
+    if (salon_id && configExamen(curso).modo === 'puntaje') {
+      const c = await configSalon(salon_id, curso);
+      if (c.total >= 1) cfgFoto = c;
+    }
+
     const body = {
       model: GEMINI_MODEL,
       input: [
-        { type: 'text', text: PROMPT_ANALISIS_FOTO },
+        { type: 'text', text: promptAnalisisFoto(curso, cfgFoto) },
         { type: 'image', data: imagen_base64, mime_type: mime_type || 'image/jpeg' }
       ],
       response_format: {

@@ -13,6 +13,7 @@ const router = express.Router();
 const db = require('../db');
 const { verificarToken } = require('./auth');
 const { NIVELES_EDUCATIVOS, getNivelGestion } = require('../utils/indicadoresCoordinadores');
+const { cursosEspeciales } = require('../utils/examenesConfig');
 
 const EMAIL_GERENTE_GENERAL = 'gerentegeneralcervantino@cervantesschool.edu.pe';
 
@@ -258,7 +259,11 @@ async function bloqueResumen(desde, hasta) {
        ON ec.salon_id = a.salon_id AND ec.curso = er.curso AND ec.pregunta = er.pregunta
      JOIN examenes_clave_estado ece
        ON ece.salon_id = a.salon_id AND ece.curso = er.curso AND ece.aprobada = true
-     GROUP BY er.alumno_id, er.curso, a.salon_id`
+     WHERE er.curso <> ALL($1::text[])
+     GROUP BY er.alumno_id, er.curso, a.salon_id`,
+    // Solo exámenes diagnósticos (25 preguntas): se excluyen los exámenes por puntaje
+    // como el IV Bimestre, que tienen otro total de preguntas.
+    [cursosEspeciales()]
   );
   const notas = examRes.rows.map(r => (r.correctas / 25) * 20);
   const resultadoAgregadoExamenes = notas.length

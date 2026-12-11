@@ -11259,6 +11259,18 @@ async function guardarEvaluacionTutor() {
       'Geometría': {1:'B',2:'C',3:'C',4:'C',5:'B',6:'A',7:'C',8:'D',9:'C',10:'C',11:'C',12:'B',13:'D',14:'D',15:'D',16:'A',17:'D',18:'C',19:'C',20:'C',21:'D',22:'D',23:'A',24:'D',25:'B'},
       'Razonamiento Matemático': {1:'C',2:'D',3:'E',4:'D',5:'C',6:'C',7:'A',8:'C',9:'E',10:'E',11:'C',12:'B',13:'C',14:'C',15:'A',16:'B',17:'E',18:'B',19:'B',20:'D',21:'C',22:'D',23:'D',24:'B',25:'B'}
     };
+    // Claves sugeridas por GRADO (para exámenes por puntaje donde cada grado tiene su propia hoja).
+    // Leídas de las fotos del examen físico: el director debe confirmarlas con la clave oficial.
+    const EXAMENES_CLAVE_SUGERIDA_GRADO = {
+      'Comprensión Lectora (IV Bimestre)': {
+        '1ro Primaria': {1:'C',2:'A',3:'B',4:'B',5:'A',6:'C',7:'A',8:'B',9:'A',10:'A',11:'C',12:'B',13:'C',14:'A',15:'A',16:'A',17:'B',18:'B',19:'C',20:'C'}
+      }
+    };
+    const EXAMENES_CLAVE_DUDAS_GRADO = {
+      'Comprensión Lectora (IV Bimestre)': {
+        '1ro Primaria': { 9: 'Dudosa: el texto dice que a Alonso le gusta jugar pelota y también ayudar a su mamá, así que podría ser A o C. Confírmala con la clave oficial.' }
+      }
+    };
     const EXAMENES_CLAVE_DUDAS = {
       'Aritmética': { 11: 'La respuesta marcada en la hoja parece ser C) 6, pero el cálculo de A∩B da 5 elementos (opción B). Confirma cuál está realmente encerrada en el papel físico.' }
     };
@@ -11292,6 +11304,20 @@ async function guardarEvaluacionTutor() {
     let examenesAlumnosActuales = [];
     let examenesClaveCompleta = false;
     let examenesClaveAprobada = false; // mientras sea false, la auxiliar no puede registrar respuestas
+    // Configuración del examen visible (viene del servidor en /grid): total de preguntas,
+    // letras válidas y modo ('niveles' = diagnóstico, 'puntaje' = IV Bimestre).
+    const EXAMEN_CONFIG_DEFAULT = { total: 25, max: 25, letras: ['A','B','C','D','E'], modo: 'niveles' };
+    let examenesConfigActual = EXAMEN_CONFIG_DEFAULT;
+    function totalPreguntasExamen(cfg) {
+      cfg = cfg || examenesConfigActual;
+      return cfg.total > 0 ? cfg.total : (cfg.max || 25);
+    }
+    function textoPuntajeExamen(a) {
+      const r = a.resumen;
+      if (!r || r.porcentaje === null || r.porcentaje === undefined) return '<span style="color:var(--text3)">—</span>';
+      const cls = r.porcentaje >= 60 ? 'badge-green' : 'badge-red';
+      return `<span class="badge ${cls}">${r.correctas}/${r.total} (${r.porcentaje}%)</span>`;
+    }
 
     async function cargarGridExamenes() {
       const salonId = document.getElementById('examenes-salon-select').value;
@@ -11319,6 +11345,7 @@ async function guardarEvaluacionTutor() {
         examenesAlumnosActuales = grid.alumnos || [];
         examenesClaveCompleta = !!grid.clave_completa;
         examenesClaveAprobada = !!grid.clave_aprobada;
+        examenesConfigActual = grid.config || EXAMEN_CONFIG_DEFAULT;
 
         if (!examenesClaveCompleta) {
           banner.textContent = '⚠️ La clave de respuestas de este curso todavía no está completa. Avísale al Gerente General para que la configure y apruebe en "Clave de Exámenes" — no podrás registrar respuestas hasta que esté aprobada.';
@@ -11337,11 +11364,12 @@ async function guardarEvaluacionTutor() {
     }
 
     function opcionesExamen(seleccionada) {
-      const opciones = [{ v: '', t: '—' }, { v: 'A', t: 'A' }, { v: 'B', t: 'B' }, { v: 'C', t: 'C' }, { v: 'D', t: 'D' }, { v: 'E', t: 'E' }];
+      const opciones = [{ v: '', t: '—' }].concat((examenesConfigActual.letras || ['A','B','C','D','E']).map(l => ({ v: l, t: l })));
       return opciones.map(o => `<option value="${o.v}" ${o.v === (seleccionada || '') ? 'selected' : ''}>${o.t}</option>`).join('');
     }
 
     function colorNivelExamen(nivel) {
+      if (nivel === 'GENERAL') return 'rgba(79,142,247,0.08)';
       return nivel === 'BASICO' ? 'rgba(46,204,113,0.10)' : nivel === 'INTERMEDIO' ? 'rgba(243,156,18,0.10)' : 'rgba(230,57,70,0.10)';
     }
 
@@ -11369,8 +11397,8 @@ async function guardarEvaluacionTutor() {
         if (q && !normalizarTextoExamen(a.apellidos_nombres).includes(q)) return false;
         const n = contarRespondidasExamen(a);
         if (examenesFiltroActivo === 'sin-empezar') return n === 0;
-        if (examenesFiltroActivo === 'incompleto') return n > 0 && n < 25;
-        if (examenesFiltroActivo === 'completo') return n === 25;
+        if (examenesFiltroActivo === 'incompleto') return n > 0 && n < totalPreguntasExamen();
+        if (examenesFiltroActivo === 'completo') return n === totalPreguntasExamen();
         return true;
       });
       if (examenesOrdenAvance) {
@@ -11401,14 +11429,16 @@ async function guardarEvaluacionTutor() {
     function renderTablaExamenes(alumnos) {
       const thead = document.getElementById('examenes-thead-row');
       const tbody = document.getElementById('tabla-examenes-alumnos');
-      const totalCols = 2 + 1 + 25 + 3;
+      const TOT = totalPreguntasExamen();
+      const puntaje = examenesConfigActual.modo === 'puntaje';
+      const nivelP = p => puntaje ? 'GENERAL' : (p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO');
+      const totalCols = 2 + 1 + TOT + (puntaje ? 1 : 3);
 
       let headHtml = '<th>N°</th><th>Apellidos y Nombres</th><th>Foto</th>';
-      for (let p = 1; p <= 25; p++) {
-        const nivel = p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO';
-        headHtml += `<th style="background:${colorNivelExamen(nivel)}">${p}</th>`;
+      for (let p = 1; p <= TOT; p++) {
+        headHtml += `<th style="background:${colorNivelExamen(nivelP(p))}">${p}</th>`;
       }
-      headHtml += '<th>Básico</th><th>Intermedio</th><th>Avanzado</th>';
+      headHtml += puntaje ? '<th>Resultado</th>' : '<th>Básico</th><th>Intermedio</th><th>Avanzado</th>';
       thead.innerHTML = headHtml;
 
       document.getElementById('examenes-n-evaluados').textContent =
@@ -11429,22 +11459,26 @@ async function guardarEvaluacionTutor() {
       const bloqueado = !examenesClaveAprobada;
 
       tbody.innerHTML = visibles.map(a => {
-        const completo = contarRespondidasExamen(a) === 25;
+        const completo = contarRespondidasExamen(a) === TOT;
         const bgFila = completo ? 'background:rgba(46,204,113,0.12)' : '';
         const bgSticky = completo ? 'background-image:linear-gradient(rgba(46,204,113,.18),rgba(46,204,113,.18))' : '';
         let fila = `<tr style="${bgFila}"><td style="${bgSticky}">${a.numero ?? '—'}</td><td style="color:var(--text);font-weight:500;${bgSticky}">${a.apellidos_nombres}${completo ? ' ✅' : ''}</td>` +
           `<td style="text-align:center"><button type="button" ${bloqueado ? 'disabled' : ''} onclick="abrirSelectorFotoExamen(${a.alumno_id})" title="${bloqueado ? 'La clave todavía no fue aprobada por el Gerente General' : 'Subir foto del examen para que la IA sugiera las respuestas'}" style="padding:6px 9px;border-radius:8px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:${bloqueado ? 'not-allowed' : 'pointer'};font-size:14px;opacity:${bloqueado ? '.4' : '1'}">📷</button></td>`;
-        for (let p = 1; p <= 25; p++) {
-          const nivel = p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO';
+        for (let p = 1; p <= TOT; p++) {
+          const nivel = nivelP(p);
           fila += `<td style="background:${colorNivelExamen(nivel)}">
             <select id="examen-${a.alumno_id}-${p}" onchange="guardarRespuestaExamen(${a.alumno_id}, ${p})" ${bloqueado ? 'disabled' : ''}
               style="padding:5px 4px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;width:48px;${bloqueado ? 'opacity:.5;cursor:not-allowed;' : ''}">
               ${opcionesExamen((a.respuestas || {})[p])}
             </select></td>`;
         }
-        fila += `<td id="examen-basico-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.BASICO)}</td>`;
-        fila += `<td id="examen-intermedio-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.INTERMEDIO)}</td>`;
-        fila += `<td id="examen-avanzado-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.AVANZADO)}</td>`;
+        if (puntaje) {
+          fila += `<td id="examen-resultado-${a.alumno_id}">${textoPuntajeExamen(a)}</td>`;
+        } else {
+          fila += `<td id="examen-basico-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.BASICO)}</td>`;
+          fila += `<td id="examen-intermedio-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.INTERMEDIO)}</td>`;
+          fila += `<td id="examen-avanzado-${a.alumno_id}">${badgeAprobadoNivel(a.niveles.AVANZADO)}</td>`;
+        }
         fila += '</tr>';
         return fila;
       }).join('');
@@ -11487,8 +11521,11 @@ async function guardarEvaluacionTutor() {
         examenesAlumnosActuales = grid.alumnos || [];
         examenesClaveCompleta = !!grid.clave_completa;
         examenesClaveAprobada = !!grid.clave_aprobada;
+        examenesConfigActual = grid.config || EXAMEN_CONFIG_DEFAULT;
         const actualizado = examenesAlumnosActuales.find(a => a.alumno_id === alumnoIdEditado);
         if (actualizado) {
+          const rs = document.getElementById(`examen-resultado-${alumnoIdEditado}`);
+          if (rs) rs.innerHTML = textoPuntajeExamen(actualizado);
           const b = document.getElementById(`examen-basico-${alumnoIdEditado}`);
           const i = document.getElementById(`examen-intermedio-${alumnoIdEditado}`);
           const av = document.getElementById(`examen-avanzado-${alumnoIdEditado}`);
@@ -11791,7 +11828,7 @@ async function guardarEvaluacionTutor() {
           const res = await fetch('/api/examenes/analizar-foto', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ imagen_base64: base64, mime_type: mime, curso })
+            body: JSON.stringify({ imagen_base64: base64, mime_type: mime, curso, salon_id: document.getElementById('examenes-salon-select').value })
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Error al analizar la foto');
@@ -11939,6 +11976,9 @@ async function guardarEvaluacionTutor() {
 
     function renderChartsExamenes(alumnos) {
       destruirChartsExamenes();
+      const gx = document.getElementById('examenes-charts-grid');
+      if (gx) gx.style.display = examenesConfigActual.modo === 'puntaje' ? 'none' : 'grid';
+      if (examenesConfigActual.modo === 'puntaje') return; // el examen por puntaje no usa niveles
       chartExamenesBasico = renderChartDonutNivel('chart-examenes-basico', alumnos, 'BASICO');
       chartExamenesIntermedio = renderChartDonutNivel('chart-examenes-intermedio', alumnos, 'INTERMEDIO');
       chartExamenesAvanzado = renderChartDonutNivel('chart-examenes-avanzado', alumnos, 'AVANZADO');
@@ -12057,6 +12097,7 @@ async function guardarEvaluacionTutor() {
     }
 
     async function descargarPDFExamenesDiagnostico(btnEl) {
+      if (examenesConfigActual.modo === 'puntaje') { alert('El PDF por niveles es solo del examen diagnóstico. Para el IV Bimestre el PDF por puntaje todavía no está disponible.'); return; }
       const salonSelect = document.getElementById('examenes-salon-select');
       const cursoSelect = document.getElementById('examenes-curso-select');
       const salonId = salonSelect.value;
@@ -12303,6 +12344,7 @@ async function guardarEvaluacionTutor() {
         const res = await fetch(`/api/examenes/grid?salon_id=${salonId}&curso=${encodeURIComponent(curso)}`, { headers });
         const grid = await res.json();
         resexAlumnosActuales = grid.alumnos || [];
+        examenesConfigActual = grid.config || EXAMEN_CONFIG_DEFAULT;
 
         if (!grid.clave_completa) {
           banner.textContent = '⚠️ La clave de respuestas de este curso todavía no está completa, así que el aprobado/desaprobado por nivel todavía no se calcula.';
@@ -12323,14 +12365,16 @@ async function guardarEvaluacionTutor() {
     function renderTablaResultadosExamenes(alumnos) {
       const thead = document.getElementById('resex-thead-row');
       const tbody = document.getElementById('tabla-resex-alumnos');
-      const totalCols = 2 + 25 + 3;
+      const TOT = totalPreguntasExamen();
+      const puntaje = examenesConfigActual.modo === 'puntaje';
+      const nivelP = p => puntaje ? 'GENERAL' : (p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO');
+      const totalCols = 2 + TOT + (puntaje ? 1 : 3);
 
       let headHtml = '<th>N°</th><th>Apellidos y Nombres</th>';
-      for (let p = 1; p <= 25; p++) {
-        const nivel = p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO';
-        headHtml += `<th style="background:${colorNivelExamen(nivel)}">${p}</th>`;
+      for (let p = 1; p <= TOT; p++) {
+        headHtml += `<th style="background:${colorNivelExamen(nivelP(p))}">${p}</th>`;
       }
-      headHtml += '<th>Básico</th><th>Intermedio</th><th>Avanzado</th>';
+      headHtml += puntaje ? '<th>Resultado</th>' : '<th>Básico</th><th>Intermedio</th><th>Avanzado</th>';
       thead.innerHTML = headHtml;
 
       document.getElementById('resex-n-evaluados').textContent =
@@ -12349,18 +12393,22 @@ async function guardarEvaluacionTutor() {
       }
 
       tbody.innerHTML = visibles.map(a => {
-        const completo = contarRespondidasExamen(a) === 25;
+        const completo = contarRespondidasExamen(a) === TOT;
         const bgFila = completo ? 'background:rgba(46,204,113,0.12)' : '';
         const bgSticky = completo ? 'background-image:linear-gradient(rgba(46,204,113,.18),rgba(46,204,113,.18))' : '';
         let fila = `<tr style="${bgFila}"><td style="${bgSticky}">${a.numero ?? '—'}</td><td style="color:var(--text);font-weight:500;${bgSticky}">${a.apellidos_nombres}${completo ? ' ✅' : ''}</td>`;
-        for (let p = 1; p <= 25; p++) {
-          const nivel = p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO';
+        for (let p = 1; p <= TOT; p++) {
+          const nivel = nivelP(p);
           const marcada = (a.respuestas || {})[p];
           fila += `<td style="background:${colorNivelExamen(nivel)};text-align:center;font-weight:600;color:var(--text)">${marcada || '<span style="color:var(--text3)">—</span>'}</td>`;
         }
-        fila += `<td>${badgeAprobadoNivel(a.niveles.BASICO)}</td>`;
-        fila += `<td>${badgeAprobadoNivel(a.niveles.INTERMEDIO)}</td>`;
-        fila += `<td>${badgeAprobadoNivel(a.niveles.AVANZADO)}</td>`;
+        if (puntaje) {
+          fila += `<td>${textoPuntajeExamen(a)}</td>`;
+        } else {
+          fila += `<td>${badgeAprobadoNivel(a.niveles.BASICO)}</td>`;
+          fila += `<td>${badgeAprobadoNivel(a.niveles.INTERMEDIO)}</td>`;
+          fila += `<td>${badgeAprobadoNivel(a.niveles.AVANZADO)}</td>`;
+        }
         fila += '</tr>';
         return fila;
       }).join('');
@@ -12373,6 +12421,9 @@ async function guardarEvaluacionTutor() {
 
     function renderChartsResultadosExamenes(alumnos) {
       destruirChartsResultadosExamenes();
+      const gr = document.getElementById('resex-charts-grid');
+      if (gr) gr.style.display = examenesConfigActual.modo === 'puntaje' ? 'none' : 'grid';
+      if (examenesConfigActual.modo === 'puntaje') return;
       chartResexBasico = renderChartDonutNivel('chart-resex-basico', alumnos, 'BASICO');
       chartResexIntermedio = renderChartDonutNivel('chart-resex-intermedio', alumnos, 'INTERMEDIO');
       chartResexAvanzado = renderChartDonutNivel('chart-resex-avanzado', alumnos, 'AVANZADO');
@@ -12389,7 +12440,7 @@ async function guardarEvaluacionTutor() {
           const res = await fetch('/api/alumnos/salones', { headers });
           const salones = await res.json();
           salonSelect.innerHTML = '<option value="">Selecciona un salón...</option>' +
-            salones.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
+            salones.map(s => `<option value="${s.id}" data-grado="${(s.grado || '').replace(/"/g, '')}">${s.nombre}</option>`).join('');
           salonSelect.dataset.cargado = '1';
         } catch (err) { console.error('Error cargando salones (clave):', err); }
       }
@@ -12407,12 +12458,14 @@ async function guardarEvaluacionTutor() {
     }
 
     let claveActualPreguntas = []; // [{pregunta, nivel, respuesta_correcta}]
+    let claveConfigActual = EXAMEN_CONFIG_DEFAULT;
     let claveActualEstado = { completa: false, aprobada: false }; // estado de aprobación de la clave visible ahora
 
     function nivelDePreguntaFront(p) {
       return p <= 10 ? 'BASICO' : p <= 20 ? 'INTERMEDIO' : 'AVANZADO';
     }
     function nombreNivel(n) {
+      if (n === 'GENERAL') return 'General';
       return n === 'BASICO' ? 'Básico' : n === 'INTERMEDIO' ? 'Intermedio' : 'Avanzado';
     }
 
@@ -12427,7 +12480,7 @@ async function guardarEvaluacionTutor() {
       }
       btn.style.display = 'inline-block';
       btn.disabled = !claveActualEstado.completa;
-      btn.title = claveActualEstado.completa ? '' : 'La clave debe tener las 25 preguntas completas antes de aprobarla';
+      btn.title = claveActualEstado.completa ? '' : 'La clave debe estar completa (preguntas seguidas desde la 1, todas con su letra) antes de aprobarla';
       if (claveActualEstado.aprobada) {
         btn.textContent = '🔓 Revocar aprobación';
         btn.style.background = 'var(--accent2)';
@@ -12464,13 +12517,16 @@ async function guardarEvaluacionTutor() {
         (data.preguntas || []).forEach(p => { guardadas[p.pregunta] = p.respuesta_correcta; });
 
         const hayGuardada = Object.keys(guardadas).length > 0;
-        const sugeridas = (EXAMENES_CLAVE_SUGERIDA[curso] || {});
+        claveConfigActual = data.config || EXAMEN_CONFIG_DEFAULT;
+        const gradoSalon = (document.getElementById('clave-salon-select').selectedOptions[0] || {}).dataset?.grado || '';
+        const sugeridas = ((EXAMENES_CLAVE_SUGERIDA_GRADO[curso] || {})[gradoSalon]) || (EXAMENES_CLAVE_SUGERIDA[curso] || {});
+        const filasClave = claveConfigActual.max || 25;
 
         claveActualPreguntas = [];
-        for (let p = 1; p <= 25; p++) {
+        for (let p = 1; p <= filasClave; p++) {
           claveActualPreguntas.push({
             pregunta: p,
-            nivel: nivelDePreguntaFront(p),
+            nivel: claveConfigActual.modo === 'puntaje' ? 'GENERAL' : nivelDePreguntaFront(p),
             respuesta_correcta: guardadas[p] || (hayGuardada ? '' : (sugeridas[p] || ''))
           });
         }
@@ -12501,7 +12557,9 @@ async function guardarEvaluacionTutor() {
           banner.style.background = 'var(--amber-bg)';
           banner.style.border = '1px solid rgba(243,156,18,0.35)';
           banner.style.color = 'var(--amber)';
-          banner.textContent = '⚠️ Todavía faltan preguntas por configurar en esta clave.';
+          banner.textContent = claveConfigActual.modo === 'puntaje'
+            ? `⚠️ Llena las respuestas desde la pregunta 1 hasta la última del examen, sin dejar huecos (este grado admite hasta ${claveConfigActual.max} preguntas). Las filas que sobren déjalas en “—”.`
+            : '⚠️ Todavía faltan preguntas por configurar en esta clave.';
         }
 
         renderTablaClave();
@@ -12512,14 +12570,15 @@ async function guardarEvaluacionTutor() {
     }
 
     function opcionesClave(seleccionada) {
-      const opciones = [{ v: '', t: '—' }, { v: 'A', t: 'A' }, { v: 'B', t: 'B' }, { v: 'C', t: 'C' }, { v: 'D', t: 'D' }, { v: 'E', t: 'E' }];
+      const opciones = [{ v: '', t: '—' }].concat((claveConfigActual.letras || ['A','B','C','D','E']).map(l => ({ v: l, t: l })));
       return opciones.map(o => `<option value="${o.v}" ${o.v === (seleccionada || '') ? 'selected' : ''}>${o.t}</option>`).join('');
     }
 
     function renderTablaClave() {
       const tbody = document.getElementById('tabla-clave');
       const curso = document.getElementById('clave-curso-select').value;
-      const dudas = (EXAMENES_CLAVE_DUDAS[curso] || {});
+      const gradoSel = (document.getElementById('clave-salon-select').selectedOptions[0] || {}).dataset?.grado || '';
+      const dudas = ((EXAMENES_CLAVE_DUDAS_GRADO[curso] || {})[gradoSel]) || (EXAMENES_CLAVE_DUDAS[curso] || {});
 
       tbody.innerHTML = claveActualPreguntas.map(p => {
         const duda = dudas[p.pregunta];
