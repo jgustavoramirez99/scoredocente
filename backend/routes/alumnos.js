@@ -19,8 +19,18 @@ function permitirRoles(...rolesPermitidos) {
 }
 
 // GET /api/alumnos/salones — catálogo de salones (para el select del auxiliar)
-router.get('/salones', verificarToken, permitirRoles(...ROLES_AUXILIAR, ...ROLES_REPORTE), async (req, res) => {
+router.get('/salones', verificarToken, permitirRoles(...ROLES_AUXILIAR, ...ROLES_REPORTE, 'tutor'), async (req, res) => {
   try {
+    // Un tutor solo ve los salones que tiene asignados
+    if (req.usuario.rol === 'tutor') {
+      const propios = await db.query(
+        `SELECT s.id, s.nombre, s.grado, s.seccion, s.nivel
+         FROM salones s JOIN tutor_salones ts ON ts.salon_id = s.id
+         WHERE ts.usuario_id = $1 ORDER BY s.orden`,
+        [req.usuario.id]
+      );
+      return res.json(propios.rows);
+    }
     const result = await db.query(
       'SELECT id, nombre, grado, seccion, nivel FROM salones ORDER BY orden'
     );

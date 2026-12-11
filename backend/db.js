@@ -251,6 +251,23 @@ pool.query(`CREATE TABLE IF NOT EXISTS examenes_clave_estado (
   .then(r => { if (r && r.rowCount) console.log(`✅ ${r.rowCount} clave(s) que ya estaban completas se aprobaron automáticamente (para no romper lo que ya funcionaba)`); })
   .catch(err => console.error('⚠️  No se pudo verificar/crear la tabla "examenes_clave_estado":', err.message));
 
+// Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
+// Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
+pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)
+  .then(r => {
+    const c = r.rows[0];
+    if (c && c.data_type === 'USER-DEFINED' && /^[A-Za-z0-9_]+$/.test(c.udt_name)) {
+      return pool.query(`ALTER TYPE "${c.udt_name}" ADD VALUE IF NOT EXISTS 'tutor'`);
+    }
+  })
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS tutor_salones (
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    salon_id INTEGER NOT NULL REFERENCES salones(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, salon_id)
+  )`))
+  .then(() => console.log('✅ Tabla "tutor_salones" verificada'))
+  .catch(err => console.error('⚠️  No se pudo preparar el rol/tabla de tutores:', err.message));
+
 // Migración idempotente: crea la tabla "reporte_cubicol_pdfs" si no existe.
 // Guarda los PDFs del "Reporte Cubicol" que sube el Gerente General para
 // verlos directo en el sistema, sin tener que descargarlos (por ahora solo

@@ -3,18 +3,35 @@ const router = express.Router();
 const db = require('../db');
 const { verificarToken } = require('./auth');
 const { registrarAuditoria } = require('../utils/auditoria');
-const { configExamen, CURSO_COMPRENSION_BIMESTRE } = require('../utils/examenesConfig');
+const { configExamen, CURSO_COMPRENSION_BIMESTRE, cursosEspeciales } = require('../utils/examenesConfig');
+const { salonesDeTutor } = require('../utils/tutorAcceso');
 
 // Quién puede digitar las respuestas de los alumnos (la auxiliar, como pidió Gustavo)
-const ROLES_RESPUESTAS = ['auxiliar'];
+const ROLES_RESPUESTAS = ['auxiliar', 'tutor'];
 // Quién puede ver la cuadrícula/gráficos (auxiliar + roles de dirección)
-const ROLES_LECTURA = ['auxiliar', 'director', 'directora', 'coordinador_general'];
+const ROLES_LECTURA = ['auxiliar', 'tutor', 'director', 'directora', 'coordinador_general'];
 // Quién puede ver/editar la CLAVE de respuestas correctas (nunca la auxiliar,
 // para no influenciar cómo digita lo que marcó el alumno)
 const ROLES_CLAVE = ['director', 'directora', 'coordinador_general'];
 // Quién puede APROBAR una clave ya completa antes de que la auxiliar pueda usarla
 // (más estricto que ROLES_CLAVE: solo el Gerente General, como pidió Gustavo)
 const ROLES_APROBAR_CLAVE = ['director'];
+
+// Candado de los TUTORES: solo pueden trabajar con el examen del IV Bimestre y
+// únicamente con los salones que tienen asignados. Devuelve true si ya respondió el 403.
+async function bloquearTutor(req, res, salon_id, curso) {
+  if (req.usuario.rol !== 'tutor') return false;
+  if (!curso || !cursosEspeciales().includes(curso)) {
+    res.status(403).json({ error: 'Tu cuenta solo puede usar el examen del IV Bimestre' });
+    return true;
+  }
+  const ids = await salonesDeTutor(req.usuario.id);
+  if (!ids.includes(Number(salon_id))) {
+    res.status(403).json({ error: 'Este salón no está asignado a tu cuenta' });
+    return true;
+  }
+  return false;
+}
 
 function permitirRoles(...rolesPermitidos) {
   return (req, res, next) => {
@@ -134,6 +151,7 @@ async function obtenerEstadoClave(salon_id, curso) {
 // ══════════════════════════════
 // GET /api/examenes/cursos
 router.get('/cursos', verificarToken, permitirRoles(...ROLES_LECTURA, ...ROLES_CLAVE), (req, res) => {
+  if (req.usuario.rol === 'tutor') return res.json(CURSOS.filter(c => cursosEspeciales().includes(c)));
   res.json(CURSOS);
 });
 
@@ -292,6 +310,7 @@ router.get('/grid', verificarToken, permitirRoles(...ROLES_LECTURA), async (req,
   try {
     const { salon_id, curso } = req.query;
     if (!salon_id || !curso) return res.status(400).json({ error: 'salon_id y curso son requeridos' });
+    if (await bloquearTutor(req, res, salon_id, curso)) return;
 
     const claveRes = await db.query(
       'SELECT pregunta, respuesta_correcta FROM examenes_clave WHERE salon_id = $1 AND curso = $2',
@@ -395,6 +414,7 @@ router.post('/respuesta', verificarToken, permitirRoles(...ROLES_RESPUESTAS), as
     if (!alumnoRes.rows.length) {
       return res.status(404).json({ error: 'Alumno no encontrado' });
     }
+    if (await bloquearTutor(req, res, alumnoRes.rows[0].salon_id, curso)) return;
     const estado = await obtenerEstadoClave(alumnoRes.rows[0].salon_id, curso);
     const cfg = estado.config;
     if (p > cfg.total && estado.completa) {
@@ -436,6 +456,7 @@ router.post('/respuesta/lote', verificarToken, permitirRoles(...ROLES_RESPUESTAS
     if (!alumnoRes.rows.length) {
       return res.status(404).json({ error: 'Alumno no encontrado' });
     }
+    if (await bloquearTutor(req, res, alumnoRes.rows[0].salon_id, curso)) return;
     const estado = await obtenerEstadoClave(alumnoRes.rows[0].salon_id, curso);
     if (!estado.aprobada) {
       return res.status(403).json({ error: 'La clave de este curso todavía no fue aprobada por el Gerente General. No se pueden registrar respuestas todavía.' });
@@ -559,6 +580,10 @@ router.post('/analizar-foto', verificarToken, permitirRoles(...ROLES_RESPUESTAS)
     if (!imagen_base64) {
       return res.status(400).json({ error: 'imagen_base64 es requerida' });
     }
+    if (req.usuario.rol === 'tutor' && !salon_id) {
+      return res.status(400).json({ error: 'salon_id es requerido' });
+    }
+    if (await bloquearTutor(req, res, salon_id, curso)) return;
     if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({ error: 'Falta configurar GEMINI_API_KEY en el servidor' });
     }

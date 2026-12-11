@@ -2796,6 +2796,7 @@
           <div class="nav-item" id="nav-asistencia" onclick="showSection('asistencia', this)">🗓 Asistencia</div>
           <div class="nav-item" onclick="showSection('censal', this)">📝 Evaluación Censal</div>
           <div class="nav-item" onclick="showSection('examenes-clave', this)">🗝️ Clave de Exámenes</div>
+          <div class="nav-item" id="nav-tutores" onclick="showSection('tutores', this)">👥 Cuentas de tutores</div>
         </div>
       </div>
 
@@ -3436,6 +3437,24 @@
             <div class="table-header"><h3>Competencia Crítico<br><span id="dir-censal-prom-critico" style="color:var(--text2);font-size:12px;font-weight:500">—</span></h3></div>
             <div style="position:relative;height:230px;padding:1rem 1.2rem"><canvas id="chart-dir-censal-critico"></canvas></div>
           </div>
+        </div>
+      </div>
+
+      <div class="section" id="section-tutores">
+        <div class="page-header">
+          <div class="page-title">Cuentas de tutores</div>
+          <div class="page-subtitle">Crea la cuenta de cada tutor para que digite las respuestas del examen del IV Bimestre. Cada tutor solo ve y guarda los salones que le asignes aquí. Las contraseñas se muestran una sola vez al crearlas.</div>
+        </div>
+        <div class="form-group" style="max-width:380px">
+          <label>Dominio del correo</label>
+          <input type="text" id="tut-dominio" value="cervantesschool.edu.pe" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none">
+        </div>
+        <div id="tut-lista-docentes" style="margin-bottom:1rem"></div>
+        <button class="eval-btn" id="tut-btn-crear" onclick="crearCuentasTutores()">Crear cuentas de los seleccionados</button>
+        <div id="tut-resultado" style="margin-top:1.25rem"></div>
+        <div style="margin-top:1.75rem">
+          <div class="page-title" style="font-size:16px;margin-bottom:8px">Cuentas de tutor existentes</div>
+          <div id="tut-cuentas"></div>
         </div>
       </div>
 
@@ -7182,7 +7201,9 @@
   if (msgsFab) msgsFab.style.display = 'flex';
   iniciarPollingBadgeMensajes();
   const rolesDirector = ['director', 'directora', 'coordinador_general'];
-  if (usuario.rol === 'auxiliar') {
+  if (usuario.rol === 'tutor') {
+    mostrarPanelTutor();
+  } else if (usuario.rol === 'auxiliar') {
     document.getElementById('auxiliar-page').style.display = 'flex';
     document.getElementById('aux-user-info').textContent = usuario.nombre;
     cargarDatosAuxiliar();
@@ -7223,6 +7244,8 @@
       // ✅ Resultados de Exámenes (solo lectura): solo lo ve el Gerente General
       const navResEx = document.getElementById('nav-resultados-examenes');
       if (navResEx) navResEx.style.display = 'none';
+      const navTut = document.getElementById('nav-tutores');
+      if (navTut) navTut.style.display = 'none';
     }
 
     // ✅ Coordinadores: solo lo ve la cuenta exacta del Gerente General
@@ -7302,6 +7325,7 @@
       if (id === 'tutoria') cargarTutoriaDirector();
       if (id === 'censal') cargarSalonesCensalDirector();
       if (id === 'examenes-clave') cargarSelectsClaveDirector();
+      if (id === 'tutores') cargarTutoresPanel();
       if (id === 'resultados-examenes') cargarSelectsResultadosExamenes();
       if (id === 'auditoria') cargarAuditoria();
       if (id === 'eval-estudiantes') { cargarSalonesEvalEstudiantes(); cargarResumenEvalEstudiantes(); }
@@ -12443,6 +12467,164 @@ async function guardarEvaluacionTutor() {
       chartResexBasico = renderChartDonutNivel('chart-resex-basico', alumnos, 'BASICO');
       chartResexIntermedio = renderChartDonutNivel('chart-resex-intermedio', alumnos, 'INTERMEDIO');
       chartResexAvanzado = renderChartDonutNivel('chart-resex-avanzado', alumnos, 'AVANZADO');
+    }
+
+
+    // ══════════════════════════════════════════════════════════════════
+    //  CUENTAS DE TUTORES
+    // ══════════════════════════════════════════════════════════════════
+    // Panel del TUTOR: usa la pantalla de la auxiliar pero SOLO con el examen
+    // (el servidor además le limita los salones y el curso).
+    function mostrarPanelTutor() {
+      const page = document.getElementById('auxiliar-page');
+      page.style.display = 'flex';
+      document.getElementById('aux-user-info').textContent = usuario.nombre;
+      const tag = page.querySelector('.role-tag');
+      if (tag) tag.textContent = 'Panel Tutor';
+      const msgsFab = document.getElementById('msgs-fab');
+      if (msgsFab) msgsFab.style.display = 'none';
+      let navExamen = null;
+      page.querySelectorAll('.sidebar .nav-section, .sidebar .nav-item').forEach((el) => {
+        const oc = el.getAttribute('onclick') || '';
+        if (oc.includes("'aux-examenes'")) { navExamen = el; el.style.display = 'flex'; el.textContent = '🧮 Examen IV Bimestre'; }
+        else el.style.display = 'none';
+      });
+      if (navExamen) showSectionAux('aux-examenes', navExamen);
+    }
+
+    function escTut(t) {
+      return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function normTut(t) {
+      return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+    }
+    const GRADOS_TUTOR_OK = ['1ro Primaria', '2do Primaria', '3ro Primaria', '4to Primaria', '5to Primaria', '6to Primaria', '1ro Secundaria', '2do Secundaria', '3ro Secundaria'];
+    let tutoresPanelDatos = null;
+
+    async function cargarTutoresPanel() {
+      const cont = document.getElementById('tut-lista-docentes');
+      cont.innerHTML = '<div style="color:var(--text2)">Cargando...</div>';
+      try {
+        const res = await fetch('/api/tutores/panel', { headers: { 'Authorization': 'Bearer ' + token } });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+        tutoresPanelDatos = d;
+        document.getElementById('tut-dominio').value = d.dominio || 'cervantesschool.edu.pe';
+        renderTutoresPanel();
+      } catch (err) {
+        cont.innerHTML = '<div style="color:var(--accent2)">No se pudo cargar: ' + escTut(err.message) + '</div>';
+      }
+    }
+
+    function renderTutoresPanel() {
+      const d = tutoresPanelDatos;
+      const salonesOk = d.salones.filter((s) => GRADOS_TUTOR_OK.includes(claveGradoSalon(s)));
+      const opciones = '<option value="">— salón —</option>' + salonesOk.map((s) => `<option value="${s.id}">${escTut(s.nombre)}</option>`).join('');
+      const yaTienen = new Set(d.cuentas.map((c) => normTut(c.nombre)));
+      const filas = d.docentes.map((x) => {
+        const nombre = (x.nombre + ' ' + x.apellido).trim();
+        const tiene = yaTienen.has(normTut(nombre));
+        return `<tr>
+          <td style="padding:6px 8px"><input type="checkbox" class="tut-chk" data-id="${x.id}" ${tiene ? 'disabled' : ''}></td>
+          <td style="padding:6px 8px">${escTut(nombre)}${tiene ? ' <span style="color:var(--green);font-size:12px">· ya tiene cuenta</span>' : ''}</td>
+          <td style="padding:6px 8px">${escTut(x.nivel)}${x.es_tutor ? ' · tutor/a' : ''}</td>
+          <td style="padding:6px 8px"><select class="tut-salon" data-id="${x.id}" ${tiene ? 'disabled' : ''} style="padding:6px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text)">${opciones}</select></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('tut-lista-docentes').innerHTML =
+        `<div style="color:var(--text2);font-size:13px;margin-bottom:6px">Marca a cada docente que va a digitar y elige su salón. Solo aparecen docentes activos de primaria y secundaria.</div>
+         <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th></th><th style="padding:6px 8px">Docente</th><th style="padding:6px 8px">Nivel</th><th style="padding:6px 8px">Salón</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+
+      const ctas = d.cuentas.map((c) => `<tr>
+          <td style="padding:6px 8px">${escTut(c.nombre)}</td>
+          <td style="padding:6px 8px">${escTut(c.email)}</td>
+          <td style="padding:6px 8px">${(c.salones || []).map((s) => escTut(s.nombre)).join(', ') || '—'}</td>
+          <td style="padding:6px 8px">${c.activo ? 'Activa' : 'Desactivada'}</td>
+          <td style="padding:6px 8px;white-space:nowrap">
+            <button class="eval-btn" onclick="reiniciarClaveTutor(${c.usuario_id})">Nueva contraseña</button>
+            <button class="eval-btn" onclick="toggleActivoTutor(${c.usuario_id}, ${c.activo ? 'false' : 'true'})">${c.activo ? 'Desactivar' : 'Activar'}</button>
+          </td></tr>`).join('');
+      document.getElementById('tut-cuentas').innerHTML = d.cuentas.length
+        ? `<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Tutor</th><th style="padding:6px 8px">Usuario</th><th style="padding:6px 8px">Salones</th><th style="padding:6px 8px">Estado</th><th></th></tr></thead><tbody>${ctas}</tbody></table></div>`
+        : '<div style="color:var(--text2)">Todavía no hay cuentas de tutor.</div>';
+    }
+
+    let tutoresUltimasCredenciales = [];
+
+    async function crearCuentasTutores() {
+      const elegidos = [];
+      document.querySelectorAll('.tut-chk:checked').forEach((chk) => {
+        const id = chk.dataset.id;
+        const sel = document.querySelector(`.tut-salon[data-id="${id}"]`);
+        if (sel && sel.value) elegidos.push({ docente_id: Number(id), salon_ids: [Number(sel.value)] });
+        else elegidos.push({ docente_id: Number(id), salon_ids: [] });
+      });
+      if (!elegidos.length) { alert('Marca al menos un docente.'); return; }
+      if (elegidos.some((e) => !e.salon_ids.length)) { alert('Falta elegir el salón de algún docente marcado.'); return; }
+      if (!confirm(`Se crearán ${elegidos.length} cuenta(s). Las contraseñas se mostrarán una sola vez. ¿Continuar?`)) return;
+      const btn = document.getElementById('tut-btn-crear');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/tutores/crear-lote', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dominio: document.getElementById('tut-dominio').value.trim(), tutores: elegidos })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error((d.error || 'Error') + (d.detalle ? ' — ' + d.detalle : ''));
+        tutoresUltimasCredenciales = d.creadas || [];
+        const filas = tutoresUltimasCredenciales.map((c) => `<tr><td style="padding:6px 8px">${escTut(c.nombre)}</td><td style="padding:6px 8px">${escTut(c.salones.join(', '))}</td><td style="padding:6px 8px">${escTut(c.email)}</td><td style="padding:6px 8px;font-family:monospace;font-size:15px">${escTut(c.clave)}</td></tr>`).join('');
+        const omit = (d.omitidas || []).length ? `<div style="color:var(--accent2);margin-top:6px">No se crearon ${d.omitidas.length}: ${d.omitidas.map((o) => escTut(o.motivo)).join('; ')}</div>` : '';
+        document.getElementById('tut-resultado').innerHTML =
+          `<div style="padding:12px;border:1px solid var(--green);border-radius:10px">
+            <b>Cuentas creadas (${tutoresUltimasCredenciales.length})</b> — anota o imprime ahora: las contraseñas no se vuelven a mostrar.
+            <div style="overflow:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Tutor</th><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px">Usuario</th><th style="padding:6px 8px">Contraseña</th></tr></thead><tbody>${filas}</tbody></table></div>
+            ${omit}
+            <button class="eval-btn" style="margin-top:10px" onclick="imprimirCredencialesTutores()">🖨️ Imprimir hoja</button>
+          </div>`;
+        cargarTutoresPanel();
+      } catch (err) {
+        alert('No se pudieron crear las cuentas: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function imprimirCredencialesTutores(lista) {
+      const datos = lista || tutoresUltimasCredenciales;
+      if (!datos.length) return;
+      const filas = datos.map((c) => `<tr><td>${escTut(c.nombre)}</td><td>${escTut((c.salones || []).join(', '))}</td><td>${escTut(c.email)}</td><td style="font-family:monospace;font-size:16px">${escTut(c.clave)}</td></tr>`).join('');
+      const w = window.open('', '_blank');
+      if (!w) { alert('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo otra vez.'); return; }
+      w.document.write(`<html><head><title>Cuentas de tutores</title><style>body{font-family:Arial,sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:8px;text-align:left}h2{margin-top:0}</style></head><body><h2>ScoreDocente — Cuentas de tutores</h2><p>Entrega esta hoja de forma personal y guárdala o destrúyela después. La contraseña no se puede volver a ver.</p><table><thead><tr><th>Tutor</th><th>Salón</th><th>Usuario</th><th>Contraseña</th></tr></thead><tbody>${filas}</tbody></table></body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+
+    async function reiniciarClaveTutor(usuarioId) {
+      if (!confirm('Se generará una contraseña nueva y la anterior dejará de servir. ¿Continuar?')) return;
+      try {
+        const res = await fetch(`/api/tutores/${usuarioId}/reiniciar-clave`, { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+        tutoresUltimasCredenciales = [{ nombre: d.nombre, salones: [], email: d.email, clave: d.clave }];
+        document.getElementById('tut-resultado').innerHTML =
+          `<div style="padding:12px;border:1px solid var(--green);border-radius:10px"><b>Nueva contraseña de ${escTut(d.nombre)}</b><br>Usuario: ${escTut(d.email)}<br>Contraseña: <span style="font-family:monospace;font-size:16px">${escTut(d.clave)}</span><br><span style="color:var(--text2);font-size:13px">No se vuelve a mostrar.</span><br><button class="eval-btn" style="margin-top:8px" onclick="imprimirCredencialesTutores()">🖨️ Imprimir</button></div>`;
+      } catch (err) { alert('No se pudo reiniciar: ' + err.message); }
+    }
+
+    async function toggleActivoTutor(usuarioId, activo) {
+      try {
+        const res = await fetch(`/api/tutores/${usuarioId}/activo`, {
+          method: 'PATCH',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activo })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+        cargarTutoresPanel();
+      } catch (err) { alert('No se pudo actualizar: ' + err.message); }
     }
 
     // ══════════════════════════════════════════════════════════════════
