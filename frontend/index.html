@@ -3534,7 +3534,7 @@
           <div class="table-card">
             <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <h3>Resumen general del IV Bimestre <span style="color:var(--text2);font-size:12px;font-weight:500">(aprobado = nivel AD, A o B · C desaprobado · solo alumnos con todas las respuestas)</span></h3>
-              <button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button>
+              <span><button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button> <button type="button" class="eval-btn" onclick="descargarPDFResumenBimestre(this)">📄 Descargar PDF</button></span>
             </div>
             <div id="resex-dashboard-kpis" style="display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem 0"></div>
             <div style="overflow-x:auto;padding:1rem 1.2rem"><div id="resex-dashboard-tabla"></div></div>
@@ -12481,6 +12481,7 @@ async function guardarEvaluacionTutor() {
 
 
     // ── Dashboard del IV Bimestre: aprobados por salon (calculado en pantalla con /grid de cada salon) ──
+    let dashBimDatos = null;
     async function cargarDashboardBimestre() {
       const cont = document.getElementById('resex-dashboard-tabla');
       const kp = document.getElementById('resex-dashboard-kpis');
@@ -12497,10 +12498,12 @@ async function guardarEvaluacionTutor() {
           const g = await res.json();
           if (!res.ok) continue;
           const als = g.alumnos || [];
-          const f = { nombre: sa.nombre, alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa };
+          const f = { nombre: sa.nombre, alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa, lista: [] };
           als.forEach(a => {
             const r = a.resumen;
-            if (!r || !r.total || r.respondidas !== r.total) return;
+            const ok = !!(r && r.total && r.respondidas === r.total);
+            f.lista.push({ numero: a.numero, nombre: a.apellidos_nombres, correctas: ok ? r.correctas : null, total: r ? r.total : null, porcentaje: ok ? r.porcentaje : null, niv: ok ? nivelLogroPuntaje(r.correctas, r.total) : null });
+            if (!ok) return;
             f.completos++;
             f.suma += r.correctas;
             f[nivelLogroPuntaje(r.correctas, r.total)]++;
@@ -12513,6 +12516,7 @@ async function guardarEvaluacionTutor() {
         return;
       }
       const tot = filas.reduce((t, f) => { ['alumnos', 'completos', 'AD', 'A', 'B', 'C', 'aprobados', 'suma'].forEach(k => t[k] += f[k]); return t; }, { alumnos: 0, completos: 0, AD: 0, A: 0, B: 0, C: 0, aprobados: 0, suma: 0 });
+      dashBimDatos = { curso, filas, tot };
       const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : null;
       const kpi = (t, v) => `<div style="min-width:150px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px"><div style="color:var(--text2);font-size:12px">${t}</div><div style="font-size:22px;font-weight:700;color:var(--text)">${v}</div></div>`;
       kp.innerHTML = kpi('Alumnos con examen completo', `${tot.completos} de ${tot.alumnos}`) +
@@ -12527,6 +12531,93 @@ async function guardarEvaluacionTutor() {
         return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}${aviso}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
       }).join('');
       cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
+    }
+
+
+    // PDF del IV Bimestre: resumen general + una pagina por salon (grafico de niveles, aprobados/desaprobados y lista de alumnos)
+    function descargarPDFResumenBimestre(btn) {
+      const d = dashBimDatos;
+      if (!d || !d.filas.length) { alert('Primero espera a que cargue el resumen (o pulsa Actualizar).'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const W = doc.internal.pageSize.getWidth();
+      const impresoPor = (typeof usuario !== 'undefined' && usuario && usuario.nombre) ? usuario.nombre : '-';
+      const fecha = new Date().toLocaleDateString('es-PE');
+      const COL = { AD: [39, 174, 96], A: [46, 204, 113], B: [241, 196, 15], C: [231, 76, 60] };
+      const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : 0;
+      const encabezado = (titulo, sub) => {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(30);
+        doc.text(titulo, 14, 16);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(90);
+        doc.text(sub, 14, 22);
+        doc.text('Impreso por ' + impresoPor + ' - ' + fecha, W - 14, 16, { align: 'right' });
+      };
+      const barras = (x, y, w, h, vals, max) => { // grafico de barras AD/A/B/C
+        const nombres = ['AD', 'A', 'B', 'C'];
+        const bw = w / 4;
+        doc.setDrawColor(180); doc.line(x, y + h, x + w, y + h);
+        nombres.forEach((n, i) => {
+          const v = vals[n];
+          const bh = max ? (v / max) * (h - 8) : 0;
+          doc.setFillColor(...COL[n]);
+          if (bh > 0) doc.rect(x + i * bw + bw * 0.2, y + h - bh, bw * 0.6, bh, 'F');
+          doc.setFontSize(10); doc.setTextColor(30); doc.setFont('helvetica', 'bold');
+          doc.text(String(v), x + i * bw + bw / 2, y + h - bh - 1.5, { align: 'center' });
+          doc.setFont('helvetica', 'normal'); doc.setTextColor(90);
+          doc.text(n, x + i * bw + bw / 2, y + h + 5, { align: 'center' });
+        });
+      };
+      const aprobBarra = (x, y, w, apro, desa) => { // barra apilada aprobados / desaprobados
+        const tot = apro + desa;
+        doc.setFillColor(235); doc.rect(x, y, w, 7, 'F');
+        if (tot) {
+          const wa = (apro / tot) * w;
+          doc.setFillColor(46, 204, 113); if (wa > 0) doc.rect(x, y, wa, 7, 'F');
+          doc.setFillColor(231, 76, 60); if (w - wa > 0) doc.rect(x + wa, y, w - wa, 7, 'F');
+        }
+      };
+
+      // Pagina 1: general
+      const t = d.tot;
+      encabezado('Resumen general - ' + d.curso, 'Aprobado = nivel AD, A o B. Desaprobado = nivel C. Solo alumnos con todas las respuestas.');
+      doc.setFontSize(11); doc.setTextColor(30);
+      doc.text(`Alumnos con examen completo: ${t.completos} de ${t.alumnos}`, 14, 32);
+      doc.text(`Aprobados: ${t.aprobados} (${pct(t.aprobados, t.completos)}%)   Desaprobados: ${t.C} (${pct(t.C, t.completos)}%)`, 14, 38);
+      barras(30, 48, 150, 50, t, Math.max(t.AD, t.A, t.B, t.C, 1));
+      doc.autoTable({
+        startY: 112,
+        head: [['Salón', 'Completos', 'AD', 'A', 'B', 'C', 'Aprobados', 'Desaprobados', '% aprobados']],
+        body: d.filas.map(f => [f.nombre, f.completos + '/' + f.alumnos, f.AD, f.A, f.B, f.C, f.aprobados, f.C, f.completos ? pct(f.aprobados, f.completos) + '%' : '-']),
+        styles: { fontSize: 9 }, headStyles: { fillColor: [44, 62, 80] }
+      });
+
+      // Una pagina por salon
+      d.filas.forEach(f => {
+        doc.addPage();
+        encabezado('Salón ' + f.nombre, d.curso);
+        doc.setFontSize(11); doc.setTextColor(30);
+        doc.text(`Con examen completo: ${f.completos} de ${f.alumnos}`, 14, 32);
+        doc.setTextColor(39, 174, 96); doc.text(`Aprobados: ${f.aprobados} (${pct(f.aprobados, f.completos)}%)`, 14, 39);
+        doc.setTextColor(231, 76, 60); doc.text(`Desaprobados: ${f.C} (${pct(f.C, f.completos)}%)`, 90, 39);
+        doc.setTextColor(30);
+        aprobBarra(14, 43, 182, f.aprobados, f.C);
+        barras(30, 58, 150, 40, f, Math.max(f.AD, f.A, f.B, f.C, 1));
+        const ord = f.lista.slice().sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999));
+        doc.autoTable({
+          startY: 110,
+          head: [['N°', 'Alumno', 'Correctas', '%', 'Nivel', 'Estado']],
+          body: ord.map(a => [a.numero ?? '-', a.nombre, a.correctas === null ? '-' : a.correctas + '/' + a.total, a.porcentaje === null ? '-' : a.porcentaje + '%', a.niv || '-', a.niv ? (a.niv === 'C' ? 'Desaprobado' : 'Aprobado') : 'Pendiente']),
+          styles: { fontSize: 8.5 }, headStyles: { fillColor: [44, 62, 80] },
+          didParseCell: (h) => {
+            if (h.section === 'body' && h.column.index === 5) {
+              const v = h.cell.raw;
+              h.cell.styles.textColor = v === 'Desaprobado' ? [200, 40, 40] : v === 'Aprobado' ? [30, 140, 70] : [120, 120, 120];
+              h.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+      });
+      doc.save('Resumen_IV_Bimestre_' + fecha.replace(/\//g, '-') + '.pdf');
     }
 
     function destruirChartsResultadosExamenes() {
