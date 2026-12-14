@@ -3530,6 +3530,17 @@
           </div>
         </div>
 
+        <div id="resex-dashboard-bim" style="display:none;margin-bottom:1.5rem">
+          <div class="table-card">
+            <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <h3>Resumen general del IV Bimestre <span style="color:var(--text2);font-size:12px;font-weight:500">(aprobado = nivel AD, A o B · C desaprobado · solo alumnos con todas las respuestas)</span></h3>
+              <button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button>
+            </div>
+            <div id="resex-dashboard-kpis" style="display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem 0"></div>
+            <div style="overflow-x:auto;padding:1rem 1.2rem"><div id="resex-dashboard-tabla"></div></div>
+          </div>
+        </div>
+
         <div class="table-card" style="overflow-x:auto">
           <div class="table-header"><h3>Respuestas registradas <span style="color:var(--text2);font-size:12px;font-weight:500">(solo lectura)</span></h3></div>
           <table id="tabla-resex-wrap" style="min-width:1100px">
@@ -12356,8 +12367,8 @@ async function guardarEvaluacionTutor() {
         if (q && !normalizarTextoExamen(a.apellidos_nombres).includes(q)) return false;
         const n = contarRespondidasExamen(a);
         if (resexFiltroActivo === 'sin-empezar') return n === 0;
-        if (resexFiltroActivo === 'incompleto') return n > 0 && n < 25;
-        if (resexFiltroActivo === 'completo') return n === 25;
+        if (resexFiltroActivo === 'incompleto') return n > 0 && n < totalPreguntasExamen();
+        if (resexFiltroActivo === 'completo') return n === totalPreguntasExamen();
         return true;
       });
     }
@@ -12468,6 +12479,56 @@ async function guardarEvaluacionTutor() {
       }).join('');
     }
 
+
+    // ── Dashboard del IV Bimestre: aprobados por salon (calculado en pantalla con /grid de cada salon) ──
+    async function cargarDashboardBimestre() {
+      const cont = document.getElementById('resex-dashboard-tabla');
+      const kp = document.getElementById('resex-dashboard-kpis');
+      const curso = document.getElementById('resex-curso-select').value;
+      if (!cont || !curso) return;
+      cont.innerHTML = '<div style="color:var(--text2)">Calculando...</div>';
+      kp.innerHTML = '';
+      const headers = { 'Authorization': 'Bearer ' + token };
+      const salones = Array.from(document.getElementById('resex-salon-select').options).filter(o => o.value).map(o => ({ id: o.value, nombre: o.textContent }));
+      const filas = [];
+      try {
+        for (const sa of salones) {
+          const res = await fetch(`/api/examenes/grid?salon_id=${sa.id}&curso=${encodeURIComponent(curso)}`, { headers });
+          const g = await res.json();
+          if (!res.ok) continue;
+          const als = g.alumnos || [];
+          const f = { nombre: sa.nombre, alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa };
+          als.forEach(a => {
+            const r = a.resumen;
+            if (!r || !r.total || r.respondidas !== r.total) return;
+            f.completos++;
+            f.suma += r.correctas;
+            f[nivelLogroPuntaje(r.correctas, r.total)]++;
+          });
+          f.aprobados = f.AD + f.A + f.B;
+          filas.push(f);
+        }
+      } catch (err) {
+        cont.innerHTML = '<div style="color:var(--accent2)">No se pudo calcular el resumen.</div>';
+        return;
+      }
+      const tot = filas.reduce((t, f) => { ['alumnos', 'completos', 'AD', 'A', 'B', 'C', 'aprobados', 'suma'].forEach(k => t[k] += f[k]); return t; }, { alumnos: 0, completos: 0, AD: 0, A: 0, B: 0, C: 0, aprobados: 0, suma: 0 });
+      const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : null;
+      const kpi = (t, v) => `<div style="min-width:150px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px"><div style="color:var(--text2);font-size:12px">${t}</div><div style="font-size:22px;font-weight:700;color:var(--text)">${v}</div></div>`;
+      kp.innerHTML = kpi('Alumnos con examen completo', `${tot.completos} de ${tot.alumnos}`) +
+        kpi('Aprobados', tot.completos ? `${tot.aprobados} (${pct(tot.aprobados, tot.completos)}%)` : '—') +
+        kpi('Desaprobados (C)', tot.completos ? tot.C : '—') +
+        kpi('Promedio de correctas', tot.completos ? (Math.round((tot.suma / tot.completos) * 10) / 10) : '—');
+      const filasHtml = filas.map(f => {
+        const p = pct(f.aprobados, f.completos);
+        const barra = p === null ? '<span style="color:var(--text3)">—</span>' :
+          `<div style="display:flex;align-items:center;gap:6px"><div style="width:90px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${p}%;height:100%;background:${p >= 60 ? '#2ecc71' : '#e74c3c'}"></div></div><b>${p}%</b></div>`;
+        const aviso = !f.claveOk ? ' <span style="color:var(--amber);font-size:11px">· clave sin aprobar</span>' : '';
+        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}${aviso}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
+      }).join('');
+      cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
+    }
+
     function destruirChartsResultadosExamenes() {
       [chartResexBasico, chartResexIntermedio, chartResexAvanzado].forEach(c => { if (c) c.destroy(); });
       chartResexBasico = chartResexIntermedio = chartResexAvanzado = null;
@@ -12477,7 +12538,9 @@ async function guardarEvaluacionTutor() {
       destruirChartsResultadosExamenes();
       const gr = document.getElementById('resex-charts-grid');
       if (gr) gr.style.display = examenesConfigActual.modo === 'puntaje' ? 'none' : 'grid';
-      if (examenesConfigActual.modo === 'puntaje') return;
+      const dashBim = document.getElementById('resex-dashboard-bim');
+      if (dashBim) dashBim.style.display = examenesConfigActual.modo === 'puntaje' ? 'block' : 'none';
+      if (examenesConfigActual.modo === 'puntaje') { cargarDashboardBimestre(); return; }
       chartResexBasico = renderChartDonutNivel('chart-resex-basico', alumnos, 'BASICO');
       chartResexIntermedio = renderChartDonutNivel('chart-resex-intermedio', alumnos, 'INTERMEDIO');
       chartResexAvanzado = renderChartDonutNivel('chart-resex-avanzado', alumnos, 'AVANZADO');
