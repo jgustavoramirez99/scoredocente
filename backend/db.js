@@ -260,6 +260,32 @@ pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE tab
       return pool.query(`ALTER TYPE "${c.udt_name}" ADD VALUE IF NOT EXISTS 'tutor'`);
     }
   })
+  // Si el rol está limitado por un CHECK (ej. usuarios_rol_check), se agrega 'tutor' a la lista permitida
+  .then(async () => {
+    const r = await pool.query(`SELECT conname, pg_get_constraintdef(oid) AS def
+      FROM pg_constraint
+      WHERE conrelid = 'usuarios'::regclass AND contype = 'c' AND conname = 'usuarios_rol_check'`);
+    for (const row of r.rows) {
+      if (/'tutor'/.test(row.def)) continue;
+      const valores = [...row.def.matchAll(/'([A-Za-z0-9_]+)'/g)].map(m => m[1]);
+      if (!valores.length || !/^[A-Za-z0-9_]+$/.test(row.conname)) continue;
+      valores.push('tutor');
+      const lista = [...new Set(valores)].map(v => `'${v}'`).join(', ');
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(`ALTER TABLE usuarios DROP CONSTRAINT "${row.conname}"`);
+        await client.query(`ALTER TABLE usuarios ADD CONSTRAINT "${row.conname}" CHECK (rol IN (${lista}))`);
+        await client.query('COMMIT');
+        console.log(`✅ Restricción "${row.conname}" actualizada: ahora acepta el rol tutor`);
+      } catch (e) {
+        await client.query('ROLLBACK');
+        throw e;
+      } finally {
+        client.release();
+      }
+    }
+  })
   .then(() => pool.query(`CREATE TABLE IF NOT EXISTS tutor_salones (
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
     salon_id INTEGER NOT NULL REFERENCES salones(id) ON DELETE CASCADE,
