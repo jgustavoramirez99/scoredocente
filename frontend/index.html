@@ -11351,11 +11351,26 @@ async function guardarEvaluacionTutor() {
       cfg = cfg || examenesConfigActual;
       return cfg.total > 0 ? cfg.total : (cfg.max || 25);
     }
+    // Escala del IV Bimestre (hoja del colegio): minimo de correctas para AD, A y B segun el total de preguntas. Por debajo de B es C.
+    const ESCALA_NIVEL_PUNTAJE = { 20: [19, 15, 11], 21: [20, 15, 11], 23: [22, 17, 12], 25: [24, 18, 13] };
+    function nivelLogroPuntaje(correctas, total) {
+      if (!total) return '';
+      let cortes = ESCALA_NIVEL_PUNTAJE[total];
+      if (!cortes) { // total sin escala oficial: se aplica la misma proporcion de la escala de 25
+        cortes = [Math.ceil(total * 0.96), Math.ceil(total * 0.72), Math.ceil(total * 0.52)];
+      }
+      if (correctas >= cortes[0]) return 'AD';
+      if (correctas >= cortes[1]) return 'A';
+      if (correctas >= cortes[2]) return 'B';
+      return 'C';
+    }
     function textoPuntajeExamen(a) {
       const r = a.resumen;
       if (!r || r.porcentaje === null || r.porcentaje === undefined) return '<span style="color:var(--text3)">—</span>';
-      const cls = r.porcentaje >= 60 ? 'badge-green' : 'badge-red';
-      return `<span class="badge ${cls}">${r.correctas}/${r.total} (${r.porcentaje}%)</span>`;
+      const completo = r.respondidas === r.total;
+      const niv = completo ? nivelLogroPuntaje(r.correctas, r.total) : '';
+      const cls = niv === 'C' ? 'badge-red' : (niv ? 'badge-green' : (r.porcentaje >= 60 ? 'badge-green' : 'badge-red'));
+      return `<span class="badge ${cls}">${r.correctas}/${r.total} (${r.porcentaje}%)${niv ? ' · ' + niv : ''}</span>`;
     }
 
     async function cargarGridExamenes() {
