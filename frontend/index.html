@@ -4226,6 +4226,14 @@
           </table>
         </div>
 
+        <div class="table-card" id="examenes-resumen-bim" style="display:none;margin-top:1.5rem">
+          <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h3>Resumen del salón <span style="color:var(--text2);font-size:12px;font-weight:500">(aprobado = nivel AD, A o B · solo alumnos con todas las respuestas)</span></h3>
+            <button type="button" class="eval-btn" onclick="descargarPDFSalonBimestre(this)">📄 Descargar PDF del salón</button>
+          </div>
+          <div id="examenes-resumen-bim-cont" style="padding:1rem 1.2rem"></div>
+        </div>
+
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5rem;margin-top:1.5rem" id="examenes-charts-grid">
           <div class="table-card">
             <div class="table-header"><h3>Nivel Básico<br><span style="color:var(--text2);font-size:12px;font-weight:500">Aprueba con ≥ 80%</span></h3></div>
@@ -12043,6 +12051,7 @@ async function guardarEvaluacionTutor() {
       destruirChartsExamenes();
       const gx = document.getElementById('examenes-charts-grid');
       if (gx) gx.style.display = examenesConfigActual.modo === 'puntaje' ? 'none' : 'grid';
+      renderResumenSalonBimestre(alumnos);
       if (examenesConfigActual.modo === 'puntaje') return; // el examen por puntaje no usa niveles
       chartExamenesBasico = renderChartDonutNivel('chart-examenes-basico', alumnos, 'BASICO');
       chartExamenesIntermedio = renderChartDonutNivel('chart-examenes-intermedio', alumnos, 'INTERMEDIO');
@@ -12162,7 +12171,7 @@ async function guardarEvaluacionTutor() {
     }
 
     async function descargarPDFExamenesDiagnostico(btnEl) {
-      if (examenesConfigActual.modo === 'puntaje') { alert('El PDF por niveles es solo del examen diagnóstico. Para el IV Bimestre el PDF por puntaje todavía no está disponible.'); return; }
+      if (examenesConfigActual.modo === 'puntaje') { descargarPDFSalonBimestre(btnEl); return; }
       const salonSelect = document.getElementById('examenes-salon-select');
       const cursoSelect = document.getElementById('examenes-curso-select');
       const salonId = salonSelect.value;
@@ -12538,6 +12547,62 @@ async function guardarEvaluacionTutor() {
     function descargarPDFResumenBimestre(btn) {
       const d = dashBimDatos;
       if (!d || !d.filas.length) { alert('Primero espera a que cargue el resumen (o pulsa Actualizar).'); return; }
+      dibujarPDFBimestre(d, false);
+    }
+
+    // Calcula el resumen de un salon a partir de sus alumnos (con /grid ya cargado)
+    function calcularFilaBimestre(nombre, alumnos, claveOk) {
+      const f = { nombre, alumnos: alumnos.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!claveOk, lista: [] };
+      alumnos.forEach(a => {
+        const r = a.resumen;
+        const ok = !!(r && r.total && r.respondidas === r.total);
+        f.lista.push({ numero: a.numero, nombre: a.apellidos_nombres, correctas: ok ? r.correctas : null, total: r ? r.total : null, porcentaje: ok ? r.porcentaje : null, niv: ok ? nivelLogroPuntaje(r.correctas, r.total) : null });
+        if (!ok) return;
+        f.completos++;
+        f.suma += r.correctas;
+        f[nivelLogroPuntaje(r.correctas, r.total)]++;
+      });
+      f.aprobados = f.AD + f.A + f.B;
+      return f;
+    }
+
+    // Resumen del salon que esta viendo el tutor / auxiliar (IV Bimestre)
+    function renderResumenSalonBimestre(alumnos) {
+      const card = document.getElementById('examenes-resumen-bim');
+      if (!card) return;
+      if (examenesConfigActual.modo !== 'puntaje') { card.style.display = 'none'; return; }
+      const sel = document.getElementById('examenes-salon-select');
+      const nombre = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '';
+      const f = calcularFilaBimestre(nombre, alumnos, examenesClaveAprobada);
+      const desa = f.C;
+      const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : 0;
+      const kpi = (t, v, c) => `<div style="min-width:140px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px"><div style="color:var(--text2);font-size:12px">${t}</div><div style="font-size:22px;font-weight:700;color:${c || 'var(--text)'}">${v}</div></div>`;
+      const max = Math.max(f.AD, f.A, f.B, f.C, 1);
+      const col = { AD: '#27ae60', A: '#2ecc71', B: '#f1c40f', C: '#e74c3c' };
+      const barras = ['AD', 'A', 'B', 'C'].map(n => `<div style="flex:1;text-align:center"><div style="height:90px;display:flex;align-items:flex-end;justify-content:center"><div style="width:44px;height:${Math.max(f[n] ? (f[n] / max) * 90 : 0, f[n] ? 4 : 0)}px;background:${col[n]};border-radius:4px 4px 0 0"></div></div><div style="font-weight:700;color:var(--text)">${f[n]}</div><div style="color:var(--text2);font-size:12px">${n}</div></div>`).join('');
+      document.getElementById('examenes-resumen-bim-cont').innerHTML =
+        `<div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">` +
+        kpi('Con examen completo', `${f.completos} de ${f.alumnos}`) +
+        kpi('Aprobados', f.completos ? `${f.aprobados} (${pct(f.aprobados, f.completos)}%)` : '—', '#2ecc71') +
+        kpi('Desaprobados (C)', f.completos ? `${desa} (${pct(desa, f.completos)}%)` : '—', '#e74c3c') +
+        kpi('Promedio de correctas', f.completos ? Math.round((f.suma / f.completos) * 10) / 10 : '—') +
+        `</div><div style="display:flex;gap:8px;max-width:420px">${barras}</div>`;
+      card.style.display = 'block';
+    }
+
+    function descargarPDFSalonBimestre(btn) {
+      const sel = document.getElementById('examenes-salon-select');
+      const cursoSel = document.getElementById('examenes-curso-select');
+      if (!sel || !sel.value || !cursoSel || !cursoSel.value) { alert('Selecciona un salón y un curso antes de descargar el PDF.'); return; }
+      if (!examenesAlumnosActuales.length) { alert('Este salón no tiene alumnos registrados.'); return; }
+      const nombre = sel.options[sel.selectedIndex].text;
+      const f = calcularFilaBimestre(nombre, examenesAlumnosActuales, examenesClaveAprobada);
+      if (!f.completos) { alert('Todavía ningún alumno tiene el examen completo. Digita las respuestas y vuelve a intentar.'); return; }
+      const tot = { alumnos: f.alumnos, completos: f.completos, AD: f.AD, A: f.A, B: f.B, C: f.C, aprobados: f.aprobados, suma: f.suma };
+      dibujarPDFBimestre({ curso: cursoSel.options[cursoSel.selectedIndex].text, filas: [f], tot }, true);
+    }
+
+    function dibujarPDFBimestre(d, soloSalon) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const W = doc.internal.pageSize.getWidth();
@@ -12577,8 +12642,8 @@ async function guardarEvaluacionTutor() {
         }
       };
 
-      // Pagina 1: general
       const t = d.tot;
+      if (!soloSalon) {
       encabezado('Resumen general - ' + d.curso, 'Aprobado = nivel AD, A o B. Desaprobado = nivel C. Solo alumnos con todas las respuestas.');
       doc.setFontSize(11); doc.setTextColor(30);
       doc.text(`Alumnos con examen completo: ${t.completos} de ${t.alumnos}`, 14, 32);
@@ -12591,9 +12656,11 @@ async function guardarEvaluacionTutor() {
         styles: { fontSize: 9 }, headStyles: { fillColor: [44, 62, 80] }
       });
 
+      }
+
       // Una pagina por salon
-      d.filas.forEach(f => {
-        doc.addPage();
+      d.filas.forEach((f, idx) => {
+        if (!(soloSalon && idx === 0)) doc.addPage();
         encabezado('Salón ' + f.nombre, d.curso);
         doc.setFontSize(11); doc.setTextColor(30);
         doc.text(`Con examen completo: ${f.completos} de ${f.alumnos}`, 14, 32);
@@ -12617,7 +12684,7 @@ async function guardarEvaluacionTutor() {
           }
         });
       });
-      doc.save('Resumen_IV_Bimestre_' + fecha.replace(/\//g, '-') + '.pdf');
+      doc.save((soloSalon ? 'IV_Bimestre_' + d.filas[0].nombre.replace(/[^A-Za-z0-9]+/g, '_') : 'Resumen_IV_Bimestre') + '_' + fecha.replace(/\//g, '-') + '.pdf');
     }
 
     function destruirChartsResultadosExamenes() {
@@ -12651,6 +12718,10 @@ async function guardarEvaluacionTutor() {
       if (tag) tag.textContent = 'Panel Tutor';
       const msgsFab = document.getElementById('msgs-fab');
       if (msgsFab) msgsFab.style.display = 'none';
+      const ptit = document.querySelector('#section-aux-examenes .page-title');
+      if (ptit) ptit.textContent = 'Examen IV Bimestre - Comprensión Lectora';
+      const psub = document.querySelector('#section-aux-examenes .page-subtitle');
+      if (psub) psub.textContent = 'Digita lo que marcó cada alumno en su examen físico (A, B, C o D). El sistema lo compara con la clave y calcula el puntaje y el nivel. Abajo verás el resumen de tu salón.';
       let navExamen = null;
       page.querySelectorAll('.sidebar .nav-section, .sidebar .nav-item').forEach((el) => {
         const oc = el.getAttribute('onclick') || '';
