@@ -12843,7 +12843,12 @@ async function guardarEvaluacionTutor() {
       const ctas = d.cuentas.map((c) => `<tr>
           <td style="padding:6px 8px">${escTut(c.nombre)}</td>
           <td style="padding:6px 8px">${escTut(c.email)}</td>
-          <td style="padding:6px 8px">${(c.salones || []).map((s) => escTut(s.nombre)).join(', ') || '—'}</td>
+          <td style="padding:6px 8px">
+            <select id="tut-edit-${c.usuario_id}" style="padding:6px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text)">
+              <option value="">— sin salón —</option>${salonesOk.map((x) => `<option value="${x.id}" ${(c.salones || []).some((q) => Number(q.id) === Number(x.id)) ? 'selected' : ''}>${escTut(x.nombre)}</option>`).join('')}
+            </select>
+            <button class="eval-btn" onclick="guardarSalonTutor(${c.usuario_id})">Guardar salón</button>
+          </td>
           <td style="padding:6px 8px">${c.activo ? 'Activa' : 'Desactivada'}</td>
           <td style="padding:6px 8px;white-space:nowrap">
             <button class="eval-btn" onclick="reiniciarClaveTutor(${c.usuario_id})">Nueva contraseña</button>
@@ -12905,6 +12910,24 @@ async function guardarEvaluacionTutor() {
       w.document.close();
       w.focus();
       w.print();
+    }
+
+
+    async function guardarSalonTutor(usuarioId) {
+      const sel = document.getElementById('tut-edit-' + usuarioId);
+      const salon = sel ? sel.value : '';
+      if (!confirm(salon ? 'Se cambiará el salón de esta cuenta. ¿Continuar?' : 'La cuenta se quedará sin ningún salón y no podrá digitar. ¿Continuar?')) return;
+      try {
+        const res = await fetch(`/api/tutores/${usuarioId}/salones`, {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ salon_ids: salon ? [Number(salon)] : [] })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Error');
+        alert('Salón actualizado.');
+        cargarTutoresPanel();
+      } catch (err) { alert('No se pudo cambiar el salón: ' + err.message); }
     }
 
     async function reiniciarClaveTutor(usuarioId) {
