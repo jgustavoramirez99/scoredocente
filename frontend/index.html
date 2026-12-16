@@ -3565,7 +3565,7 @@
           <div class="table-card">
             <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <h3>Resumen general del IV Bimestre <span style="color:var(--text2);font-size:12px;font-weight:500">(aprobado = nivel AD, A o B · C desaprobado · solo alumnos con todas las respuestas)</span></h3>
-              <span><button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button> <button type="button" class="eval-btn" onclick="descargarPDFResumenBimestre(this)">📄 Descargar PDF</button></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button> <select id="resex-pdf-salon" title="Elige qué salón descargar" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px"><option value="">Todos los salones</option></select> <button type="button" class="eval-btn" onclick="descargarPDFResumenBimestre(this)">📄 Descargar PDF</button></span>
             </div>
             <div id="resex-dashboard-kpis" style="display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem 0"></div>
             <div style="overflow-x:auto;padding:1rem 1.2rem"><div id="resex-dashboard-tabla"></div></div>
@@ -12592,6 +12592,12 @@ async function guardarEvaluacionTutor() {
       }
       const tot = filas.reduce((t, f) => { ['alumnos', 'completos', 'AD', 'A', 'B', 'C', 'aprobados', 'suma'].forEach(k => t[k] += f[k]); return t; }, { alumnos: 0, completos: 0, AD: 0, A: 0, B: 0, C: 0, aprobados: 0, suma: 0 });
       dashBimDatos = { curso, filas, tot };
+      const selPdf = document.getElementById('resex-pdf-salon');
+      if (selPdf) {
+        const previo = selPdf.value;
+        selPdf.innerHTML = '<option value="">Todos los salones</option>' + filas.map((f, i) => `<option value="${i}">${escTut(f.nombre)}</option>`).join('');
+        if (previo !== '' && filas[Number(previo)]) selPdf.value = previo;
+      }
       const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : null;
       const kpi = (t, v) => `<div style="min-width:150px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px"><div style="color:var(--text2);font-size:12px">${t}</div><div style="font-size:22px;font-weight:700;color:var(--text)">${v}</div></div>`;
       kp.innerHTML = kpi('Alumnos con examen completo', `${tot.completos} de ${tot.alumnos}`) +
@@ -12613,7 +12619,13 @@ async function guardarEvaluacionTutor() {
     function descargarPDFResumenBimestre(btn) {
       const d = dashBimDatos;
       if (!d || !d.filas.length) { alert('Primero espera a que cargue el resumen (o pulsa Actualizar).'); return; }
-      dibujarPDFBimestre(d, false);
+      const selPdf = document.getElementById('resex-pdf-salon');
+      const idx = selPdf && selPdf.value !== '' ? Number(selPdf.value) : null;
+      if (idx === null || !d.filas[idx]) { dibujarPDFBimestre(d, false); return; }
+      const f = d.filas[idx];
+      if (!f.completos) { alert('En ese salón todavía ningún alumno tiene el examen completo. Digita las respuestas y vuelve a intentar.'); return; }
+      const tot = { alumnos: f.alumnos, completos: f.completos, AD: f.AD, A: f.A, B: f.B, C: f.C, aprobados: f.aprobados, suma: f.suma };
+      dibujarPDFBimestre({ curso: d.curso, filas: [f], tot }, true);
     }
 
     // Calcula el resumen de un salon a partir de sus alumnos (con /grid ya cargado)
