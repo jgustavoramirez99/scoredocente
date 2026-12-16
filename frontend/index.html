@@ -12590,6 +12590,8 @@ async function guardarEvaluacionTutor() {
         cont.innerHTML = '<div style="color:var(--accent2)">No se pudo calcular el resumen.</div>';
         return;
       }
+      const sinClave = filas.filter(f => !f.claveOk).length;
+      for (let i = filas.length - 1; i >= 0; i--) if (!filas[i].claveOk) filas.splice(i, 1);
       const tot = filas.reduce((t, f) => { ['alumnos', 'completos', 'AD', 'A', 'B', 'C', 'aprobados', 'suma'].forEach(k => t[k] += f[k]); return t; }, { alumnos: 0, completos: 0, AD: 0, A: 0, B: 0, C: 0, aprobados: 0, suma: 0 });
       dashBimDatos = { curso, filas, tot };
       const selPdf = document.getElementById('resex-pdf-salon');
@@ -12603,15 +12605,21 @@ async function guardarEvaluacionTutor() {
       kp.innerHTML = kpi('Alumnos con examen completo', `${tot.completos} de ${tot.alumnos}`) +
         kpi('Aprobados', tot.completos ? `${tot.aprobados} (${pct(tot.aprobados, tot.completos)}%)` : '—') +
         kpi('Desaprobados (C)', tot.completos ? tot.C : '—') +
-        kpi('Promedio de correctas', tot.completos ? (Math.round((tot.suma / tot.completos) * 10) / 10) : '—');
+        kpi('Promedio de correctas', tot.completos ? (Math.round((tot.suma / tot.completos) * 10) / 10) : '—') +
+        kpi('Salones con ≥ 80% digitado', `${filas.filter(f => f.alumnos && f.completos / f.alumnos >= 0.8).length} de ${filas.length}`) +
+        (sinClave ? `<div style="align-self:center;color:var(--text2);font-size:12px;max-width:260px">${sinClave} salón(es) sin clave aprobada no se muestran (por ejemplo inicial).</div>` : '');
       const filasHtml = filas.map(f => {
         const p = pct(f.aprobados, f.completos);
+        const avBajo = f.alumnos && (f.completos / f.alumnos) < 0.5;
         const barra = p === null ? '<span style="color:var(--text3)">—</span>' :
-          `<div style="display:flex;align-items:center;gap:6px"><div style="width:90px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${p}%;height:100%;background:${p >= 60 ? '#2ecc71' : '#e74c3c'}"></div></div><b>${p}%</b></div>`;
-        const aviso = !f.claveOk ? ' <span style="color:var(--amber);font-size:11px">· clave sin aprobar</span>' : '';
-        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}${aviso}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
+          `<div style="display:flex;align-items:center;gap:6px;${avBajo ? 'opacity:.45' : ''}" ${avBajo ? 'title="Todavía faltan muchos alumnos por digitar: este porcentaje no es representativo"' : ''}><div style="width:90px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${p}%;height:100%;background:${p >= 60 ? '#2ecc71' : '#e74c3c'}"></div></div><b>${p}%</b></div>`;
+        const av = f.alumnos ? Math.round((f.completos / f.alumnos) * 100) : 0;
+        const est = av >= 100 ? ['✅ Completo', '#2ecc71'] : av >= 80 ? ['🟢 Casi listo', '#2ecc71'] : av > 0 ? ['🟡 En proceso', '#f1c40f'] : ['⚪ Sin empezar', '#95a5a6'];
+        const avCol = av >= 80 ? '#2ecc71' : av > 0 ? '#f1c40f' : '#95a5a6';
+        const avCel = `<div style="display:flex;align-items:center;gap:6px"><div style="width:70px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${av}%;height:100%;background:${avCol}"></div></div><b>${av}%</b></div><div style="font-size:11px;color:${est[1]}">${est[0]}</div>`;
+        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px">${avCel}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
       }).join('');
-      cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
+      cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px">Avance de digitación</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
     }
 
 
@@ -12729,8 +12737,8 @@ async function guardarEvaluacionTutor() {
       barras(30, 48, 150, 50, t, Math.max(t.AD, t.A, t.B, t.C, 1));
       doc.autoTable({
         startY: 112,
-        head: [['Salón', 'Completos', 'AD', 'A', 'B', 'C', 'Aprobados', 'Desaprobados', '% aprobados']],
-        body: d.filas.map(f => [f.nombre, f.completos + '/' + f.alumnos, f.AD, f.A, f.B, f.C, f.aprobados, f.C, f.completos ? pct(f.aprobados, f.completos) + '%' : '-']),
+        head: [['Salón', 'Completos', 'Avance', 'AD', 'A', 'B', 'C', 'Aprobados', 'Desaprobados', '% aprobados']],
+        body: d.filas.map(f => [f.nombre, f.completos + '/' + f.alumnos, (f.alumnos ? Math.round((f.completos / f.alumnos) * 100) : 0) + '%', f.AD, f.A, f.B, f.C, f.aprobados, f.C, f.completos ? pct(f.aprobados, f.completos) + '%' : '-']),
         styles: { fontSize: 9 }, headStyles: { fillColor: [44, 62, 80] }
       });
 
