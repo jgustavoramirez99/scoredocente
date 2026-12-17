@@ -11482,6 +11482,7 @@ async function guardarEvaluacionTutor() {
         const res = await fetch(`/api/examenes/grid?salon_id=${salonId}&curso=${encodeURIComponent(curso)}`, { headers });
         const grid = await res.json();
         examenesAlumnosActuales = grid.alumnos || [];
+        examenesDigitadoresActuales = grid.digitadores || [];
         examenesClaveCompleta = !!grid.clave_completa;
         examenesClaveAprobada = !!grid.clave_aprobada;
         examenesConfigActual = grid.config || EXAMEN_CONFIG_DEFAULT;
@@ -11658,6 +11659,7 @@ async function guardarEvaluacionTutor() {
         const res = await fetch(`/api/examenes/grid?salon_id=${salonId}&curso=${encodeURIComponent(curso)}`, { headers });
         const grid = await res.json();
         examenesAlumnosActuales = grid.alumnos || [];
+        examenesDigitadoresActuales = grid.digitadores || [];
         examenesClaveCompleta = !!grid.clave_completa;
         examenesClaveAprobada = !!grid.clave_aprobada;
         examenesConfigActual = grid.config || EXAMEN_CONFIG_DEFAULT;
@@ -12557,6 +12559,12 @@ async function guardarEvaluacionTutor() {
 
     // ── Dashboard del IV Bimestre: aprobados por salon (calculado en pantalla con /grid de cada salon) ──
     let dashBimDatos = null;
+    let examenesDigitadoresActuales = [];
+    function textoDigitadores(f) {
+      const d = (f && f.digitadores) || [];
+      if (!d.length) return '—';
+      return d.map(x => x.nombre + ' (' + x.alumnos + (x.alumnos === 1 ? ' alumno)' : ' alumnos)')).join(', ');
+    }
     async function cargarDashboardBimestre() {
       const cont = document.getElementById('resex-dashboard-tabla');
       const kp = document.getElementById('resex-dashboard-kpis');
@@ -12573,7 +12581,7 @@ async function guardarEvaluacionTutor() {
           const g = await res.json();
           if (!res.ok) continue;
           const als = g.alumnos || [];
-          const f = { nombre: sa.nombre, alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa, lista: [] };
+          const f = { nombre: sa.nombre, digitadores: g.digitadores || [], alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa, lista: [] };
           als.forEach(a => {
             const r = a.resumen;
             const ok = !!(r && r.total && r.respondidas === r.total);
@@ -12617,9 +12625,9 @@ async function guardarEvaluacionTutor() {
         const est = av >= 100 ? ['✅ Completo', '#2ecc71'] : av >= 80 ? ['🟢 Casi listo', '#2ecc71'] : av > 0 ? ['🟡 En proceso', '#f1c40f'] : ['⚪ Sin empezar', '#95a5a6'];
         const avCol = av >= 80 ? '#2ecc71' : av > 0 ? '#f1c40f' : '#95a5a6';
         const avCel = `<div style="display:flex;align-items:center;gap:6px"><div style="width:70px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${av}%;height:100%;background:${avCol}"></div></div><b>${av}%</b></div><div style="font-size:11px;color:${est[1]}">${est[0]}</div>`;
-        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px">${avCel}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
+        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px">${avCel}</td><td style="padding:6px 8px;font-size:12px;color:var(--text2)">${escTut(textoDigitadores(f))}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
       }).join('');
-      cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px">Avance de digitación</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
+      cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px">Avance de digitación</th><th style="padding:6px 8px">Digitado por</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
     }
 
 
@@ -12637,8 +12645,8 @@ async function guardarEvaluacionTutor() {
     }
 
     // Calcula el resumen de un salon a partir de sus alumnos (con /grid ya cargado)
-    function calcularFilaBimestre(nombre, alumnos, claveOk) {
-      const f = { nombre, alumnos: alumnos.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!claveOk, lista: [] };
+    function calcularFilaBimestre(nombre, alumnos, claveOk, digitadores) {
+      const f = { nombre, digitadores: digitadores || [], alumnos: alumnos.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!claveOk, lista: [] };
       alumnos.forEach(a => {
         const r = a.resumen;
         const ok = !!(r && r.total && r.respondidas === r.total);
@@ -12659,7 +12667,7 @@ async function guardarEvaluacionTutor() {
       if (examenesConfigActual.modo !== 'puntaje') { card.style.display = 'none'; return; }
       const sel = document.getElementById('examenes-salon-select');
       const nombre = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '';
-      const f = calcularFilaBimestre(nombre, alumnos, examenesClaveAprobada);
+      const f = calcularFilaBimestre(nombre, alumnos, examenesClaveAprobada, examenesDigitadoresActuales);
       const desa = f.C;
       const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : 0;
       const kpi = (t, v, c) => `<div style="min-width:140px;padding:10px 14px;border:1px solid var(--border2);border-radius:10px"><div style="color:var(--text2);font-size:12px">${t}</div><div style="font-size:22px;font-weight:700;color:${c || 'var(--text)'}">${v}</div></div>`;
@@ -12682,7 +12690,7 @@ async function guardarEvaluacionTutor() {
       if (!sel || !sel.value || !cursoSel || !cursoSel.value) { alert('Selecciona un salón y un curso antes de descargar el PDF.'); return; }
       if (!examenesAlumnosActuales.length) { alert('Este salón no tiene alumnos registrados.'); return; }
       const nombre = sel.options[sel.selectedIndex].text;
-      const f = calcularFilaBimestre(nombre, examenesAlumnosActuales, examenesClaveAprobada);
+      const f = calcularFilaBimestre(nombre, examenesAlumnosActuales, examenesClaveAprobada, examenesDigitadoresActuales);
       if (!f.completos) { alert('Todavía ningún alumno tiene el examen completo. Digita las respuestas y vuelve a intentar.'); return; }
       const tot = { alumnos: f.alumnos, completos: f.completos, AD: f.AD, A: f.A, B: f.B, C: f.C, aprobados: f.aprobados, suma: f.suma };
       dibujarPDFBimestre({ curso: cursoSel.options[cursoSel.selectedIndex].text, filas: [f], tot }, true);
@@ -12728,6 +12736,12 @@ async function guardarEvaluacionTutor() {
         }
       };
 
+      if (!soloSalon) {
+        // El PDF general solo incluye los salones que ya tienen alumnos evaluados (examen completo)
+        d = { ...d, filas: d.filas.filter(f => f.completos > 0) };
+        d.tot = d.filas.reduce((t, f) => { ['alumnos', 'completos', 'AD', 'A', 'B', 'C', 'aprobados', 'suma'].forEach(k => { t[k] += f[k]; }); return t; }, { alumnos: 0, completos: 0, AD: 0, A: 0, B: 0, C: 0, aprobados: 0, suma: 0 });
+        if (!d.filas.length) { alert('Todavía no hay ningún salón con alumnos evaluados para el PDF.'); return; }
+      }
       const t = d.tot;
       if (!soloSalon) {
       encabezado('Resumen general - ' + d.curso, 'Aprobado = nivel AD, A o B. Desaprobado = nivel C. Solo alumnos con todas las respuestas.');
@@ -12737,8 +12751,8 @@ async function guardarEvaluacionTutor() {
       barras(30, 48, 150, 50, t, Math.max(t.AD, t.A, t.B, t.C, 1));
       doc.autoTable({
         startY: 112,
-        head: [['Salón', 'Completos', 'Avance', 'AD', 'A', 'B', 'C', 'Aprobados', 'Desaprobados', '% aprobados']],
-        body: d.filas.map(f => [f.nombre, f.completos + '/' + f.alumnos, (f.alumnos ? Math.round((f.completos / f.alumnos) * 100) : 0) + '%', f.AD, f.A, f.B, f.C, f.aprobados, f.C, f.completos ? pct(f.aprobados, f.completos) + '%' : '-']),
+        head: [['Salón', 'Digitado por', 'Completos', 'Avance', 'AD', 'A', 'B', 'C', 'Aprobados', 'Desaprobados', '% aprobados']],
+        body: d.filas.map(f => [f.nombre, textoDigitadores(f), f.completos + '/' + f.alumnos, (f.alumnos ? Math.round((f.completos / f.alumnos) * 100) : 0) + '%', f.AD, f.A, f.B, f.C, f.aprobados, f.C, f.completos ? pct(f.aprobados, f.completos) + '%' : '-']),
         styles: { fontSize: 9 }, headStyles: { fillColor: [44, 62, 80] }
       });
 
@@ -12749,15 +12763,18 @@ async function guardarEvaluacionTutor() {
         if (!(soloSalon && idx === 0)) doc.addPage();
         encabezado('Salón ' + f.nombre, d.curso);
         doc.setFontSize(11); doc.setTextColor(30);
-        doc.text(`Con examen completo: ${f.completos} de ${f.alumnos}`, 14, 32);
-        doc.setTextColor(39, 174, 96); doc.text(`Aprobados: ${f.aprobados} (${pct(f.aprobados, f.completos)}%)`, 14, 39);
-        doc.setTextColor(231, 76, 60); doc.text(`Desaprobados: ${f.C} (${pct(f.C, f.completos)}%)`, 90, 39);
+        doc.setFontSize(10); doc.setTextColor(90);
+        doc.text(doc.splitTextToSize('Digitado por: ' + textoDigitadores(f), 182), 14, 28);
+        doc.setFontSize(11); doc.setTextColor(30);
+        doc.text(`Con examen completo: ${f.completos} de ${f.alumnos}`, 14, 40);
+        doc.setTextColor(39, 174, 96); doc.text(`Aprobados: ${f.aprobados} (${pct(f.aprobados, f.completos)}%)`, 14, 47);
+        doc.setTextColor(231, 76, 60); doc.text(`Desaprobados: ${f.C} (${pct(f.C, f.completos)}%)`, 90, 47);
         doc.setTextColor(30);
-        aprobBarra(14, 43, 182, f.aprobados, f.C);
-        barras(30, 58, 150, 40, f, Math.max(f.AD, f.A, f.B, f.C, 1));
+        aprobBarra(14, 51, 182, f.aprobados, f.C);
+        barras(30, 66, 150, 38, f, Math.max(f.AD, f.A, f.B, f.C, 1));
         const ord = f.lista.slice().sort((a, b) => (a.numero ?? 999) - (b.numero ?? 999));
         doc.autoTable({
-          startY: 110,
+          startY: 114,
           head: [['N°', 'Alumno', 'Correctas', '%', 'Nivel', 'Estado']],
           body: ord.map(a => [a.numero ?? '-', a.nombre, a.correctas === null ? '-' : a.correctas + '/' + a.total, a.porcentaje === null ? '-' : a.porcentaje + '%', a.niv || '-', a.niv ? (a.niv === 'C' ? 'Desaprobado' : 'Aprobado') : 'Pendiente']),
           styles: { fontSize: 8.5 }, headStyles: { fillColor: [44, 62, 80] },

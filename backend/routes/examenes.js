@@ -332,10 +332,28 @@ router.get('/grid', verificarToken, permitirRoles(...ROLES_LECTURA), async (req,
     let respuestas = [];
     if (alumnoIds.length) {
       const respRes = await db.query(
-        'SELECT alumno_id, pregunta, respuesta_marcada FROM examenes_respuestas WHERE alumno_id = ANY($1::int[]) AND curso = $2',
+        'SELECT alumno_id, pregunta, respuesta_marcada, actualizado_por FROM examenes_respuestas WHERE alumno_id = ANY($1::int[]) AND curso = $2',
         [alumnoIds, curso]
       );
       respuestas = respRes.rows;
+    }
+    // Quién digitó este examen en el salón: usuarios distintos que guardaron respuestas
+    // (y a cuántos alumnos les digitaron). Sirve para mostrarlo en el resumen y el PDF.
+    const porUsuario = {}; // { usuario_id: Set(alumno_id) }
+    respuestas.forEach(r => {
+      if (r.actualizado_por == null || r.respuesta_marcada == null) return;
+      if (!porUsuario[r.actualizado_por]) porUsuario[r.actualizado_por] = new Set();
+      porUsuario[r.actualizado_por].add(r.alumno_id);
+    });
+    let digitadores = [];
+    const idsUsuarios = Object.keys(porUsuario).map(Number);
+    if (idsUsuarios.length) {
+      const uRes = await db.query('SELECT id, nombre FROM usuarios WHERE id = ANY($1::int[])', [idsUsuarios]);
+      const nombres = {};
+      uRes.rows.forEach(u => { nombres[u.id] = u.nombre; });
+      digitadores = idsUsuarios
+        .map(id => ({ id, nombre: nombres[id] || 'Usuario ' + id, alumnos: porUsuario[id].size }))
+        .sort((a, b) => b.alumnos - a.alumnos);
     }
     const respMap = {}; // { alumno_id: { pregunta: 'B' } }
     respuestas.forEach(r => {
@@ -392,7 +410,7 @@ router.get('/grid', verificarToken, permitirRoles(...ROLES_LECTURA), async (req,
       };
     });
 
-    res.json({ clave_completa: claveCompleta, clave_aprobada: estadoClave.aprobada, config: cfg, alumnos: data });
+    res.json({ clave_completa: claveCompleta, clave_aprobada: estadoClave.aprobada, config: cfg, alumnos: data, digitadores });
   } catch (err) {
     res.status(500).json({ error: 'Error al obtener la cuadrícula del examen' });
   }
