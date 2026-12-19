@@ -5675,6 +5675,9 @@
     }
 
     const EMAIL_LAURA_BIENVENIDA = 'laurachavez@cervantesschool.edu.pe';
+    // Interruptor de la bienvenida personal de Laura. false = no se muestra a nadie.
+    // La version completa (adviento, boleta, conejos) esta guardada en la etiqueta git 'bienvenida-laura-completa'.
+    const LAURA_BIENVENIDA_ACTIVA = false;
 
     // ✏️ Gustavo: mensajes de Laura POR FECHA. Si hoy coincide con una fecha de
     // LAURA_MENSAJES_POR_FECHA se usa ese mensaje; si no, sale el mensaje normal
@@ -7294,7 +7297,7 @@
     cargarDatosAuxiliar();
     const esLaura = (usuario.email || '').trim().toLowerCase() === EMAIL_LAURA_BIENVENIDA;
     document.body.classList.toggle('laura-theme', esLaura);
-    if (esLaura) {
+    if (esLaura && LAURA_BIENVENIDA_ACTIVA) {
       mostrarBienvenidaLaura();
     }
     // "Reportes" (rango de fechas + PDF) es exclusivo de la cuenta de Laura, a pedido suyo.
