@@ -259,6 +259,32 @@ pool.query(`ALTER TABLE usuarios
     ADD COLUMN IF NOT EXISTS totp_ultimo_paso BIGINT NOT NULL DEFAULT 0`)
   .catch(err => console.error('⚠️  No se pudieron agregar las columnas de verificación en dos pasos:', err.message));
 
+// Versión de sesión: al cambiar la contraseña sube y cierra las demás sesiones abiertas.
+pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS sesion_version INTEGER NOT NULL DEFAULT 0`)
+  .catch(err => console.error('⚠️  No se pudo agregar sesion_version:', err.message));
+
+// Historial de actividad: una fila por sesión iniciada (y por intento de ingreso fallido).
+pool.query(`CREATE TABLE IF NOT EXISTS sesiones (
+    id SERIAL PRIMARY KEY,
+    tipo TEXT NOT NULL DEFAULT 'sesion',
+    usuario_id INTEGER,
+    usuario_nombre TEXT,
+    email TEXT,
+    rol TEXT,
+    inicio TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ultimo_movimiento TIMESTAMPTZ NOT NULL DEFAULT now(),
+    fin TIMESTAMPTZ,
+    motivo_fin TEXT,
+    ip TEXT,
+    dispositivo TEXT,
+    sistema TEXT,
+    navegador TEXT
+  )`)
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_sesiones_inicio ON sesiones (inicio DESC)'))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_sesiones_usuario ON sesiones (usuario_id, inicio)'))
+  .then(() => pool.query("DELETE FROM sesiones WHERE inicio < now() - interval '180 days'"))
+  .catch(err => console.error('⚠️  No se pudo preparar la tabla de sesiones:', err.message));
+
 // Foto de perfil de cada cuenta (imagen pequeña en base64, la sube el propio usuario).
 pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`)
   .catch(err => console.error('⚠️  No se pudo agregar la columna "usuarios.foto":', err.message));

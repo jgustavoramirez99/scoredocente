@@ -3132,6 +3132,7 @@
         </div>
         <div class="nav-group-items">
           <div class="nav-item" onclick="showSection('usuarios', this)">👥 Usuarios</div>
+          <div class="nav-item" id="nav-actividad" onclick="showSection('actividad', this)">🧭 Historial de actividad</div>
           <div class="nav-item" id="nav-apoderados" onclick="showSection('apoderados', this)">📞 Apoderados</div>
         </div>
       </div>
@@ -3580,6 +3581,41 @@
           <table>
             <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Verificación 2 pasos</th></tr></thead>
             <tbody id="tabla-usuarios"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section" id="section-actividad">
+        <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+          <div>
+            <div class="page-title">Historial de actividad</div>
+            <div class="page-subtitle">Quién entró al sistema, desde dónde, cuánto tiempo estuvo y qué hizo. Solo lo ve el Gerente General.</div>
+          </div>
+          <span id="act-total" class="badge badge-gray" style="font-size:13px;padding:8px 14px">0 registros</span>
+        </div>
+        <div class="table-card" style="padding:1.25rem;margin-bottom:1.25rem">
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0.75rem;align-items:end">
+            <div class="form-group" style="margin-bottom:0"><label>Usuario</label><input type="text" id="act-buscar" placeholder="Buscar por nombre o correo…" oninput="programarBusquedaActividad()" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text)"></div>
+            <div class="form-group" style="margin-bottom:0"><label>Desde</label><input type="date" id="act-desde" onchange="cargarActividad()" style="width:100%;padding:8px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text)"></div>
+            <div class="form-group" style="margin-bottom:0"><label>Hasta</label><input type="date" id="act-hasta" onchange="cargarActividad()" style="width:100%;padding:8px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text)"></div>
+            <div class="form-group" style="margin-bottom:0"><label>Perfil</label>
+              <select id="act-rol" onchange="cargarActividad()" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text)">
+                <option value="">Todos</option><option value="director">Gerente General</option><option value="directora">Directora</option><option value="coordinador_general">Coordinador General</option><option value="psicologa">Psicóloga</option><option value="instructor">Docente</option><option value="auxiliar">Auxiliar</option><option value="tutor">Digitador</option>
+              </select></div>
+            <div class="form-group" style="margin-bottom:0"><label>Estado</label>
+              <select id="act-estado" onchange="cargarActividad()" style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text)">
+                <option value="">Todos</option><option value="en_linea">En línea ahora</option><option value="cerrada">Cerradas</option><option value="sin_cierre">Sin cierre</option><option value="inactividad">Cerradas por inactividad</option><option value="fallido">Intentos fallidos</option>
+              </select></div>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap">
+            <button onclick="cargarActividad()" style="padding:9px 18px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">🔄 Actualizar</button>
+            <button onclick="exportarActividadExcel()" style="padding:9px 18px;background:#26b5ad;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">📊 Exportar Excel</button>
+          </div>
+        </div>
+        <div class="table-card" style="overflow-x:auto">
+          <table style="min-width:900px">
+            <thead><tr><th style="width:34px"></th><th>Fecha / Hora</th><th>Usuario</th><th>Perfil</th><th>Acciones</th><th>Duración</th><th>Dispositivo</th><th>Estado</th></tr></thead>
+            <tbody id="tabla-actividad"><tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr></tbody>
           </table>
         </div>
       </div>
@@ -5929,6 +5965,7 @@
     localStorage.clear(); // token vencido o inválido → limpiar 
   }
   document.getElementById('login-page').style.display = 'flex';
+  mostrarAvisoLogin();
 };
 
     async function login() {
@@ -7810,7 +7847,7 @@
         if (!box) {
           box = document.createElement('div');
           box.className = 'perfil-side';
-          box.innerHTML = '<div class="perfil-foto-wrap" title="Cambiar foto" role="button" tabindex="0"><div class="perfil-foto"></div><div class="perfil-cam">📷</div></div><div class="perfil-nombre"></div><div class="perfil-rol"></div><div class="perfil-acciones"><a data-acc="cambiar">Cambiar foto</a><span data-sep> · </span><a data-acc="quitar">Quitar</a></div><div class="perfil-acciones" data-seg><a data-acc="seguridad">🔒 Seguridad de la cuenta</a></div>';
+          box.innerHTML = '<div class="perfil-foto-wrap" title="Cambiar foto" role="button" tabindex="0"><div class="perfil-foto"></div><div class="perfil-cam">📷</div></div><div class="perfil-nombre"></div><div class="perfil-rol"></div><div class="perfil-acciones"><a data-acc="cambiar">Cambiar foto</a><span data-sep> · </span><a data-acc="quitar">Quitar</a></div><div class="perfil-acciones"><a data-acc="clave">🔑 Cambiar contraseña</a></div><div class="perfil-acciones" data-seg><a data-acc="seguridad">🔒 Seguridad de la cuenta</a></div>';
           sb.insertBefore(box, sb.firstChild);
           const wrap = box.querySelector('.perfil-foto-wrap');
           wrap.onclick = elegirFotoPerfil;
@@ -7818,6 +7855,7 @@
           box.querySelector('[data-acc="cambiar"]').onclick = elegirFotoPerfil;
           box.querySelector('[data-acc="quitar"]').onclick = quitarFotoPerfil;
           box.querySelector('[data-acc="seguridad"]').onclick = abrirSeguridad2fa;
+          box.querySelector('[data-acc="clave"]').onclick = abrirCambiarPassword;
         }
         const foto = box.querySelector('.perfil-foto');
         foto.style.backgroundImage = hayFoto ? 'url("' + fotoPerfil + '")' : 'none';
@@ -7961,6 +7999,7 @@
   actualizarTopbar();
   renderPerfilSidebar();
   cargarFotoPerfil();
+  iniciarSeguridadSesion();
   document.querySelectorAll('.sidebar .nav-group').forEach(g => g.classList.add('collapsed'));
   const msgsFab = document.getElementById('msgs-fab');
   if (msgsFab) msgsFab.style.display = 'flex';
@@ -8025,6 +8064,8 @@
     renderAccesosRapidos();
     actualizarBanner2fa();
     iniciarPanelesReporte();
+    const navAct = document.getElementById('nav-actividad');
+    if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
@@ -8058,11 +8099,326 @@
       if (auxPage) auxPage.style.display = 'flex';
     }
 
+    // ════════════ Seguridad de sesión: cierre por inactividad, renovación y cambio de contraseña ════════════
+    const INACTIVIDAD_MIN = { director: 10, directora: 10, coordinador_general: 10, psicologa: 30, instructor: 30, docente: 30, auxiliar: 60, tutor: 60 };
+    const AVISO_INACTIVIDAD_SEG = 60;
+    let segReloj = null, segUltima = Date.now(), segTokenEn = Date.now(), segCerrando = false, motivoCierre = 'manual';
+
+    // Si el servidor dice que la sesión ya no vale (venció, cambió la contraseña o desactivaron la cuenta), se vuelve al login con un aviso.
+    const _fetchOriginal = window.fetch.bind(window);
+    window.fetch = async function (input, init) {
+      const r = await _fetchOriginal(input, init);
+      try {
+        const url = typeof input === 'string' ? input : ((input && input.url) || '');
+        if ((r.status === 401 || r.status === 403) && url.indexOf('/api/') >= 0 && !/\/api\/auth\/login/.test(url) && token && !segCerrando) {
+          const d = await r.clone().json().catch(() => null);
+          if (d && (d.sesion_cerrada || /Token inválido o expirado/.test(d.error || ''))) {
+            cerrarSesionConAviso(d.sesion_cerrada ? 'Tu sesión ya no es válida (cambió la contraseña o la cuenta fue desactivada). Inicia sesión de nuevo.' : 'Tu sesión venció. Inicia sesión de nuevo.', 'expirada');
+          }
+        }
+      } catch (e) { /* no interrumpe la respuesta original */ }
+      return r;
+    };
+
+    function cerrarSesionConAviso(mensaje, motivo) {
+      if (segCerrando) return;
+      segCerrando = true;
+      motivoCierre = motivo || 'manual';
+      try { sessionStorage.setItem('aviso_login', mensaje); } catch (e) {}
+      logout();
+    }
+
+    function minutosInactividad() { return INACTIVIDAD_MIN[usuario && usuario.rol] || 30; }
+
+    function marcarActividad() {
+      const ahora = Date.now();
+      if (ahora - segUltima < 1500) return;
+      if (document.getElementById('aviso-inactividad')) return; // con el aviso abierto solo cuenta el botón
+      segUltima = ahora;
+      try { localStorage.setItem('ultimaActividad', String(ahora)); } catch (e) {}
+    }
+
+    function ocultarAvisoInactividad() {
+      const a = document.getElementById('aviso-inactividad');
+      if (a) a.remove();
+    }
+
+    function mostrarAvisoInactividad(segundos) {
+      let a = document.getElementById('aviso-inactividad');
+      if (!a) {
+        a = document.createElement('div');
+        a.id = 'aviso-inactividad';
+        a.className = 'm2fa-overlay';
+        a.style.zIndex = '1400';
+        const card = el2fa('div', { class: 'm2fa-card' }, [
+          el2fa('div', { class: 'm2fa-head' }, [el2fa('h3', { texto: '¿Sigues ahí?' })]),
+          el2fa('p', { id: 'aviso-inact-txt' }),
+          el2fa('button', { class: 'm2fa-btn', texto: 'Seguir conectado', onclick: seguirConectado }),
+          el2fa('button', { class: 'm2fa-btn sec', style: 'margin-top:8px', texto: 'Cerrar sesión', onclick: logout })
+        ]);
+        a.appendChild(card);
+        document.body.appendChild(a);
+      }
+      document.getElementById('aviso-inact-txt').textContent = 'Por seguridad, tu sesión se cerrará en ' + segundos + ' segundos por inactividad.';
+    }
+
+    function seguirConectado() {
+      segUltima = Date.now();
+      try { localStorage.setItem('ultimaActividad', String(segUltima)); } catch (e) {}
+      ocultarAvisoInactividad();
+      renovarToken();
+    }
+
+    async function renovarToken() {
+      try {
+        const res = await fetch('/api/auth/renovar', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d && d.token) {
+          token = d.token;
+          localStorage.setItem('token', token);
+          segTokenEn = Date.now();
+        }
+      } catch (e) { /* se reintenta más tarde */ }
+    }
+
+    function tickSeguridadSesion() {
+      if (!token || !usuario || segCerrando) return;
+      const limite = minutosInactividad() * 60000;
+      let ult = segUltima;
+      try { ult = Math.max(ult, Number(localStorage.getItem('ultimaActividad')) || 0); } catch (e) {}
+      const inactivo = Date.now() - ult;
+      if (inactivo >= limite) {
+        cerrarSesionConAviso('Tu sesión se cerró por inactividad (' + minutosInactividad() + ' minutos). Inicia sesión de nuevo.', 'inactividad');
+      } else if (inactivo >= limite - AVISO_INACTIVIDAD_SEG * 1000) {
+        mostrarAvisoInactividad(Math.max(1, Math.ceil((limite - inactivo) / 1000)));
+      } else {
+        ocultarAvisoInactividad();
+        // Mientras la persona trabaja, el token se renueva cada ~20 minutos (dura 2 horas).
+        if (Date.now() - segTokenEn > 20 * 60000) renovarToken();
+      }
+    }
+
+    function iniciarSeguridadSesion() {
+      segCerrando = false;
+      segUltima = Date.now();
+      segTokenEn = Date.now();
+      try { localStorage.setItem('ultimaActividad', String(segUltima)); } catch (e) {}
+      if (segReloj) return;
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, marcarActividad, { passive: true, capture: true }));
+      segReloj = setInterval(tickSeguridadSesion, 1000);
+    }
+
+    function mostrarAvisoLogin() {
+      let msg = null;
+      try { msg = sessionStorage.getItem('aviso_login'); sessionStorage.removeItem('aviso_login'); } catch (e) {}
+      if (!msg) return;
+      const errorMsg = document.getElementById('error-msg');
+      if (errorMsg) { errorMsg.textContent = msg; errorMsg.style.display = 'block'; }
+    }
+
+    // ════════════ Historial de actividad (sesiones + acciones), solo Gerente General ════════════
+    let _actividadFilas = [];
+    let _actividadTimer = null;
+    const MOTIVO_FALLIDO = { clave_incorrecta: 'Contraseña incorrecta', usuario_desconocido: 'Correo no registrado', codigo_2fa: 'Código de verificación incorrecto' };
+    const MOTIVO_CIERRE = { manual: 'El usuario cerró sesión', inactividad: 'Cerrada por inactividad', expirada: 'La sesión venció', otra_sesion: 'Se cerró al cambiar la contraseña' };
+
+    function fechaLima(v) {
+      return new Date(v).toLocaleString('es-PE', { timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+    function duracionTexto(ms) {
+      if (!(ms >= 0)) return '—';
+      const min = Math.floor(ms / 60000);
+      if (min < 1) return 'menos de 1 min';
+      if (min < 60) return min + ' min';
+      return Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') + ' min';
+    }
+    function estadoActividad(f) {
+      if (f.tipo === 'fallido') return ['Intento fallido', 'badge-red'];
+      if (!f.fin) return (Date.now() - new Date(f.ultimo_movimiento).getTime()) < 180000 ? ['En línea', 'badge-green'] : ['Sin cierre', 'badge-amber'];
+      if (f.motivo_fin === 'inactividad') return ['Por inactividad', 'badge-amber'];
+      return ['Cerrada', 'badge-gray'];
+    }
+    function duracionSesion(f) {
+      if (f.tipo === 'fallido') return null;
+      const fin = f.fin ? new Date(f.fin) : new Date(f.ultimo_movimiento);
+      return fin.getTime() - new Date(f.inicio).getTime();
+    }
+
+    function programarBusquedaActividad() {
+      clearTimeout(_actividadTimer);
+      _actividadTimer = setTimeout(cargarActividad, 350);
+    }
+
+    async function cargarActividad() {
+      const tbody = document.getElementById('tabla-actividad');
+      if (!tbody) return;
+      const dDesde = document.getElementById('act-desde'), dHasta = document.getElementById('act-hasta');
+      if (dDesde && dHasta && !dDesde.value && !dHasta.value && !dDesde.dataset.init) {
+        dDesde.dataset.init = '1';
+        const hoy = new Date();
+        const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        dHasta.value = iso(hoy);
+        dDesde.value = iso(new Date(hoy.getTime() - 6 * 86400000));
+      }
+      const params = new URLSearchParams();
+      [['buscar', 'act-buscar'], ['desde', 'act-desde'], ['hasta', 'act-hasta'], ['rol', 'act-rol'], ['estado', 'act-estado']].forEach(([k, id]) => {
+        const v = document.getElementById(id).value.trim();
+        if (v) params.set(k, v);
+      });
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr>';
+      try {
+        const res = await fetch('/api/actividad?' + params.toString(), { headers: { 'Authorization': 'Bearer ' + token } });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>' + escTut(d.error || 'No se pudo cargar') + '</p></div></td></tr>'; return; }
+        _actividadFilas = d.filas || [];
+        document.getElementById('act-total').textContent = d.total + (d.total === 1 ? ' registro' : ' registros') + (d.total > _actividadFilas.length ? ' (mostrando ' + _actividadFilas.length + ')' : '');
+        if (!_actividadFilas.length) { tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🧭</div><p>Sin actividad en ese rango</p></div></td></tr>'; return; }
+        tbody.innerHTML = _actividadFilas.map(f => {
+          const [txt, cls] = estadoActividad(f);
+          const dur = duracionSesion(f);
+          return `<tr style="cursor:pointer" onclick="alternarActividad(${Number(f.id)})">
+            <td id="act-flecha-${Number(f.id)}" style="color:var(--text3)">▸</td>
+            <td style="white-space:nowrap;color:var(--text3)">${escTut(fechaLima(f.inicio))}</td>
+            <td><div style="color:var(--text);font-weight:600">${escTut(f.usuario_nombre || '(sin usuario)')}</div><div style="font-size:12px;color:var(--text3)">${escTut(f.email || '')}</div></td>
+            <td>${escTut(ETIQUETA_ROL[f.rol] || f.rol || '—')}</td>
+            <td>${f.tipo === 'fallido' ? '—' : '<span class="badge badge-gray">' + Number(f.n_acciones) + '</span>'}</td>
+            <td>${dur === null ? '—' : escTut(duracionTexto(dur))}</td>
+            <td>${escTut((f.dispositivo || '') + (f.sistema ? ' · ' + f.sistema : ''))}</td>
+            <td><span class="badge ${cls}">${txt}</span></td>
+          </tr>
+          <tr id="act-det-${Number(f.id)}" style="display:none"><td colspan="8" style="background:var(--surface2);padding:1rem 1.4rem" id="act-det-c-${Number(f.id)}"></td></tr>`;
+        }).join('');
+      } catch (err) {
+        console.error('Error cargando actividad:', err);
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>Error al cargar</p></div></td></tr>';
+      }
+    }
+
+    async function alternarActividad(id) {
+      const fila = document.getElementById('act-det-' + id);
+      const flecha = document.getElementById('act-flecha-' + id);
+      if (!fila) return;
+      if (fila.style.display !== 'none') { fila.style.display = 'none'; flecha.textContent = '▸'; return; }
+      fila.style.display = 'table-row';
+      flecha.textContent = '▾';
+      const celda = document.getElementById('act-det-c-' + id);
+      if (celda.dataset.listo) return;
+      const f = _actividadFilas.find(x => Number(x.id) === Number(id));
+      if (!f) return;
+      const dur = duracionSesion(f);
+      const dato = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px"><span style="color:var(--text3)">${k}</span><span style="color:var(--text);font-weight:600;text-align:right">${escTut(v === null || v === undefined || v === '' ? '—' : String(v))}</span></div>`;
+      const detalles = [
+        dato('Duración:', dur === null ? '—' : duracionTexto(dur)),
+        dato('IP:', f.ip), dato('Dispositivo:', f.dispositivo),
+        dato('Sistema operativo:', f.sistema), dato('Navegador:', f.navegador),
+        dato('ID de sesión:', f.id),
+        dato(f.tipo === 'fallido' ? 'Motivo:' : 'Cierre:', f.tipo === 'fallido' ? (MOTIVO_FALLIDO[f.motivo_fin] || f.motivo_fin) : (f.fin ? (MOTIVO_CIERRE[f.motivo_fin] || 'Cerrada') + ' · ' + fechaLima(f.fin) : 'Último movimiento: ' + fechaLima(f.ultimo_movimiento)))
+      ].join('');
+      celda.innerHTML = `<div style="font-weight:700;margin-bottom:8px">⚡ Acciones realizadas</div><div id="act-acc-${Number(id)}" style="color:var(--text3);font-size:13px;margin-bottom:1rem">Cargando…</div><div style="font-weight:700;margin-bottom:8px">ℹ️ Detalles adicionales</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">${detalles}</div>`;
+      celda.dataset.listo = '1';
+      const caja = document.getElementById('act-acc-' + id);
+      if (f.tipo === 'fallido') { caja.textContent = 'Intento de ingreso rechazado: no hubo sesión.'; return; }
+      try {
+        const res = await fetch('/api/actividad/' + Number(id) + '/acciones', { headers: { 'Authorization': 'Bearer ' + token } });
+        const acc = await res.json().catch(() => []);
+        if (!res.ok) { caja.textContent = 'No se pudieron cargar las acciones.'; return; }
+        caja.innerHTML = acc.length
+          ? acc.map(a => {
+              const info = AUDIT_ACCION_LABEL[a.accion] || { texto: a.accion, clase: 'badge-amber' };
+              return `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text3);white-space:nowrap">${escTut(fechaLima(a.creado_en))}</span><span class="badge ${info.clase}">${escTut(info.texto)}</span><span style="color:var(--text2)">${escTut(AUDIT_TABLA_LABEL[a.tabla] || a.tabla)}</span><span style="color:var(--text)">${escTut(a.descripcion || '')}</span></div>`;
+            }).join('')
+          : 'No se registraron acciones.';
+      } catch (e) { caja.textContent = 'Error de conexión.'; }
+    }
+
+    function exportarActividadExcel() {
+      if (!_actividadFilas.length) { alert('No hay registros para exportar con estos filtros.'); return; }
+      const filas = [['Fecha / Hora', 'Usuario', 'Correo', 'Perfil', 'Acciones', 'Duración', 'Dispositivo', 'Sistema operativo', 'Navegador', 'IP', 'Estado', 'Detalle del cierre / motivo', 'ID de sesión']];
+      _actividadFilas.forEach(f => {
+        const dur = duracionSesion(f);
+        filas.push([fechaLima(f.inicio), f.usuario_nombre || '', f.email || '', ETIQUETA_ROL[f.rol] || f.rol || '', f.tipo === 'fallido' ? '' : Number(f.n_acciones), dur === null ? '' : duracionTexto(dur), f.dispositivo || '', f.sistema || '', f.navegador || '', f.ip || '', estadoActividad(f)[0], f.tipo === 'fallido' ? (MOTIVO_FALLIDO[f.motivo_fin] || f.motivo_fin || '') : (MOTIVO_CIERRE[f.motivo_fin] || ''), f.id]);
+      });
+      rptDescargarXlsx('historial_actividad', [{ nombre: 'Actividad', filas }]);
+    }
+
+    // ── Cambiar contraseña (todos los roles) ──
+    function cerrarModalSeg() {
+      const m = document.getElementById('modal-seg');
+      if (m) m.remove();
+    }
+
+    function abrirCambiarPassword() {
+      cerrarModalSeg();
+      const m = el2fa('div', { id: 'modal-seg', class: 'm2fa-overlay' });
+      const x = el2fa('button', { class: 'm2fa-x', 'aria-label': 'Cerrar', onclick: cerrarModalSeg });
+      x.innerHTML = '&times;';
+      const campo = (id, ph, ac) => el2fa('input', { id, type: 'password', placeholder: ph, autocomplete: ac, maxlength: '72' });
+      const err = el2fa('div', { id: 'seg-err', class: 'm2fa-err' });
+      const ok = el2fa('p', { id: 'seg-ok', class: 'm2fa-ok', style: 'display:none' });
+      const btn = el2fa('button', { class: 'm2fa-btn', id: 'seg-btn', texto: 'Cambiar contraseña', onclick: enviarCambioPassword });
+      const card = el2fa('div', { class: 'm2fa-card' }, [
+        el2fa('div', { class: 'm2fa-head' }, [el2fa('h3', { texto: 'Cambiar contraseña' }), x]),
+        el2fa('p', { texto: 'Usa al menos 10 caracteres. Al cambiarla se cerrarán tus sesiones abiertas en otros equipos.' }),
+        campo('seg-actual', 'Contraseña actual', 'current-password'),
+        campo('seg-nueva', 'Contraseña nueva (mínimo 10 caracteres)', 'new-password'),
+        campo('seg-repite', 'Repite la contraseña nueva', 'new-password'),
+        err, ok, btn
+      ]);
+      m.appendChild(card);
+      document.body.appendChild(m);
+      document.getElementById('seg-actual').focus();
+    }
+
+    async function enviarCambioPassword() {
+      const err = document.getElementById('seg-err');
+      const ok = document.getElementById('seg-ok');
+      const btn = document.getElementById('seg-btn');
+      const mostrar = (t) => { err.textContent = t; err.style.display = 'block'; };
+      err.style.display = 'none';
+      const actual = document.getElementById('seg-actual').value;
+      const nueva = document.getElementById('seg-nueva').value;
+      const repite = document.getElementById('seg-repite').value;
+      if (!actual || !nueva) return mostrar('Escribe tu contraseña actual y la nueva.');
+      if (nueva.length < 10) return mostrar('La contraseña nueva debe tener al menos 10 caracteres.');
+      if (nueva !== repite) return mostrar('Las dos contraseñas nuevas no coinciden.');
+      if (nueva === actual) return mostrar('La contraseña nueva debe ser distinta de la actual.');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/cambiar-password', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ actual, nueva })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) { mostrar(d.error || 'No se pudo cambiar la contraseña.'); btn.disabled = false; return; }
+        token = d.token;
+        localStorage.setItem('token', token);
+        segTokenEn = Date.now();
+        ['seg-actual', 'seg-nueva', 'seg-repite'].forEach(i => { document.getElementById(i).value = ''; });
+        ok.textContent = '✅ Contraseña cambiada. Se cerraron tus otras sesiones abiertas.';
+        ok.style.display = 'block';
+        btn.textContent = 'Listo';
+        btn.onclick = cerrarModalSeg;
+        btn.disabled = false;
+      } catch (e) {
+        mostrar('Error de conexión. Intenta de nuevo.');
+        btn.disabled = false;
+      }
+    }
+
     function logout() {
+      if (token && motivoCierre !== 'expirada') {
+        try {
+          fetch('/api/auth/logout', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ motivo: motivoCierre }) }).catch(() => {});
+        } catch (e) {}
+      }
       if (typeof censalSalonActual !== 'undefined' && censalSalonActual) liberarBloqueoCensal(censalSalonActual, censalPeriodoActual);
       if (pollingInterval) clearInterval(pollingInterval);
       detenerPollingMensajes();
+      const temaGuardado = localStorage.getItem('tema');
       localStorage.clear();
+      if (temaGuardado) localStorage.setItem('tema', temaGuardado);
       location.reload();
     }
 
@@ -8096,6 +8452,7 @@
       if (id === 'tutores') cargarTutoresPanel();
       if (id === 'resultados-examenes') cargarSelectsResultadosExamenes();
       if (id === 'auditoria') cargarAuditoria();
+      if (id === 'actividad') cargarActividad();
       if (id === 'eval-estudiantes') { cargarSalonesEvalEstudiantes(); cargarResumenEvalEstudiantes(); }
       if (id === 'coordinadores') cargarCoordinadores();
       if (id === 'fichas') { cargarFichasDocentes(); cargarFichasNivelEducativo(); }

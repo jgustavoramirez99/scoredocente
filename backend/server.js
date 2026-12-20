@@ -37,6 +37,8 @@ const evaluacionCensalRouter = require('./routes/evaluacionCensal');
 app.use('/api/evaluacion-censal', evaluacionCensalRouter);
 const auditoriaRouter = require('./routes/auditoria');
 app.use('/api/auditoria', auditoriaRouter);
+const actividadRouter = require('./routes/actividad');
+app.use('/api/actividad', actividadRouter);
 const gustiaRouter = require('./routes/gustia');
 app.use('/api/gustia', gustiaRouter);
 app.use('/api/auth', authRouter);

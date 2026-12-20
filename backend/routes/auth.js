@@ -5,16 +5,17 @@ const jwt = require('jsonwebtoken');
 const db = require('../db');
 const QRCode = require('qrcode');
 const totp = require('../utils/totp');
+const ses = require('../utils/sesiones');
 
 // ── Sesión y verificación en dos pasos ──
 const ROLES_2FA = ['director', 'directora', 'coordinador_general'];
 const PRE_2FA_SECRET = () => process.env.JWT_SECRET + ':2fa';
 
-function emitirSesion(usuario, extra = {}) {
+function emitirSesion(usuario, extra = {}, sid = null) {
   const token = jwt.sign(
-    { id: usuario.id, email: usuario.email, rol: usuario.rol, nombre: usuario.nombre },
+    { id: usuario.id, email: usuario.email, rol: usuario.rol, nombre: usuario.nombre, sv: Number(usuario.sesion_version) || 0, sid: sid || undefined },
     process.env.JWT_SECRET,
-    { expiresIn: '8h' }
+    { expiresIn: '2h' }
   );
   return {
     token,
@@ -72,6 +73,7 @@ router.post('/login', async (req, res) => {
     );
 
     if (result.rows.length === 0) {
+      ses.registrarFallido(req, { email, motivo: 'usuario_desconocido' });
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
@@ -79,6 +81,7 @@ router.post('/login', async (req, res) => {
     const passwordValida = await bcrypt.compare(password, usuario.password_hash);
 
     if (!passwordValida) {
+      ses.registrarFallido(req, { usuario_id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol, motivo: 'clave_incorrecta' });
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
@@ -89,7 +92,8 @@ router.post('/login', async (req, res) => {
       return res.json({ requiere_2fa: true, pre_token: preToken });
     }
 
-    res.json(emitirSesion(usuario));
+    const sid = await ses.crearSesion(req, usuario);
+    res.json(emitirSesion(usuario, {}, sid));
 
   } catch (err) {
     console.error('Error en login:', err);
@@ -97,7 +101,29 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// Middleware para verificar token
+// Middleware para verificar token.
+// Además de la firma, comprueba que el usuario siga activo y que su "versión de sesión"
+// no haya cambiado (al cambiar la contraseña se cierran las demás sesiones).
+// El resultado se guarda 15 s en memoria para no consultar la base en cada petición.
+const cacheSesion = new Map();
+function invalidarCacheSesion(id) { cacheSesion.delete(Number(id)); }
+async function estadoSesion(id) {
+  const c = cacheSesion.get(id);
+  if (c && Date.now() - c.t < 15000) return c;
+  let r;
+  try {
+    r = await db.query('SELECT activo, sesion_version FROM usuarios WHERE id = $1', [id]);
+  } catch (err) {
+    // La columna se crea al arrancar el servidor; si todavía no existe, se valida solo "activo".
+    if (err && err.code === '42703') r = await db.query('SELECT activo FROM usuarios WHERE id = $1', [id]);
+    else throw err;
+  }
+  const e = r.rows[0]
+    ? { activo: !!r.rows[0].activo, sv: Number(r.rows[0].sesion_version) || 0, t: Date.now() }
+    : { activo: false, sv: 0, t: Date.now() };
+  cacheSesion.set(id, e);
+  return e;
+}
 function verificarToken(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -106,9 +132,19 @@ function verificarToken(req, res, next) {
     return res.status(401).json({ error: 'Token requerido' });
   }
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, usuario) => {
+  jwt.verify(token, process.env.JWT_SECRET, async (err, usuario) => {
     if (err) return res.status(403).json({ error: 'Token inválido o expirado' });
+    try {
+      const est = await estadoSesion(Number(usuario.id));
+      if (!est.activo || est.sv !== (Number(usuario.sv) || 0)) {
+        return res.status(401).json({ error: 'Tu sesión ya no es válida. Vuelve a iniciar sesión.', sesion_cerrada: true });
+      }
+    } catch (e) {
+      console.error('Error al validar la sesión:', e);
+      return res.status(500).json({ error: 'Error interno del servidor' });
+    }
     req.usuario = usuario;
+    if (usuario.sid) ses.tocarSesion(usuario.sid);
     next();
   });
 }
@@ -162,6 +198,7 @@ router.patch('/usuarios/:id/desactivar', verificarToken, async (req, res) => {
   }
   try {
     await db.query('UPDATE usuarios SET activo = false WHERE id = $1', [req.params.id]);
+    invalidarCacheSesion(req.params.id);
     res.json({ mensaje: 'Usuario desactivado' });
   } catch (err) {
     console.error('Error al desactivar usuario:', err);
@@ -188,15 +225,17 @@ router.post('/login/2fa', async (req, res) => {
     const c = await comprobarSegundoPaso(fila, codigo);
     if (!c.ok) {
       fallo2fa(fila.id);
+      ses.registrarFallido(req, { usuario_id: fila.id, nombre: fila.nombre, email: fila.email, rol: fila.rol, motivo: 'codigo_2fa' });
       return res.status(401).json({ error: 'Código incorrecto' });
     }
     ok2fa(fila.id);
+    const sid = await ses.crearSesion(req, fila);
     if (c.usadoRecuperacion) {
       await db.query('UPDATE usuarios SET totp_recovery = $1 WHERE id = $2', [JSON.stringify(c.recoveryRestante), fila.id]);
-      return res.json(emitirSesion(fila, { recuperacion_usada: true, codigos_restantes: c.recoveryRestante.length }));
+      return res.json(emitirSesion(fila, { recuperacion_usada: true, codigos_restantes: c.recoveryRestante.length }, sid));
     }
     await db.query('UPDATE usuarios SET totp_ultimo_paso = $1 WHERE id = $2', [c.paso, fila.id]);
-    res.json(emitirSesion(fila));
+    res.json(emitirSesion(fila, {}, sid));
   } catch (err) {
     console.error('Error en login 2FA:', err);
     res.status(500).json({ error: 'Error interno del servidor' });
@@ -343,6 +382,65 @@ router.put('/mi-foto', verificarToken, async (req, res) => {
   }
 });
 
+// POST /api/auth/logout  { motivo }  — deja registrado el cierre de la sesión
+router.post('/logout', verificarToken, async (req, res) => {
+  const motivo = ['manual', 'inactividad', 'expirada'].includes((req.body || {}).motivo) ? req.body.motivo : 'manual';
+  await ses.cerrarSesion(req.usuario.sid, motivo);
+  res.json({ ok: true });
+});
+
+// POST /api/auth/renovar — entrega un token nuevo (2 h) mientras la persona sigue usando el sistema
+router.post('/renovar', verificarToken, async (req, res) => {
+  try {
+    const r = await db.query('SELECT * FROM usuarios WHERE id = $1 AND activo = true', [req.usuario.id]);
+    if (!r.rows.length) return res.status(401).json({ error: 'Sesión no válida', sesion_cerrada: true });
+    const sid = req.usuario.sid || await ses.crearSesion(req, r.rows[0]);
+    res.json(emitirSesion(r.rows[0], {}, sid));
+  } catch (err) {
+    console.error('Error al renovar la sesión:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+});
+
+// PUT /api/auth/cambiar-password  { actual, nueva }
+// Cambia la contraseña propia, cierra todas las demás sesiones y devuelve una sesión nueva para este equipo.
+router.put('/cambiar-password', verificarToken, async (req, res) => {
+  const { actual, nueva } = req.body || {};
+  const clave = 'pw' + req.usuario.id;
+  if (bloqueado2fa(clave)) return res.status(429).json({ error: 'Demasiados intentos. Espera 10 minutos e intenta de nuevo.' });
+  if (typeof actual !== 'string' || typeof nueva !== 'string' || !actual || !nueva) {
+    return res.status(400).json({ error: 'Escribe tu contraseña actual y la nueva.' });
+  }
+  if (nueva.length < 10) return res.status(400).json({ error: 'La contraseña nueva debe tener al menos 10 caracteres.' });
+  if (nueva.length > 72) return res.status(400).json({ error: 'La contraseña nueva es demasiado larga (máximo 72 caracteres).' });
+  if (nueva === actual) return res.status(400).json({ error: 'La contraseña nueva debe ser distinta de la actual.' });
+  try {
+    const r = await db.query('SELECT * FROM usuarios WHERE id = $1 AND activo = true', [req.usuario.id]);
+    const f = r.rows[0];
+    if (!f) return res.status(401).json({ error: 'Sesión no válida', sesion_cerrada: true });
+    if (!(await bcrypt.compare(actual, f.password_hash))) {
+      fallo2fa(clave);
+      return res.status(401).json({ error: 'La contraseña actual no es correcta.' });
+    }
+    if ((f.email || '').toLowerCase() === nueva.toLowerCase()) {
+      return res.status(400).json({ error: 'La contraseña no puede ser tu correo.' });
+    }
+    ok2fa(clave);
+    const hash = await bcrypt.hash(nueva, 10);
+    const u = await db.query(
+      'UPDATE usuarios SET password_hash = $1, sesion_version = sesion_version + 1 WHERE id = $2 RETURNING *',
+      [hash, f.id]
+    );
+    invalidarCacheSesion(f.id);
+    const sid = req.usuario.sid || await ses.crearSesion(req, u.rows[0]);
+    await ses.cerrarOtras(f.id, sid);
+    res.json(emitirSesion(u.rows[0], { ok: true }, sid));
+  } catch (err) {
+    console.error('Error al cambiar la contraseña:', err);
+    res.status(500).json({ error: 'No se pudo cambiar la contraseña' });
+  }
+});
+
 // GET /api/auth/verificar — valida si el token sigue activo
 router.get('/verificar', verificarToken, (req, res) => {
   res.json({ valido: true, usuario: req.usuario });
@@ -358,4 +456,4 @@ function esLaura(usuario) {
   return !!usuario && (usuario.email || '').toLowerCase().trim() === EMAIL_LAURA;
 }
 
-module.exports = { router, verificarToken, esLaura, EMAIL_LAURA };
+module.exports = { router, verificarToken, esLaura, EMAIL_LAURA, invalidarCacheSesion };
