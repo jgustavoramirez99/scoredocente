@@ -478,6 +478,134 @@
       min-width: 0;
     }
 
+    /* ══════════════════════════════
+       REDISEÑO 2026: barra superior + barra lateral azul
+    ══════════════════════════════ */
+    :root { --sidebar-w: 264px; --topbar-h: 58px; }
+
+    #app-topbar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      z-index: 110;
+      background: #ffffff;
+      border-bottom: 1px solid #dde2ee;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px 0 12px;
+    }
+    body.app-activa #app-topbar { display: flex; }
+    .tb-brand { width: calc(var(--sidebar-w) - 28px); display: flex; align-items: center; flex-shrink: 0; }
+    .tb-logo { height: 40px; width: auto; max-width: 100%; display: block; }
+    .tb-btn {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #34457a;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-family: inherit;
+    }
+    .tb-btn:hover { background: #eef1f8; }
+    .tb-sp { flex: 1; }
+    .tb-chip {
+      border: 1px solid #c5cce0;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #34457a;
+      background: #fff;
+    }
+    .tb-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tb-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #34457a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tb-user-txt { min-width: 0; line-height: 1.25; }
+    #tb-user-name { font-size: 13px; font-weight: 600; color: #1c2333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+    #tb-user-rol { font-size: 11.5px; color: #5a6270; }
+
+    .sidebar {
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      background: linear-gradient(180deg, #34457a 0%, #26356a 100%);
+      border-right: none;
+      padding: 1rem 0.75rem;
+      transition: transform 0.25s ease;
+    }
+    .sidebar .sidebar-logo { margin-bottom: 1rem; padding-bottom: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.18); }
+    .sidebar .sidebar-logo .brand { color: #ffffff; }
+    .sidebar .sidebar-logo .role-tag { color: #9fb0e6; }
+    .sidebar .nav-section { color: #8fa0d6; font-size: 11px; letter-spacing: 0.9px; }
+    .sidebar .nav-item { color: #d5ddf7; padding: 10px 12px; font-size: 14px; }
+    .sidebar .nav-item:hover { background: rgba(255,255,255,0.10); color: #ffffff; }
+    .sidebar .nav-item.active { background: rgba(255,255,255,0.16); color: #ffffff; }
+    .sidebar .nav-item.active::before { background: #ff5a63; height: 70%; }
+    .sidebar .nav-group-header { color: #b8c5f0; font-size: 12.5px; }
+    .sidebar .nav-group-header:hover { background: rgba(255,255,255,0.08); color: #ffffff; }
+    .sidebar .nav-group.has-active .nav-group-header { color: #ffffff; }
+    .sidebar .nav-group-chevron { color: #8fa0d6; }
+    .sidebar .nav-group-items { border-left-color: rgba(255,255,255,0.18); }
+    .sidebar .nav-group-items .nav-item { font-size: 13px; }
+    .sidebar .sidebar-footer { border-top-color: rgba(255,255,255,0.18); }
+    .sidebar .user-name { color: #ffffff; }
+    .sidebar .user-avatar { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.3); }
+    .sidebar .logout-btn, .sidebar .theme-toggle-btn { color: #d5ddf7; }
+    .sidebar .logout-btn:hover { background: rgba(226,75,74,0.28); color: #ffffff; }
+    .sidebar .theme-toggle-btn:hover { background: rgba(255,255,255,0.10); color: #ffffff; }
+    .sidebar .powered-by { color: #9fb0e6; opacity: 1; font-size: 11px; }
+    .sidebar .powered-by b { color: #ffffff; font-size: 13px; letter-spacing: 0.3px; }
+
+    .main-content { padding-top: calc(2rem + var(--topbar-h)); transition: margin-left 0.25s ease; }
+    body.sb-oculta .sidebar { transform: translateX(-100%); }
+    body.sb-oculta .main-content { margin-left: 0; }
+
+    @media (max-width: 900px) {
+      .main-content { margin-left: 0; padding-left: 1rem; padding-right: 1rem; }
+      .tb-brand { width: auto; }
+      .tb-logo { height: 34px; }
+      .tb-user-txt { display: none; }
+    }
+
+    .accesos-rapidos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+    .acceso-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .acceso-card:hover { transform: translateY(-2px); border-color: #34457a; }
+    .acceso-ico {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(52,69,122,0.16);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
     .page-header {
       margin-bottom: 1.75rem;
       position: relative;
@@ -2799,6 +2927,18 @@
     </div>
   </div>
 
+  <!-- BARRA SUPERIOR (visible solo con sesion iniciada) -->
+  <div id="app-topbar">
+    <div class="tb-brand"><img class="tb-logo" src="/Cervantes1.png" alt="Cervantes School"></div>
+    <button class="tb-btn" id="tb-toggle" onclick="alternarSidebar()" aria-label="Mostrar u ocultar el menu">&#9776;</button>
+    <div class="tb-sp"></div>
+    <div class="tb-chip" id="tb-anio"></div>
+    <div class="tb-user">
+      <div class="tb-avatar" id="tb-avatar"></div>
+      <div class="tb-user-txt"><div id="tb-user-name"></div><div id="tb-user-rol"></div></div>
+    </div>
+  </div>
+
   <!-- LOGIN -->
   <div id="login-page">
     <div class="login-bg"></div>
@@ -2919,6 +3059,7 @@
           <div class="page-title">Resumen General</div>
           <div class="page-subtitle">Vista en tiempo real del sistema</div>
         </div>
+        <div class="accesos-rapidos" id="accesos-rapidos"></div>
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon">👨‍🏫</div>
@@ -7330,8 +7471,73 @@
       }
     }
 
+    function alternarSidebar() { document.body.classList.toggle('sb-oculta'); }
+
+    function actualizarTopbar() {
+      const roles = { director: 'Gerente General', directora: 'Directora', coordinador_general: 'Coordinador General', auxiliar: 'Auxiliar', tutor: 'Digitador', psicologa: 'Psicóloga', instructor: 'Docente', docente: 'Docente' };
+      const nombre = (usuario && usuario.nombre) ? String(usuario.nombre) : '';
+      const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('tb-anio', new Date().getFullYear());
+      set('tb-avatar', iniciales);
+      set('tb-user-name', nombre);
+      set('tb-user-rol', roles[usuario && usuario.rol] || (usuario && usuario.rol) || '');
+    }
+
+    function saludoDelDia() {
+      const h = new Date().getHours();
+      return h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+    }
+
+    function irASeccionDirector(nombre) {
+      const el = document.querySelector('#director-page .nav-item[onclick*="showSection(\'' + nombre + '\'"]');
+      if (el) showSection(nombre, el);
+    }
+
+    function renderAccesosRapidos() {
+      const cont = document.getElementById('accesos-rapidos');
+      if (!cont) return;
+      const items = [
+        ['docentes', '👨‍🏫', 'Docentes'],
+        ['evaluaciones', '📋', 'Evaluaciones'],
+        ['resultados-examenes', '📊', 'Resultados de exámenes'],
+        ['examenes-clave', '🗝️', 'Clave de exámenes'],
+        ['reporte-total', '📈', 'Reporte total'],
+        ['informes', '📑', 'Informes']
+      ];
+      cont.textContent = '';
+      items.forEach(([sec, ico, texto]) => {
+        const nav = document.querySelector('#director-page .nav-item[onclick*="showSection(\'' + sec + '\'"]');
+        if (!nav || nav.style.display === 'none') return;
+        const card = document.createElement('div');
+        card.className = 'acceso-card';
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+        card.innerHTML = '<div class="acceso-ico"></div><div></div>';
+        card.children[0].textContent = ico;
+        card.children[1].textContent = texto;
+        card.onclick = () => irASeccionDirector(sec);
+        card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); irASeccionDirector(sec); } };
+        cont.appendChild(card);
+      });
+      const titulo = document.querySelector('#section-resumen .page-title');
+      const sub = document.querySelector('#section-resumen .page-subtitle');
+      const primer = ((usuario && usuario.nombre) || '').trim().split(/\s+/)[0] || '';
+      if (titulo) titulo.textContent = saludoDelDia() + (primer ? ', ' + primer : '');
+      if (sub) sub.textContent = 'Resumen general del año académico ' + new Date().getFullYear();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 900 && e.target.closest && e.target.closest('.sidebar .nav-item')) {
+        document.body.classList.add('sb-oculta');
+      }
+    });
+
     function mostrarPanel() {
   document.getElementById('login-page').style.display = 'none';
+  document.body.classList.add('app-activa');
+  if (window.innerWidth <= 900) document.body.classList.add('sb-oculta');
+  actualizarTopbar();
   const msgsFab = document.getElementById('msgs-fab');
   if (msgsFab) msgsFab.style.display = 'flex';
   iniciarPollingBadgeMensajes();
@@ -7392,6 +7598,7 @@
     if (navFichas && usuario.email !== EMAIL_COORDINADORES) navFichas.style.display = 'none';
     const chatbotFabDir = document.getElementById('chatbot-fab-dir');
     if (chatbotFabDir && usuario.email !== EMAIL_COORDINADORES) chatbotFabDir.style.display = 'none';
+    renderAccesosRapidos();
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
