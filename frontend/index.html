@@ -2461,6 +2461,21 @@
       border-radius: 5px;
       letter-spacing: 0.3px;
     }
+    /* ── Panel estándar de reportes (descripción · parámetros · orden · PDF/Excel) ── */
+    .rpt-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.4rem 1.3rem; margin-bottom: 1.5rem; }
+    .rpt-sec-t { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text3); padding: 10px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+    .rpt-sec-t:not(:first-child) { margin-top: 14px; }
+    .rpt-desc { font-size: 15px; color: var(--text); padding: 2px 0 6px; }
+    .rpt-params { display: grid; grid-template-columns: minmax(110px, 190px) minmax(180px, 340px); gap: 10px 14px; align-items: center; }
+    .rpt-lbl { text-align: right; font-weight: 600; font-size: 14px; color: var(--text); }
+    .rpt-ctl select, .rpt-ctl input { width: 100%; max-width: 340px; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; min-width: 0; }
+    .rpt-ordenes { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 10px; }
+    .rpt-ordenes label { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); cursor: pointer; }
+    .rpt-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .rpt-btn { flex: 1 1 170px; max-width: 260px; padding: 13px 18px; border: none; border-radius: 6px; color: #fff; font-size: 16px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    .rpt-btn:disabled { opacity: .6; cursor: wait; }
+    .rpt-btn-pdf { background: #e55b5b; } .rpt-btn-xls { background: #26b5ad; } .rpt-btn-ver { background: #5a6c9d; }
+    @media (max-width: 700px) { .rpt-params { grid-template-columns: 1fr; } .rpt-lbl { text-align: left; } .rpt-btn { max-width: none; } }
     .rt-filtros-bar {
       display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -3375,9 +3390,9 @@
             <div class="page-title">Reporte Total</div>
             <div class="page-subtitle">Vista consolidada: académico del alumno/salón, institucional/docentes y resumen general del colegio</div>
           </div>
-          <button class="rt-btn-pdf" onclick="exportarReporteTotalPDF()">📄 Exportar PDF completo</button>
         </div>
 
+        <div id="rpt-panel-total"></div>
         <div class="rt-filtros-bar">
           <div class="rt-filtro-campo">
             <label>Salón (para el bloque académico)</label>
@@ -3391,7 +3406,6 @@
             <label>Hasta</label>
             <input type="date" id="rt-hasta">
           </div>
-          <button class="rt-btn-generar" onclick="generarReporteTotal()">Generar Reporte</button>
         </div>
 
         <!-- BLOQUE 1: ACADÉMICO -->
@@ -3470,10 +3484,8 @@
             <div class="page-title">Reportes</div>
             <div class="page-subtitle">Estadísticas generales del sistema</div>
           </div>
-          <button onclick="descargarReportePDF()" style="padding:10px 20px;background:var(--accent);color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">
-            📄 Descargar PDF
-          </button>
         </div>
+        <div id="rpt-panel-reportes"></div>
         <div class="stats-grid" id="reporte-stats"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
           <div class="table-card" style="padding:1.5rem">
@@ -3803,6 +3815,8 @@
           <div class="page-subtitle">Vista de solo lectura de lo que va registrando la auxiliar — aquí no se puede editar ninguna respuesta, solo consultar los resultados y los gráficos de aprobados por nivel de cada salón.</div>
         </div>
 
+        <div id="rpt-panel-resex"></div>
+
         <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;align-items:flex-end">
           <div class="form-group" style="max-width:280px;margin-bottom:0">
             <label>Salón</label>
@@ -3836,7 +3850,7 @@
           <div class="table-card">
             <div class="table-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
               <h3>Resumen general del IV Bimestre <span style="color:var(--text2);font-size:12px;font-weight:500">(aprobado = nivel AD, A o B · C desaprobado · solo alumnos con todas las respuestas)</span></h3>
-              <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button> <select id="resex-pdf-salon" title="Elige qué salón descargar" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px"><option value="">Todos los salones</option></select> <button type="button" class="eval-btn" onclick="descargarPDFResumenBimestre(this)">📄 Descargar PDF</button></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="eval-btn" onclick="cargarDashboardBimestre()">🔄 Actualizar</button> <select id="resex-pdf-salon" title="Elige qué salón descargar" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px"><option value="">Todos los salones</option></select></span>
             </div>
             <div id="resex-dashboard-kpis" style="display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem 0"></div>
             <div style="overflow-x:auto;padding:1rem 1.2rem"><div id="resex-dashboard-tabla"></div></div>
@@ -8010,6 +8024,7 @@
     if (chatbotFabDir && usuario.email !== EMAIL_COORDINADORES) chatbotFabDir.style.display = 'none';
     renderAccesosRapidos();
     actualizarBanner2fa();
+    iniciarPanelesReporte();
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
@@ -8107,6 +8122,180 @@
       } catch (err) {
         console.error('Error cargando salones (Reporte Total):', err);
       }
+    }
+
+    // ════════════ Panel estándar de reportes (estilo Cubicol): Descripción · Parámetros · Orden · PDF / Excel ════════════
+    function rptDescargarXlsx(nombre, hojas) {
+      if (typeof XLSX === 'undefined') { alert('No se cargó la librería de Excel. Recarga la página e intenta de nuevo.'); return; }
+      const wb = XLSX.utils.book_new();
+      hojas.forEach(h => {
+        const ws = XLSX.utils.aoa_to_sheet(h.filas);
+        const w = [];
+        h.filas.forEach(r => r.forEach((v, i) => { w[i] = Math.max(w[i] || 8, Math.min(String(v == null ? '' : v).length + 2, 50)); }));
+        ws['!cols'] = w.map(x => ({ wch: x }));
+        XLSX.utils.book_append_sheet(wb, ws, h.nombre.slice(0, 31));
+      });
+      XLSX.writeFile(wb, nombre + '_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    }
+
+    function montarPanelReporte(contId, cfg) {
+      const cont = document.getElementById(contId);
+      if (!cont || cont.dataset.listo) return;
+      cont.dataset.listo = '1';
+      const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+      const p = el('div', 'rpt-panel');
+      p.appendChild(el('div', 'rpt-sec-t', 'Descripción'));
+      p.appendChild(el('div', 'rpt-desc', cfg.descripcion));
+      const params = (cfg.params || []).filter(pa => document.getElementById(pa.id));
+      if (params.length) {
+        p.appendChild(el('div', 'rpt-sec-t', 'Parámetros'));
+        const g = el('div', 'rpt-params');
+        params.forEach(pa => {
+          const ctl = document.getElementById(pa.id);
+          const holder = ctl.closest('.form-group, .rt-filtro-campo');
+          g.appendChild(el('label', 'rpt-lbl', pa.label));
+          const w = el('div', 'rpt-ctl');
+          w.appendChild(ctl);
+          g.appendChild(w);
+          if (holder && !holder.querySelector('select, input')) holder.remove();
+        });
+        p.appendChild(g);
+      }
+      if (cfg.ordenes && cfg.ordenes.length) {
+        p.appendChild(el('div', 'rpt-sec-t', 'Generación y orden'));
+        const o = el('div', 'rpt-ordenes');
+        cfg.ordenes.forEach((x, i) => {
+          const l = el('label');
+          const r = document.createElement('input');
+          r.type = 'radio'; r.name = 'rpt-orden-' + contId; r.value = x.v; r.checked = i === 0;
+          l.appendChild(r); l.appendChild(document.createTextNode(x.t));
+          o.appendChild(l);
+        });
+        p.appendChild(o);
+      } else {
+        p.appendChild(el('div', 'rpt-sec-t', 'Generación'));
+      }
+      const ordenSel = () => { const r = p.querySelector('input[type=radio]:checked'); return r ? r.value : ''; };
+      const b = el('div', 'rpt-btns');
+      const boton = (cls, txt, fn) => {
+        const x = el('button', 'rpt-btn ' + cls, txt);
+        x.type = 'button';
+        x.onclick = async () => {
+          if (x.disabled) return;
+          x.disabled = true;
+          try { await fn(ordenSel()); } catch (err) { console.error('Reporte:', err); alert('No se pudo generar el reporte. Intenta de nuevo.'); }
+          x.disabled = false;
+        };
+        return x;
+      };
+      (cfg.extra || []).forEach(e => b.appendChild(boton('rpt-btn-ver', e.texto, e.fn)));
+      b.appendChild(boton('rpt-btn-pdf', '📄 Generar PDF', cfg.onPdf));
+      b.appendChild(boton('rpt-btn-xls', '📊 Generar Excel', cfg.onExcel));
+      p.appendChild(b);
+      cont.appendChild(p);
+    }
+
+    // ── Reporte Total ──
+    async function rptTotalGenerar(modo) {
+      _reporteTotalData = null;
+      await generarReporteTotal();
+      if (!_reporteTotalData) return;
+      if (modo === 'pdf') exportarReporteTotalPDF(); else rptTotalExcel();
+    }
+    function rptTotalExcel() {
+      const d = _reporteTotalData;
+      if (!d) return;
+      const v = x => (x === null || x === undefined) ? '' : x;
+      const hojas = [];
+      const a = d.academico;
+      if (a) {
+        const f = [['Académico por salón'], [], ['Alumnos activos del salón', a.total_alumnos], ['Asistencia del salón (%)', v(a.asistencia && a.asistencia.porcentaje)], ['Promedio exámenes diagnósticos (/20)', v(a.examenes && a.examenes.promedio_general)], [], ['Curso', 'Promedio (/20)', 'Alumnos evaluados']];
+        ((a.examenes && a.examenes.por_curso) || []).forEach(c => f.push([c.curso, c.promedio, c.alumnos_evaluados]));
+        const dist = Object.entries((a.censal && a.censal.distribucion) || {});
+        if (dist.length) { f.push([], ['Evaluación Censal', 'Alumnos']); dist.forEach(([k, n]) => f.push([k, n])); }
+        hojas.push({ nombre: 'Académico', filas: f });
+      }
+      const i = d.institucional;
+      if (i) {
+        const f = [['Institucional / Docentes'], [], ['Evaluación docente (promedio %)', v(i.evaluacion_docente.promedio), 'Docentes evaluados', i.evaluacion_docente.docentes_evaluados], ['Tutoría / Psicología (promedio %)', v(i.tutoria.promedio), 'Fichas', i.tutoria.total], ['Encuesta de estudiantes (/5)', v(i.encuesta_estudiantes.promedio), 'Respuestas', i.encuesta_estudiantes.total], [], ['Docente', 'Promedio (%)', 'Evaluaciones']];
+        (i.evaluacion_docente.ranking || []).forEach(r => f.push([r.docente, r.promedio, r.total]));
+        f.push([], ['Coordinadores por nivel', 'Evaluaciones', 'Promedio gestión (%)', 'Promedio académico (%)']);
+        (i.coordinadores || []).forEach(c => f.push([c.nivel, c.total, v(c.promedio_gral), v(c.promedio_acad)]));
+        hojas.push({ nombre: 'Institucional', filas: f });
+      }
+      const r = d.resumen;
+      if (r) {
+        hojas.push({ nombre: 'Resumen colegio', filas: [['Resumen general del colegio'], [], ['Total de alumnos activos', r.total_alumnos], ['Asistencia promedio (%)', v(r.asistencia_promedio_pct)], ['Resultado agregado de exámenes (/20)', v(r.resultado_agregado_examenes)], ['Promedio evaluación docente (%)', v(r.promedio_evaluaciones_docentes)], ['Fichas de docentes revisadas', r.fichas_docentes.procesadas + ' de ' + r.fichas_docentes.total]] });
+      }
+      rptDescargarXlsx('reporte_total', hojas);
+    }
+
+    // ── Reportes (evaluación docente) ──
+    function rptReportesExcel() {
+      const ev = (window._ultimasEvaluaciones || []).slice().sort((x, y) => new Date(y.creado_en) - new Date(x.creado_en));
+      if (!ev.length) { alert('Todavía no hay evaluaciones para exportar.'); return; }
+      const filas = [['Docente', 'Instructor', 'Puntaje (%)', 'Nivel', 'Fecha']];
+      ev.forEach(e => {
+        const pt = parseFloat(e.puntaje_total);
+        const nivel = pt >= 90 ? 'Destacado' : pt >= 80 ? 'Logrado' : pt >= 70 ? 'En proceso' : 'Requiere mejora';
+        filas.push([e.docente_nombre, e.instructor_nombre, Math.round(pt * 10) / 10, nivel, new Date(e.creado_en).toLocaleDateString('es-PE')]);
+      });
+      rptDescargarXlsx('reporte_evaluaciones_docentes', [{ nombre: 'Evaluaciones', filas }]);
+    }
+
+    // ── Resultados de Exámenes (IV Bimestre) ──
+    function rptResexDatos(orden) {
+      const curso = document.getElementById('resex-curso-select').value;
+      const d = dashBimDatos;
+      if (!curso || !d || d.curso !== curso || !d.filas.length) {
+        alert('Elige primero el salón y el curso (Comprensión Lectora) para que se cargue el resumen del bimestre.');
+        return null;
+      }
+      const cmp = orden === 'alfa'
+        ? (a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es')
+        : (a, b) => Number(a.numero) - Number(b.numero);
+      d.filas.forEach(f => f.lista.sort(cmp));
+      return d;
+    }
+    function rptResexPdf(orden) {
+      if (rptResexDatos(orden)) descargarPDFResumenBimestre();
+    }
+    function rptResexExcel(orden) {
+      const d = rptResexDatos(orden);
+      if (!d) return;
+      const sel = document.getElementById('resex-pdf-salon');
+      const idx = sel && sel.value !== '' ? Number(sel.value) : null;
+      const filasSel = idx !== null && d.filas[idx] ? [d.filas[idx]] : d.filas;
+      const pct = (a, b) => b ? Math.round((a / b) * 1000) / 10 : '';
+      const res = [['Salón', 'Alumnos', 'Con examen completo', 'Avance digitación (%)', 'AD', 'A', 'B', 'C', 'Aprobados', 'Aprobados (%)', 'Promedio correctas', 'Digitado por']];
+      filasSel.forEach(f => res.push([f.nombre, f.alumnos, f.completos, pct(f.completos, f.alumnos), f.AD, f.A, f.B, f.C, f.aprobados, pct(f.aprobados, f.completos), f.completos ? Math.round((f.suma / f.completos) * 10) / 10 : '', (f.digitadores || []).join(', ')]));
+      const alu = [['Salón', 'N°', 'Apellidos y nombres', 'Correctas', 'Total preguntas', '%', 'Nivel']];
+      filasSel.forEach(f => f.lista.forEach(a => alu.push([f.nombre, a.numero, a.nombre, a.correctas === null ? '' : a.correctas, a.total === null ? '' : a.total, a.porcentaje === null ? '' : a.porcentaje, a.niv || 'Sin completar'])));
+      rptDescargarXlsx('resultados_' + String(d.curso).toLowerCase().replace(/[^a-z0-9]+/g, '_'), [{ nombre: 'Resumen por salón', filas: res }, { nombre: 'Alumnos', filas: alu }]);
+    }
+
+    function iniciarPanelesReporte() {
+      montarPanelReporte('rpt-panel-total', {
+        descripcion: 'Reporte Total: académico del salón, institucional/docentes y resumen general del colegio',
+        params: [{ id: 'rt-salon', label: 'Salón:' }, { id: 'rt-desde', label: 'Desde:' }, { id: 'rt-hasta', label: 'Hasta:' }],
+        extra: [{ texto: '👁 Ver en pantalla', fn: () => generarReporteTotal() }],
+        onPdf: () => rptTotalGenerar('pdf'),
+        onExcel: () => rptTotalGenerar('xlsx')
+      });
+      const barra = document.querySelector('#section-reporte-total .rt-filtros-bar');
+      if (barra) barra.style.display = 'none';
+      montarPanelReporte('rpt-panel-reportes', {
+        descripcion: 'Estadísticas generales de las evaluaciones docentes: promedios, distribución de niveles y detalle',
+        onPdf: () => descargarReportePDF(),
+        onExcel: () => rptReportesExcel()
+      });
+      montarPanelReporte('rpt-panel-resex', {
+        descripcion: 'Resultados de exámenes del IV Bimestre por salón y alumno (aprobado = AD, A o B)',
+        params: [{ id: 'resex-salon-select', label: 'Salón:' }, { id: 'resex-curso-select', label: 'Curso:' }, { id: 'resex-pdf-salon', label: 'Reporte de:' }],
+        ordenes: [{ v: 'num', t: 'Por número de lista' }, { v: 'alfa', t: 'Alfabético' }],
+        onPdf: o => rptResexPdf(o),
+        onExcel: o => rptResexExcel(o)
+      });
     }
 
     async function generarReporteTotal() {
