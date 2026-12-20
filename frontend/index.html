@@ -2461,6 +2461,21 @@
       border-radius: 5px;
       letter-spacing: 0.3px;
     }
+    /* ── Selector de módulos (estilo Cubicol) ── */
+    .modulo-sel { position: relative; margin: 14px 12px 6px; }
+    .modulo-card { display: flex; align-items: center; gap: 12px; width: 100%; background: #fff; color: #26356a; border: none; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+    .modulo-ico { width: 42px; height: 42px; border-radius: 10px; background: #eef1f8; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .modulo-txt { min-width: 0; flex: 1; }
+    .modulo-txt small { display: block; font-size: 12px; color: #6b7694; line-height: 1.2; }
+    .modulo-txt b { display: block; font-size: 16.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modulo-chev { font-size: 15px; color: #6b7694; flex-shrink: 0; }
+    .modulo-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(8,16,40,0.35); z-index: 40; overflow: hidden; display: none; }
+    .modulo-list.abierta { display: block; }
+    .modulo-op { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: #26356a; font-size: 15px; cursor: pointer; }
+    .modulo-op:hover { background: #eef1f8; }
+    .modulo-op.sel { background: #e4e9f6; font-weight: 700; }
+    .nav-modulo { display: none; }
+    .nav-modulo.activo { display: block; }
     /* ── Panel estándar de reportes (descripción · parámetros · orden · PDF/Excel) ── */
     .rpt-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.4rem 1.3rem; margin-bottom: 1.5rem; }
     .rpt-sec-t { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text3); padding: 10px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
@@ -3068,74 +3083,51 @@
         </div>
         <div class="role-tag">Panel Director</div>
       </div>
+      <div class="modulo-sel" id="modulo-sel"></div>
       <div class="nav-section">Principal</div>
       <div class="nav-item active" onclick="showSection('resumen', this)">📊 Resumen</div>
-      <div class="nav-item" onclick="showSection('docentes', this)">👨‍🏫 Docentes</div>
 
-      <div class="nav-group" id="navgroup-evaluaciones">
-        <div class="nav-group-header" onclick="toggleNavGroup('evaluaciones')">
-          <span class="nav-group-title">📋 Evaluaciones y Seguimiento</span>
-          <span class="nav-group-chevron">▾</span>
-        </div>
-        <div class="nav-group-items">
+      <div class="nav-modulo" data-modulo="evaluacion">
+        <div class="nav-section">Evaluación docente</div>
+          <div class="nav-item" onclick="showSection('docentes', this)">👨‍🏫 Docentes</div>
           <div class="nav-item" onclick="showSection('evaluaciones', this)">📋 Evaluaciones</div>
           <div class="nav-item" onclick="showSection('tutoria', this)">📘 Tutoría</div>
           <div class="nav-item" onclick="showSection('eval-estudiantes', this)">🧑‍🎓 Eval. de Estudiantes</div>
           <div class="nav-item" id="nav-coordinadores" onclick="showSection('coordinadores', this)">🧑‍💼 Coordinadores</div>
           <div class="nav-item" id="nav-fichas" onclick="showSection('fichas', this)">🗂️ Fichas de Docentes</div>
-        </div>
       </div>
 
-      <div class="nav-group" id="navgroup-reportes">
-        <div class="nav-group-header" onclick="toggleNavGroup('reportes')">
-          <span class="nav-group-title">📈 Reportes y Análisis</span>
-          <span class="nav-group-chevron">▾</span>
-        </div>
-        <div class="nav-group-items">
+      <div class="nav-modulo" data-modulo="examenes">
+        <div class="nav-section">Asistencia y exámenes</div>
+          <div class="nav-item" id="nav-asistencia" onclick="showSection('asistencia', this)">🗓 Asistencia</div>
+          <div class="nav-item" onclick="showSection('censal', this)">📝 Evaluación Censal</div>
+          <div class="nav-item" onclick="showSection('examenes-clave', this)">🗝️ Clave de Exámenes</div>
+          <div class="nav-item" id="nav-resultados-examenes" onclick="showSection('resultados-examenes', this)">📊 Resultados de Exámenes</div>
+          <div class="nav-item" id="nav-tutores" onclick="showSection('tutores', this)">👥 Cuentas de tutores</div>
+      </div>
+
+      <div class="nav-modulo" data-modulo="reportes">
+        <div class="nav-section">Reportes</div>
           <div class="nav-item" id="nav-reporte-total" onclick="showSection('reporte-total', this)">📈 Reporte Total <span class="rt-badge-nuevo">NUEVO</span></div>
           <div class="nav-item" id="nav-reporte-cubicol" onclick="showSection('reporte-cubicol', this)">🗂️ Reporte Cubicol <span class="rt-badge-nuevo">NUEVO</span></div>
           <div class="nav-item" id="nav-informes" onclick="showSection('informes', this)">📑 Informes <span class="rt-badge-nuevo">NUEVO</span></div>
           <div class="nav-item" onclick="showSection('reportes', this)">📈 Reportes</div>
           <div class="nav-item" onclick="showSection('historial', this)">🗂️ Historial</div>
-          <div class="nav-item" id="nav-resultados-examenes" onclick="showSection('resultados-examenes', this)">📊 Resultados de Exámenes</div>
-          <div class="nav-item" onclick="showSection('auditoria', this)">🕵️ Auditoría</div>
-        </div>
       </div>
 
-      <div class="nav-group" id="navgroup-asistencia">
-        <div class="nav-group-header" onclick="toggleNavGroup('asistencia')">
-          <span class="nav-group-title">🗓 Asistencia y Exámenes</span>
-          <span class="nav-group-chevron">▾</span>
-        </div>
-        <div class="nav-group-items">
-          <div class="nav-item" id="nav-asistencia" onclick="showSection('asistencia', this)">🗓 Asistencia</div>
-          <div class="nav-item" onclick="showSection('censal', this)">📝 Evaluación Censal</div>
-          <div class="nav-item" onclick="showSection('examenes-clave', this)">🗝️ Clave de Exámenes</div>
-          <div class="nav-item" id="nav-tutores" onclick="showSection('tutores', this)">👥 Cuentas de tutores</div>
-        </div>
-      </div>
-
-      <div class="nav-group" id="navgroup-salud">
-        <div class="nav-group-header" onclick="toggleNavGroup('salud')">
-          <span class="nav-group-title">🏥 Salud escolar</span>
-          <span class="nav-group-chevron">▾</span>
-        </div>
-        <div class="nav-group-items">
+      <div class="nav-modulo" data-modulo="alumnos">
+        <div class="nav-section">Alumnos</div>
           <div class="nav-item" onclick="showSection('talla-peso-dir', this)">📏 Talla y Peso</div>
-        </div>
+          <div class="nav-item" id="nav-apoderados" onclick="showSection('apoderados', this)">📞 Apoderados</div>
       </div>
 
-      <div class="nav-group" id="navgroup-admin">
-        <div class="nav-group-header" onclick="toggleNavGroup('admin')">
-          <span class="nav-group-title">⚙️ Administración</span>
-          <span class="nav-group-chevron">▾</span>
-        </div>
-        <div class="nav-group-items">
+      <div class="nav-modulo" data-modulo="seguridad">
+        <div class="nav-section">Seguridad</div>
           <div class="nav-item" onclick="showSection('usuarios', this)">👥 Usuarios</div>
           <div class="nav-item" id="nav-actividad" onclick="showSection('actividad', this)">🧭 Historial de actividad</div>
-          <div class="nav-item" id="nav-apoderados" onclick="showSection('apoderados', this)">📞 Apoderados</div>
-        </div>
+          <div class="nav-item" onclick="showSection('auditoria', this)">🕵️ Auditoría</div>
       </div>
+
       <div class="sidebar-footer">
         <div class="user-chip">
           <div class="user-avatar">👤</div>
@@ -8066,6 +8058,7 @@
     iniciarPanelesReporte();
     const navAct = document.getElementById('nav-actividad');
     if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
+    iniciarSelectorModulos();
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
@@ -8215,6 +8208,71 @@
       if (!msg) return;
       const errorMsg = document.getElementById('error-msg');
       if (errorMsg) { errorMsg.textContent = msg; errorMsg.style.display = 'block'; }
+    }
+
+    // ════════════ Selector de módulos del menú del Gerente (estilo Cubicol) ════════════
+    const MODULOS_DIR = [
+      { id: 'evaluacion', titulo: 'Evaluación', icono: '📋' },
+      { id: 'examenes', titulo: 'Exámenes', icono: '🗓' },
+      { id: 'reportes', titulo: 'Reportes', icono: '📈' },
+      { id: 'alumnos', titulo: 'Alumnos', icono: '🧒' },
+      { id: 'seguridad', titulo: 'Seguridad', icono: '🔒' }
+    ];
+    function claveModuloGuardado() { return 'modulo_menu_' + (usuario && usuario.id ? usuario.id : ''); }
+    function modulosVisibles() {
+      return MODULOS_DIR.filter(m => {
+        const c = document.querySelector('#director-page .nav-modulo[data-modulo="' + m.id + '"]');
+        return c && Array.from(c.querySelectorAll('.nav-item')).some(i => i.style.display !== 'none');
+      });
+    }
+    function cerrarListaModulos() {
+      const l = document.querySelector('#modulo-sel .modulo-list');
+      if (l) l.classList.remove('abierta');
+    }
+    function seleccionarModulo(id, guardar) {
+      const m = MODULOS_DIR.find(x => x.id === id);
+      if (!m) return;
+      document.querySelectorAll('#director-page .nav-modulo').forEach(c => c.classList.toggle('activo', c.dataset.modulo === id));
+      const card = document.querySelector('#modulo-sel .modulo-card');
+      if (card) {
+        card.querySelector('.modulo-ico').textContent = m.icono;
+        card.querySelector('b').textContent = m.titulo;
+      }
+      document.querySelectorAll('#modulo-sel .modulo-op').forEach(o => o.classList.toggle('sel', o.dataset.id === id));
+      cerrarListaModulos();
+      if (guardar) { try { localStorage.setItem(claveModuloGuardado(), id); } catch (e) {} }
+    }
+    function iniciarSelectorModulos() {
+      const cont = document.getElementById('modulo-sel');
+      if (!cont) return;
+      const visibles = modulosVisibles();
+      cont.textContent = '';
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'modulo-card';
+      card.innerHTML = '<span class="modulo-ico"></span><span class="modulo-txt"><small>Módulo</small><b></b></span><span class="modulo-chev">⇅</span>';
+      const lista = document.createElement('div');
+      lista.className = 'modulo-list';
+      visibles.forEach(m => {
+        const o = document.createElement('div');
+        o.className = 'modulo-op'; o.dataset.id = m.id;
+        const ic = document.createElement('span'); ic.textContent = m.icono;
+        const tx = document.createElement('span'); tx.textContent = m.titulo;
+        o.appendChild(ic); o.appendChild(tx);
+        o.onclick = () => seleccionarModulo(m.id, true);
+        lista.appendChild(o);
+      });
+      card.onclick = (e) => { e.stopPropagation(); lista.classList.toggle('abierta'); };
+      cont.appendChild(card); cont.appendChild(lista);
+      if (!window._moduloCierreListo) {
+        window._moduloCierreListo = true;
+        document.addEventListener('click', cerrarListaModulos);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarListaModulos(); });
+      }
+      let guardado = null;
+      try { guardado = localStorage.getItem(claveModuloGuardado()); } catch (e) {}
+      const elegido = visibles.find(m => m.id === guardado) || visibles[0];
+      if (elegido) seleccionarModulo(elegido.id, false);
+      else cont.style.display = 'none';
     }
 
     // ════════════ Historial de actividad (sesiones + acciones), solo Gerente General ════════════
@@ -8437,6 +8495,8 @@
       document.querySelectorAll('#director-page .nav-group').forEach(g => g.classList.remove('has-active'));
       document.getElementById('section-' + id).classList.add('active');
       el.classList.add('active');
+      const modulo = el.closest('.nav-modulo');
+      if (modulo) seleccionarModulo(modulo.dataset.modulo, true);
       // Si el ítem clickeado vive dentro de un grupo colapsable, lo despliega
       // (por si el usuario lo había plegado) y marca el grupo como "activo".
       const grupoPadre = el.closest('.nav-group');
