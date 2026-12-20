@@ -52,6 +52,7 @@ app.use('/api/mensajes', mensajesRouter);
 const psicoAlumnosRouter = require('./routes/psico_alumnos');
 app.use('/api/psico-alumnos', psicoAlumnosRouter);
 app.use('/api/psico-fichas', require('./routes/psico_fichas'));
+app.use('/api/comunicados', require('./routes/comunicados'));
 const examenesRouter = require('./routes/examenes');
 const tutoresRouter = require('./routes/tutores');
 app.use('/api/examenes', examenesRouter);

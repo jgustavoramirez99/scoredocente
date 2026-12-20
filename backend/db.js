@@ -439,6 +439,20 @@ pool.query(`CREATE TABLE IF NOT EXISTS psico_registros (
   .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_psico_documentos_alumno ON psico_documentos (alumno_id)'))
   .catch(err => console.error('⚠️  No se pudieron preparar las fichas de psicología:', err.message));
 
+// Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
+pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
+  id SERIAL PRIMARY KEY,
+  asunto TEXT NOT NULL,
+  texto TEXT NOT NULL,
+  remitente_id INTEGER,
+  remitente_nombre TEXT,
+  destino TEXT,
+  n_cuentas INTEGER DEFAULT 0,
+  salones_ids TEXT DEFAULT '[]',
+  activo BOOLEAN DEFAULT true,
+  creado_en TIMESTAMP DEFAULT NOW()
+)`).catch(err => console.error('⚠️  intranet_comunicados:', err.message));
+
 // Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
 // Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
 pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)

@@ -2585,6 +2585,29 @@
     .au-menu.abierto { display: block; }
     .au-menu-op { padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .au-menu-op:hover { background: #eef1f8; }
+    .cm-fila { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .cm-fila.cm-top { align-items: flex-start; }
+    .cm-et { width: 70px; text-align: right; font-weight: 600; color: var(--text2); font-size: 14px; flex: none; }
+    .cm-input { flex: 1; min-width: 0; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; }
+    .cm-chips { flex: 1; min-height: 40px; display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 8px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; align-items: center; min-width: 0; }
+    .cm-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(52,92,170,.18); color: var(--text); border-radius: 14px; padding: 3px 6px 3px 10px; font-size: 13px; max-width: 100%; overflow-wrap: anywhere; }
+    .cm-chip button { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 15px; line-height: 1; padding: 0 2px; }
+    .cm-vacio { color: var(--text3); font-size: 13px; }
+    .cm-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); }
+    .cm-tab { background: none; border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text2); border-bottom: 3px solid transparent; font-family: inherit; }
+    .cm-tab.act { color: var(--text); border-bottom-color: #345caa; }
+    .cm-sel-tools { display: flex; gap: 8px; padding: 10px 18px; align-items: center; }
+    .cm-sel-tools input[type=text] { flex: 1; min-width: 0; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-size: 14px; }
+    .cm-sel-lista { max-height: 44vh; overflow: auto; padding: 0 18px 10px; }
+    .cm-sel-fila { display: flex; gap: 10px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+    .cm-sel-fila small { color: var(--text3); margin-left: auto; white-space: nowrap; }
+    .cm-aviso { padding: 18px; color: var(--text2); font-size: 14px; line-height: 1.5; }
+    .cm-ok { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: rgba(40,160,90,.12); color: var(--text); font-size: 14px; }
+    .cm-wa { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+    .cm-wa span { flex: 1; min-width: 0; }
+    .cm-wa a { background: #1fa855; color: #fff; text-decoration: none; padding: 4px 10px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+    .cm-wa em { color: var(--text3); font-style: normal; }
+    @media (max-width: 700px) { .cm-fila { flex-wrap: wrap; } .cm-et { width: auto; text-align: left; flex: 1 1 100%; } }
     .au-modal-fondo { position: fixed; inset: 0; background: rgba(10,16,36,.55); z-index: 3000; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px; overflow: auto; }
     .au-modal { background: var(--surface); width: 100%; max-width: 640px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.4); overflow: hidden; }
     .au-modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: var(--surface2); font-weight: 600; color: var(--text); border-bottom: 1px solid var(--border); }
@@ -3263,7 +3286,7 @@
           <div class="nav-item" onclick="showSection('intra-docs', this)">📁 Documentos de gestión</div>
           <div class="nav-item" id="nav-intra-aula" onclick="showSection('intra-aula', this)">📚 Aula virtual</div>
           <div class="nav-item" onclick="showSection('intra-cursos', this)">⚙️ Cursos y niveles</div>
-          <div class="nav-item" onclick="toggleMensajes()">✉️ Mensajería</div>
+          <div class="nav-item" id="nav-intra-msg" onclick="abrirMensajeria(this)">✉️ Mensajería</div>
       </div>
 
       <div class="nav-modulo" data-modulo="evaluacion">
@@ -3838,6 +3861,27 @@
         </div>
         <div class="table-card" style="overflow-x:auto"><div class="table-header"><h3>Documentos</h3></div>
           <table><thead><tr><th>Título</th><th>Categoría</th><th>Archivo</th><th>Subido</th><th></th></tr></thead><tbody id="id-lista"></tbody></table>
+        </div>
+      </div>
+
+      <div class="section" id="section-intra-msg">
+        <div class="page-header"><div class="page-title">Mensajería</div><div class="page-subtitle">Envía comunicados a profesores, personal y familias.</div></div>
+        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+          <div class="cm-fila"><span class="cm-et">Para:</span>
+            <div class="cm-chips" id="cm-chips"></div>
+            <button type="button" class="intra-btn" id="cm-sel" onclick="cmElegir()" title="Elegir destinatarios">👥 Elegir</button>
+          </div>
+          <div class="cm-fila"><span class="cm-et">Asunto:</span><input type="text" id="cm-asunto" maxlength="150" class="cm-input" placeholder="Ej.: Reunión de padres de familia"></div>
+          <div class="cm-fila cm-top"><span class="cm-et">Mensaje:</span><textarea id="cm-texto" maxlength="1800" rows="7" class="cm-input" placeholder="Escribe el comunicado…"></textarea></div>
+          <div class="intra-acciones">
+            <button class="intra-btn" id="cm-enviar" onclick="cmEnviar()">➤ Enviar</button>
+            <button class="intra-btn sec" type="button" onclick="toggleMensajes()">💬 Abrir chat de mensajes</button>
+            <span class="intra-err" id="cm-err"></span>
+          </div>
+          <div id="cm-res"></div>
+        </div>
+        <div class="table-card" style="overflow-x:auto"><div class="table-header"><h3>Enviados</h3></div>
+          <table><thead><tr><th>Fecha</th><th>Asunto</th><th>Para</th><th>Por</th><th></th></tr></thead><tbody id="cm-lista"></tbody></table>
         </div>
       </div>
 
@@ -8822,6 +8866,150 @@
     // ── Documentos de gestión ──
     const INTRA_MIME_EXT = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
     const intraTam = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    // ── Mensajería del Gerente/Directora: comunicados a grupos ──
+    const CM = { datos: null, cuentas: new Map(), salones: new Map(), tab: 'profesores' };
+    const CM_ROL = { director: 'Gerente', directora: 'Directora', coordinador_general: 'Coord. general', auxiliar: 'Auxiliar', psicologa: 'Psicóloga', instructor: 'Docente', docente: 'Docente', tutor: 'Tutor' };
+    async function cmApi(metodo, ruta, cuerpo) {
+      try {
+        const res = await fetch('/api/comunicados' + ruta, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+        return { ok: res.ok, data: await res.json().catch(() => ({})) };
+      } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    function abrirMensajeria(el) {
+      if (usuario && ['director', 'directora'].includes(usuario.rol)) showSection('intra-msg', el);
+      else toggleMensajes();
+    }
+    function cmPintarChips() {
+      const c = document.getElementById('cm-chips'); c.textContent = '';
+      const mk = (txt, quitar) => {
+        const s = document.createElement('span'); s.className = 'cm-chip'; s.appendChild(document.createTextNode(txt));
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar'); b.onclick = quitar; s.appendChild(b); c.appendChild(s);
+      };
+      CM.cuentas.forEach((v, id) => mk(v.nombre, () => { CM.cuentas.delete(id); cmPintarChips(); }));
+      CM.salones.forEach((v, id) => mk('Familias · ' + v.nombre, () => { CM.salones.delete(id); cmPintarChips(); }));
+      if (!c.children.length) { const v = document.createElement('span'); v.className = 'cm-vacio'; v.textContent = 'Nadie elegido. Usa el botón 👥 Elegir.'; c.appendChild(v); }
+    }
+    async function cargarMensajeria() {
+      const r = await cmApi('GET', '/destinatarios'); if (r.ok) CM.datos = r.data;
+      cmPintarChips(); cmCargarEnviados();
+    }
+    function cmElegir() {
+      if (!CM.datos) { cargarMensajeria().then(cmElegir); return; }
+      CM.tab = 'profesores';
+      const sel = { c: new Map(CM.cuentas), s: new Map(CM.salones) };
+      const fondo = document.createElement('div'); fondo.className = 'au-modal-fondo';
+      const caja = document.createElement('div'); caja.className = 'au-modal'; caja.style.maxWidth = '720px';
+      const cab = document.createElement('div'); cab.className = 'au-modal-cab';
+      const t = document.createElement('span'); t.textContent = 'Selección de destinatarios';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'au-modal-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar');
+      cab.appendChild(t); cab.appendChild(x); caja.appendChild(cab);
+      const tabs = document.createElement('div'); tabs.className = 'cm-tabs'; caja.appendChild(tabs);
+      const tools = document.createElement('div'); tools.className = 'cm-sel-tools'; caja.appendChild(tools);
+      const buscar = document.createElement('input'); buscar.type = 'text'; buscar.placeholder = 'Buscar…'; buscar.maxLength = 60;
+      const todos = document.createElement('button'); todos.type = 'button'; todos.className = 'intra-btn chico sec'; todos.textContent = 'Seleccionar todos';
+      tools.appendChild(buscar); tools.appendChild(todos);
+      const cuerpo = document.createElement('div'); cuerpo.className = 'cm-sel-lista'; caja.appendChild(cuerpo);
+      const pie = document.createElement('div'); pie.className = 'au-modal-pie';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'intra-btn'; ok.textContent = '✔ Aceptar';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'intra-btn sec'; no.textContent = 'Cancelar';
+      pie.appendChild(ok); pie.appendChild(no); caja.appendChild(pie); fondo.appendChild(caja); document.body.appendChild(fondo);
+      const TABS = [['profesores', 'PROFESORES'], ['personal', 'PERSONAL DEL COLEGIO'], ['familias', 'FAMILIAS'], ['alumnos', 'ALUMNOS']];
+      const items = () => {
+        const q = buscar.value.trim().toLowerCase();
+        if (CM.tab === 'familias') return CM.datos.salones.map(s => ({ id: s.id, nombre: s.nombre, extra: s.con_celular + ' de ' + s.alumnos + ' con celular', mapa: sel.s, v: { nombre: s.nombre } })).filter(i => !q || i.nombre.toLowerCase().includes(q));
+        return (CM.datos[CM.tab] || []).map(u => ({ id: u.id, nombre: u.nombre, extra: CM_ROL[u.rol] || u.rol, mapa: sel.c, v: { nombre: u.nombre, rol: u.rol } })).filter(i => !q || i.nombre.toLowerCase().includes(q));
+      };
+      const pintar = () => {
+        tabs.textContent = '';
+        TABS.forEach(([k, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cm-tab' + (CM.tab === k ? ' act' : ''); b.textContent = n; b.onclick = () => { CM.tab = k; buscar.value = ''; pintar(); }; tabs.appendChild(b); });
+        cuerpo.textContent = '';
+        const alumnos = CM.tab === 'alumnos';
+        tools.style.display = alumnos ? 'none' : 'flex';
+        if (alumnos) { const a = document.createElement('div'); a.className = 'cm-aviso'; a.textContent = 'Los alumnos todavía no tienen cuenta propia en el sistema, así que no se les puede enviar un mensaje directo. Por ahora usa la pestaña FAMILIAS: el comunicado llega a los apoderados por WhatsApp.'; cuerpo.appendChild(a); return; }
+        const lista = items();
+        if (!lista.length) { const a = document.createElement('div'); a.className = 'cm-aviso'; a.textContent = 'No hay resultados.'; cuerpo.appendChild(a); }
+        lista.forEach(i => {
+          const f = document.createElement('label'); f.className = 'cm-sel-fila';
+          const c = document.createElement('input'); c.type = 'checkbox'; c.checked = i.mapa.has(i.id);
+          c.onchange = () => { if (c.checked) i.mapa.set(i.id, i.v); else i.mapa.delete(i.id); };
+          const n = document.createElement('span'); n.textContent = i.nombre; const e = document.createElement('small'); e.textContent = i.extra;
+          f.appendChild(c); f.appendChild(n); f.appendChild(e); cuerpo.appendChild(f);
+        });
+      };
+      buscar.oninput = pintar;
+      todos.onclick = () => { const l = items(); const todosYa = l.length && l.every(i => i.mapa.has(i.id)); l.forEach(i => { if (todosYa) i.mapa.delete(i.id); else i.mapa.set(i.id, i.v); }); pintar(); };
+      const cerrar = () => fondo.remove();
+      x.onclick = cerrar; no.onclick = cerrar; fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(); });
+      ok.onclick = () => { CM.cuentas = sel.c; CM.salones = sel.s; cmPintarChips(); cerrar(); };
+      pintar();
+    }
+    // Lista de apoderados con botón de WhatsApp (se arma con DOM, sin innerHTML)
+    function cmListaWhatsApp(cont, familias, asunto, texto) {
+      const conCel = familias.filter(f => f.celular), sin = familias.length - conCel.length;
+      const msg = '*' + asunto + '*\n\n' + texto;
+      const ayuda = document.createElement('div'); ayuda.style.cssText = 'margin:10px 0 6px;font-size:13px;color:var(--text2)';
+      ayuda.textContent = conCel.length + ' apoderado' + (conCel.length === 1 ? '' : 's') + ' con celular' + (sin ? ' · ' + sin + ' sin número (no recibirán el mensaje)' : '') + '. Pulsa WhatsApp en cada uno; se abre el chat con el mensaje listo para enviar.';
+      cont.appendChild(ayuda);
+      const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'intra-btn chico sec'; cp.textContent = '📋 Copiar mensaje';
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(msg); cp.textContent = '✔ Copiado'; } catch (e) { cp.textContent = 'No se pudo copiar'; } };
+      cont.appendChild(cp);
+      const caja = document.createElement('div'); caja.style.cssText = 'margin-top:8px;max-height:40vh;overflow:auto';
+      familias.forEach(f => {
+        const fila = document.createElement('div'); fila.className = 'cm-wa';
+        const s = document.createElement('span'); s.textContent = f.alumno + ' · ' + f.salon; fila.appendChild(s);
+        if (f.celular) { const a = document.createElement('a'); a.href = 'https://wa.me/' + f.celular + '?text=' + encodeURIComponent(msg); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'WhatsApp'; fila.appendChild(a); }
+        else { const e = document.createElement('em'); e.textContent = 'sin celular'; fila.appendChild(e); }
+        caja.appendChild(fila);
+      });
+      cont.appendChild(caja);
+    }
+    async function cmEnviar() {
+      const err = document.getElementById('cm-err'), res = document.getElementById('cm-res'), btn = document.getElementById('cm-enviar');
+      err.textContent = ''; res.textContent = '';
+      const asunto = document.getElementById('cm-asunto').value.trim(), texto = document.getElementById('cm-texto').value.trim();
+      if (!CM.cuentas.size && !CM.salones.size) { err.textContent = 'Elige al menos un destinatario con 👥 Elegir.'; return; }
+      if (!asunto) { err.textContent = 'Escribe el asunto.'; return; }
+      if (!texto) { err.textContent = 'Escribe el mensaje.'; return; }
+      btn.disabled = true;
+      const r = await cmApi('POST', '', { asunto, texto, cuentas_ids: [...CM.cuentas.keys()], salones_ids: [...CM.salones.keys()] });
+      btn.disabled = false;
+      if (!r.ok) { err.textContent = r.data.error || 'No se pudo enviar.'; return; }
+      const ok = document.createElement('div'); ok.className = 'cm-ok';
+      const l1 = document.createElement('div'); l1.textContent = '✔ Comunicado enviado' + (r.data.entregados ? ' a ' + r.data.entregados + (r.data.entregados === 1 ? ' cuenta (les llega a su bandeja de Mensajes).' : ' cuentas (les llega a su bandeja de Mensajes).') : '.');
+      ok.appendChild(l1);
+      if (r.data.familias.length) cmListaWhatsApp(ok, r.data.familias, asunto, texto);
+      res.appendChild(ok);
+      document.getElementById('cm-asunto').value = ''; document.getElementById('cm-texto').value = '';
+      CM.cuentas = new Map(); CM.salones = new Map(); cmPintarChips(); cmCargarEnviados();
+    }
+    async function cmCargarEnviados() {
+      const tb = document.getElementById('cm-lista'); if (!tb) return;
+      const r = await cmApi('GET', ''); tb.textContent = '';
+      if (!r.ok || !r.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.style.cssText = 'text-align:center;color:var(--text3);padding:18px'; td.textContent = r.ok ? 'Aún no has enviado comunicados.' : (r.data.error || 'No se pudo cargar.'); tr.appendChild(td); tb.appendChild(tr); return; }
+      r.data.forEach(c => {
+        const tr = document.createElement('tr');
+        [intraFecha(c.creado_en), c.asunto, c.destino || '', c.remitente_nombre || ''].forEach(v => { const td = document.createElement('td'); td.textContent = v; td.style.overflowWrap = 'anywhere'; tr.appendChild(td); });
+        const ac = document.createElement('td'); ac.style.whiteSpace = 'nowrap';
+        ac.appendChild(auBoton('Ver', 'sec', () => cmVer(c)));
+        ac.appendChild(auBoton('Quitar', 'peli', async () => { if (!confirm('¿Quitar este comunicado del historial?')) return; const d = await cmApi('DELETE', '/' + c.id); if (d.ok) cmCargarEnviados(); else alert(d.data.error || 'No se pudo quitar'); }));
+        tr.appendChild(ac); tb.appendChild(tr);
+      });
+    }
+    async function cmVer(c) {
+      const fondo = document.createElement('div'); fondo.className = 'au-modal-fondo';
+      const caja = document.createElement('div'); caja.className = 'au-modal';
+      const cab = document.createElement('div'); cab.className = 'au-modal-cab';
+      const t = document.createElement('span'); t.textContent = c.asunto;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'au-modal-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar');
+      cab.appendChild(t); cab.appendChild(x); caja.appendChild(cab);
+      const cu = document.createElement('div'); cu.style.cssText = 'padding:14px 18px;max-height:70vh;overflow:auto';
+      const p = document.createElement('div'); p.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font-size:14px'; p.textContent = c.texto; cu.appendChild(p);
+      const m = document.createElement('div'); m.style.cssText = 'margin-top:10px;font-size:12px;color:var(--text3)'; m.textContent = intraFecha(c.creado_en) + ' · Para: ' + (c.destino || ''); cu.appendChild(m);
+      caja.appendChild(cu); fondo.appendChild(caja); document.body.appendChild(fondo);
+      const cerrar = () => fondo.remove(); x.onclick = cerrar; fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(); });
+      let sal = []; try { sal = JSON.parse(c.salones_ids || '[]'); } catch (e) {}
+      if (sal.length) { const r = await cmApi('GET', '/' + c.id + '/familias'); if (r.ok && r.data.length) cmListaWhatsApp(cu, r.data, c.asunto, c.texto); }
+    }
     async function cargarIntraDocs() {
       aplicarPermisosIntranet();
       const tb = document.getElementById('id-lista');
@@ -9526,6 +9714,7 @@
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
+      if (id === 'intra-msg') cargarMensajeria();
       if (id === 'intra-aula') cargarAula();
       if (id === 'intra-cursos') cargarCursosGestion();
       if (id === 'eval-estudiantes') { cargarSalonesEvalEstudiantes(); cargarResumenEvalEstudiantes(); }
@@ -18586,6 +18775,7 @@ const AUDIT_TABLA_LABEL = {
   intranet_publicaciones: 'Intranet · Publicaciones',
   intranet_eventos: 'Intranet · Cronograma',
   intranet_documentos: 'Intranet · Documentos',
+  intranet_comunicados: 'Intranet · Comunicados',
   intranet_cursos: 'Aula virtual · Cursos',
   intranet_sesiones: 'Aula virtual · Sesiones',
   psico_registros: 'Psicología · Ficha del alumno',
