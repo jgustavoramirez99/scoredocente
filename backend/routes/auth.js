@@ -122,6 +122,36 @@ router.patch('/usuarios/:id/desactivar', verificarToken, async (req, res) => {
     res.status(500).json({ error: 'Error al desactivar usuario' });
   }
 });
+// Foto de perfil: cada persona solo ve y cambia la suya.
+const FOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+const FOTO_MAX_CHARS = 400000;
+
+// GET /api/auth/mi-foto
+router.get('/mi-foto', verificarToken, async (req, res) => {
+  try {
+    const r = await db.query('SELECT foto FROM usuarios WHERE id = $1', [req.usuario.id]);
+    res.json({ foto: (r.rows[0] && r.rows[0].foto) || null });
+  } catch (err) {
+    console.error('Error al leer la foto de perfil:', err);
+    res.status(500).json({ error: 'No se pudo leer la foto' });
+  }
+});
+
+// PUT /api/auth/mi-foto  { foto: "data:image/jpeg;base64,..." }  (foto: null la quita)
+router.put('/mi-foto', verificarToken, async (req, res) => {
+  const { foto } = req.body || {};
+  if (foto !== null && (typeof foto !== 'string' || foto.length > FOTO_MAX_CHARS || !FOTO_RE.test(foto))) {
+    return res.status(400).json({ error: 'La foto no es valida o es muy pesada' });
+  }
+  try {
+    await db.query('UPDATE usuarios SET foto = $1 WHERE id = $2', [foto, req.usuario.id]);
+    res.json({ ok: true, foto });
+  } catch (err) {
+    console.error('Error al guardar la foto de perfil:', err);
+    res.status(500).json({ error: 'No se pudo guardar la foto' });
+  }
+});
+
 // GET /api/auth/verificar — valida si el token sigue activo
 router.get('/verificar', verificarToken, (req, res) => {
   res.json({ valido: true, usuario: req.usuario });

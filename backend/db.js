@@ -251,6 +251,10 @@ pool.query(`CREATE TABLE IF NOT EXISTS examenes_clave_estado (
   .then(r => { if (r && r.rowCount) console.log(`✅ ${r.rowCount} clave(s) que ya estaban completas se aprobaron automáticamente (para no romper lo que ya funcionaba)`); })
   .catch(err => console.error('⚠️  No se pudo verificar/crear la tabla "examenes_clave_estado":', err.message));
 
+// Foto de perfil de cada cuenta (imagen pequeña en base64, la sube el propio usuario).
+pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`)
+  .catch(err => console.error('⚠️  No se pudo agregar la columna "usuarios.foto":', err.message));
+
 // Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
 // Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
 pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)

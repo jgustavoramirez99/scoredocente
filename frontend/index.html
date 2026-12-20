@@ -582,6 +582,31 @@
     /* El bloque ScoreDocente/rol de la barra lateral ya no se muestra: el logo y el usuario van en la barra superior */
     .sidebar .sidebar-logo { display: none; }
 
+    /* Perfil arriba de la barra lateral (foto, nombre y rol) */
+    .sidebar .user-chip { display: none; }
+    .perfil-side { text-align: center; padding: 6px 8px 16px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+    .perfil-foto-wrap { position: relative; width: 104px; height: 104px; margin: 4px auto 12px; cursor: pointer; }
+    .perfil-foto {
+      width: 104px; height: 104px; border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: #e8ecf6 center / cover no-repeat;
+      color: #34457a; font-size: 34px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .perfil-cam {
+      position: absolute; right: -2px; bottom: 2px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #ffffff; border: 2px solid #34457a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .perfil-nombre { color: #ffffff; font-size: 16px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+    .perfil-rol { color: #9fb0e6; font-size: 13.5px; margin-top: 3px; }
+    .perfil-acciones { margin-top: 8px; font-size: 12.5px; color: #8fa0d6; }
+    .perfil-acciones a { color: #c9d4f7; cursor: pointer; text-decoration: underline; }
+    .perfil-acciones a:hover { color: #ffffff; }
+    .tb-avatar { background-size: cover; background-position: center; }
+
     .main-content { flex: 1 1 auto; padding-top: calc(2rem + var(--topbar-h)); transition: margin-left 0.25s ease; }
     body.sb-oculta .sidebar { transform: translateX(-100%); }
     body.sb-oculta .main-content { margin-left: 0; }
@@ -7486,10 +7511,107 @@
       }
     }
 
+    const ETIQUETA_ROL = { director: 'Gerente General', directora: 'Directora', coordinador_general: 'Coordinador General', auxiliar: 'Auxiliar', tutor: 'Digitador', psicologa: 'Psicóloga', instructor: 'Docente', docente: 'Docente' };
+    let fotoPerfil = null;
+    const FOTO_CLIENTE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+
+    function iniciales(nombre) {
+      return String(nombre || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+    }
+
+    function renderPerfilSidebar() {
+      const nombre = (usuario && usuario.nombre) ? String(usuario.nombre) : '';
+      const rol = ETIQUETA_ROL[usuario && usuario.rol] || (usuario && usuario.rol) || '';
+      const hayFoto = !!(fotoPerfil && FOTO_CLIENTE_RE.test(fotoPerfil));
+      document.querySelectorAll('.sidebar').forEach(sb => {
+        let box = sb.querySelector('.perfil-side');
+        if (!box) {
+          box = document.createElement('div');
+          box.className = 'perfil-side';
+          box.innerHTML = '<div class="perfil-foto-wrap" title="Cambiar foto" role="button" tabindex="0"><div class="perfil-foto"></div><div class="perfil-cam">📷</div></div><div class="perfil-nombre"></div><div class="perfil-rol"></div><div class="perfil-acciones"><a data-acc="cambiar">Cambiar foto</a><span data-sep> · </span><a data-acc="quitar">Quitar</a></div>';
+          sb.insertBefore(box, sb.firstChild);
+          const wrap = box.querySelector('.perfil-foto-wrap');
+          wrap.onclick = elegirFotoPerfil;
+          wrap.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegirFotoPerfil(); } };
+          box.querySelector('[data-acc="cambiar"]').onclick = elegirFotoPerfil;
+          box.querySelector('[data-acc="quitar"]').onclick = quitarFotoPerfil;
+        }
+        const foto = box.querySelector('.perfil-foto');
+        foto.style.backgroundImage = hayFoto ? 'url("' + fotoPerfil + '")' : 'none';
+        foto.textContent = hayFoto ? '' : iniciales(nombre);
+        box.querySelector('.perfil-nombre').textContent = nombre;
+        box.querySelector('.perfil-rol').textContent = rol;
+        box.querySelector('[data-acc="quitar"]').style.display = hayFoto ? '' : 'none';
+        box.querySelector('[data-sep]').style.display = hayFoto ? '' : 'none';
+      });
+      const av = document.getElementById('tb-avatar');
+      if (av) {
+        av.style.backgroundImage = hayFoto ? 'url("' + fotoPerfil + '")' : 'none';
+        av.textContent = hayFoto ? '' : iniciales(nombre);
+      }
+    }
+
+    async function cargarFotoPerfil() {
+      try {
+        const res = await fetch('/api/auth/mi-foto', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.ok) { const d = await res.json(); fotoPerfil = d.foto || null; }
+      } catch (e) { /* sin foto: se muestran las iniciales */ }
+      renderPerfilSidebar();
+    }
+
+    async function guardarFotoPerfil(dataUrl) {
+      try {
+        const res = await fetch('/api/auth/mi-foto', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ foto: dataUrl })
+        });
+        if (!res.ok) { const d = await res.json().catch(() => ({})); alert(d.error || 'No se pudo guardar la foto'); return; }
+        fotoPerfil = dataUrl;
+        renderPerfilSidebar();
+      } catch (e) { alert('No se pudo guardar la foto. Revisa tu conexión.'); }
+    }
+
+    function quitarFotoPerfil() {
+      if (confirm('¿Quitar tu foto de perfil?')) guardarFotoPerfil(null);
+    }
+
+    function elegirFotoPerfil() {
+      let inp = document.getElementById('perfil-file');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'file';
+        inp.id = 'perfil-file';
+        inp.accept = 'image/*';
+        inp.style.display = 'none';
+        inp.onchange = () => {
+          const f = inp.files && inp.files[0];
+          inp.value = '';
+          if (!f) return;
+          if (!/^image\//.test(f.type)) { alert('Elige un archivo de imagen (JPG o PNG).'); return; }
+          if (f.size > 15 * 1024 * 1024) { alert('La imagen es muy pesada. Elige una de menos de 15 MB.'); return; }
+          const url = URL.createObjectURL(f);
+          const img = new Image();
+          img.onload = () => {
+            const lado = Math.min(img.width, img.height);
+            const c = document.createElement('canvas');
+            c.width = c.height = 320;
+            c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 320, 320);
+            URL.revokeObjectURL(url);
+            guardarFotoPerfil(c.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); alert('No se pudo leer esa imagen. Prueba con una foto JPG o PNG.'); };
+          img.src = url;
+        };
+        document.body.appendChild(inp);
+      }
+      inp.click();
+    }
+
     function alternarSidebar() { document.body.classList.toggle('sb-oculta'); }
 
     function actualizarTopbar() {
-      const roles = { director: 'Gerente General', directora: 'Directora', coordinador_general: 'Coordinador General', auxiliar: 'Auxiliar', tutor: 'Digitador', psicologa: 'Psicóloga', instructor: 'Docente', docente: 'Docente' };
+      const roles = ETIQUETA_ROL;
       const nombre = (usuario && usuario.nombre) ? String(usuario.nombre) : '';
       const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -7553,6 +7675,8 @@
   document.body.classList.add('app-activa');
   if (window.innerWidth <= 900) document.body.classList.add('sb-oculta');
   actualizarTopbar();
+  renderPerfilSidebar();
+  cargarFotoPerfil();
   document.querySelectorAll('.sidebar .nav-group').forEach(g => g.classList.add('collapsed'));
   const msgsFab = document.getElementById('msgs-fab');
   if (msgsFab) msgsFab.style.display = 'flex';
