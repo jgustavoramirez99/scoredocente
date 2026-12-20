@@ -2527,6 +2527,38 @@
     .aula-curso:hover { background: #eef1f8; }
     .aula-docs { padding: 2px 16px 8px 28px; font-size: 13px; color: #55608a; }
     @media (max-width: 700px) { .tb-aula-txt, .tb-aula-btn > span:last-child { display: none; } .tb-aula-btn { padding: 8px 12px; } }
+    /* ── Aula virtual ── */
+    .au-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1.25rem; align-items: start; }
+    @media (max-width: 1000px) { .au-grid { grid-template-columns: 1fr; } .au-lado { order: -1; } }
+    .au-main { min-width: 0; }
+    .au-vacio { background: var(--surface); border: 1px dashed var(--border2); border-radius: 12px; padding: 3rem 1rem; text-align: center; color: var(--text2); font-size: 15px; }
+    .au-banner { border-radius: 12px; padding: 1.6rem 1.8rem; color: #fff; background: linear-gradient(135deg, #1e2d63 0%, #34457a 55%, #2e86de 100%); margin-bottom: 1rem; }
+    .au-banner h2 { margin: 0; font-size: 28px; text-transform: uppercase; letter-spacing: .5px; overflow-wrap: anywhere; }
+    .au-banner p { margin: 4px 0 0; font-size: 15px; opacity: .9; text-transform: uppercase; }
+    .au-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.3rem; margin-bottom: 1rem; text-align: center; color: var(--text2); }
+    .au-card b { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; text-transform: uppercase; }
+    .au-bim { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 0.7rem; overflow: hidden; }
+    .au-bim-cab { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; }
+    .au-bim-cab .n { font-size: 20px; font-weight: 600; color: var(--text); }
+    .au-bim-cab .f { font-size: 13px; color: var(--text3); }
+    .au-bim-cab .act { font-size: 11px; font-weight: 700; color: #1a7f5a; background: rgba(26,127,90,.13); border-radius: 6px; padding: 2px 8px; }
+    .au-bim-cab .fl { margin-left: auto; color: #4a79d8; transition: transform .15s; }
+    .au-bim.abierto .fl { transform: rotate(180deg); }
+    .au-bim-cuerpo { display: none; padding: 6px 18px 16px; text-align: center; color: var(--text2); font-size: 14px; }
+    .au-bim.abierto .au-bim-cuerpo { display: block; }
+    .au-lado { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: sticky; top: 12px; }
+    .au-lado-tit { background: #34457a; color: #fff; font-weight: 700; padding: 14px 18px; }
+    .au-filtros { padding: 10px 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--border); }
+    .au-filtros select, .au-filtros input { padding: 9px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; }
+    .au-lista { max-height: calc(100vh - 260px); min-height: 160px; overflow: auto; }
+    .au-item { display: flex; gap: 12px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .au-item:hover { background: var(--surface2); }
+    .au-item.sel { background: #e4e9f6; }
+    .au-item .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .au-item .c { font-weight: 600; color: var(--text); font-size: 14.5px; overflow-wrap: anywhere; }
+    .au-item .s { font-size: 12px; color: var(--text3); text-transform: uppercase; }
+    .au-checks { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+    .au-niv { display: inline-block; font-size: 11.5px; font-weight: 700; color: #34457a; background: #e4e9f6; border-radius: 6px; padding: 2px 8px; margin-right: 4px; }
     /* ── Selector de módulos (estilo Cubicol) ── */
     .modulo-sel { position: relative; margin: 14px 12px 6px; }
     .modulo-card { display: flex; align-items: center; gap: 12px; width: 100%; background: #fff; color: #26356a; border: none; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
@@ -3099,7 +3131,7 @@
     <div class="tb-brand"><img class="tb-logo" src="/Cervantes1.png" alt="Cervantes School"></div>
     <button class="tb-btn" id="tb-toggle" onclick="alternarSidebar()" aria-label="Mostrar u ocultar el menu">&#9776;</button>
     <div class="tb-sp"></div>
-    <div class="tb-aula"><button type="button" class="tb-aula-btn" id="tb-aula" aria-label="Aula virtual y cursos"><span style="font-size:20px">📚</span><span class="tb-aula-txt"><b>Aula virtual</b><small>Cursos</small></span><span>⇅</span></button><div class="tb-aula-panel" id="aula-panel"></div></div>
+    <div class="tb-aula" id="tb-aula-wrap" style="display:none"><button type="button" class="tb-aula-btn" id="tb-aula" aria-label="Aula virtual y cursos"><span style="font-size:20px">📚</span><span class="tb-aula-txt"><b>Aula virtual</b><small>Cursos</small></span><span>⇅</span></button></div>
     <div class="tb-chip" id="tb-anio"></div>
     <div class="tb-user">
       <div class="tb-avatar" id="tb-avatar"></div>
@@ -3160,6 +3192,8 @@
           <div class="nav-item" onclick="showSection('intra-pub', this)">📣 Publicaciones</div>
           <div class="nav-item" onclick="showSection('intra-crono', this)">📅 Cronograma</div>
           <div class="nav-item" onclick="showSection('intra-docs', this)">📁 Documentos de gestión</div>
+          <div class="nav-item" id="nav-intra-aula" onclick="showSection('intra-aula', this)">📚 Aula virtual</div>
+          <div class="nav-item" onclick="showSection('intra-cursos', this)">⚙️ Cursos y niveles</div>
           <div class="nav-item" onclick="toggleMensajes()">✉️ Mensajería</div>
       </div>
 
@@ -3731,6 +3765,39 @@
         <div class="table-card" style="overflow-x:auto"><div class="table-header"><h3>Documentos</h3></div>
           <table><thead><tr><th>Título</th><th>Categoría</th><th>Archivo</th><th>Subido</th><th></th></tr></thead><tbody id="id-lista"></tbody></table>
         </div>
+      </div>
+
+      <div class="section" id="section-intra-aula">
+        <div class="au-grid">
+          <div class="au-main" id="au-main"></div>
+          <aside class="au-lado">
+            <div class="au-lado-tit">📖 Salones / Cursos</div>
+            <div class="au-filtros">
+              <select id="au-nivel" onchange="auPintarLista()"><option value="">Todos</option><option>Inicial</option><option>Primaria</option><option>Secundaria</option></select>
+              <input type="text" id="au-buscar" placeholder="Buscar curso o salón…" oninput="auPintarLista()">
+            </div>
+            <div id="au-lista" class="au-lista"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="section" id="section-intra-cursos">
+        <div class="page-header"><div class="page-title">Cursos y niveles</div><div class="page-subtitle">Cada curso aparece en el aula virtual de todos los salones de los niveles que marques.</div></div>
+        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+          <input type="hidden" id="cu-id">
+          <div class="intra-form intra-form-ev">
+            <label>Nombre del curso<input type="text" id="cu-nombre" maxlength="80" placeholder="Ej.: Computación"></label>
+            <label>Se dicta en
+              <span class="au-checks"><label class="intra-check"><input type="checkbox" class="cu-nivel" value="Inicial"> Inicial</label><label class="intra-check"><input type="checkbox" class="cu-nivel" value="Primaria"> Primaria</label><label class="intra-check"><input type="checkbox" class="cu-nivel" value="Secundaria"> Secundaria</label></span>
+            </label>
+          </div>
+          <div class="intra-acciones">
+            <button class="intra-btn" id="cu-guardar" onclick="auGuardarCurso()">Agregar curso</button>
+            <button class="intra-btn sec" id="cu-cancelar" style="display:none" onclick="auLimpiarCurso()">Cancelar edición</button>
+            <span class="intra-err" id="cu-err"></span>
+          </div>
+        </div>
+        <div class="table-card"><div class="table-header"><h3>Cursos del colegio</h3></div><div id="cu-lista" style="padding:0.5rem 1.25rem 1rem"></div></div>
       </div>
 
       <div class="section" id="section-actividad">
@@ -8378,6 +8445,7 @@
     function intraGestion() { return !!(usuario && ['director', 'directora'].includes(usuario.rol)); }
     function aplicarPermisosIntranet() {
       document.querySelectorAll('#director-page .intra-gestion').forEach(e => { e.style.display = intraGestion() ? '' : 'none'; });
+      const w = document.getElementById('tb-aula-wrap'); if (w && usuario) w.style.display = ['director', 'directora', 'coordinador_general'].includes(usuario.rol) ? '' : 'none';
     }
     async function intraApi(metodo, ruta, cuerpo) {
       try {
@@ -8667,39 +8735,124 @@
       lector.readAsDataURL(f);
     }
 
-    // ── Aula virtual / Cursos (barra superior) ──
-    async function alternarAulaVirtual(e) {
-      if (e) e.stopPropagation();
-      const panel = document.getElementById('aula-panel');
-      if (!panel) return;
-      panel.classList.toggle('abierta');
-      if (!panel.classList.contains('abierta') || panel.dataset.listo) return;
-      panel.textContent = 'Cargando…'; panel.style.padding = '14px 16px';
-      const r = await intraApi('GET', '/cursos');
-      panel.style.padding = ''; panel.textContent = '';
-      if (!r.ok) { panel.textContent = r.data.error || 'No se pudieron cargar los cursos'; return; }
-      panel.dataset.listo = '1';
-      if (!r.data.length) { const v = document.createElement('div'); v.className = 'aula-docs'; v.textContent = 'Aún no hay cursos registrados.'; panel.appendChild(v); return; }
-      r.data.forEach(n => {
-        const h = document.createElement('div'); h.className = 'aula-nivel'; h.textContent = n.nivel; panel.appendChild(h);
-        n.cursos.forEach(c => {
-          const fila = document.createElement('div'); fila.className = 'aula-curso';
-          const t = document.createElement('span'); t.textContent = c.curso;
-          const k = document.createElement('span'); k.textContent = c.docentes.length + (c.docentes.length === 1 ? ' docente' : ' docentes'); k.style.cssText = 'font-size:12px;color:#6b7694';
-          fila.appendChild(t); fila.appendChild(k);
-          const det = document.createElement('div'); det.className = 'aula-docs'; det.style.display = 'none'; det.textContent = c.docentes.join(' · ');
-          fila.onclick = (ev) => { ev.stopPropagation(); det.style.display = det.style.display === 'none' ? 'block' : 'none'; };
-          panel.appendChild(fila); panel.appendChild(det);
-        });
-      });
-    }
+    // ── Aula virtual / Cursos (barra superior): abre la pantalla del aula ──
     function iniciarAulaVirtual() {
       const b = document.getElementById('tb-aula');
       if (!b || b.dataset.listo) return;
       b.dataset.listo = '1';
-      b.onclick = alternarAulaVirtual;
-      document.addEventListener('click', (e) => { const p = document.getElementById('aula-panel'); if (p && !p.contains(e.target)) p.classList.remove('abierta'); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('aula-panel'); if (p) p.classList.remove('abierta'); } });
+      b.onclick = () => {
+        if (!usuario || !['director', 'directora', 'coordinador_general'].includes(usuario.rol)) return;
+        seleccionarModulo('intranet', true);
+        showSection('intra-aula', document.getElementById('nav-intra-aula'));
+      };
+    }
+
+    // ════════════ Aula virtual: lista Salones / Cursos y bimestres ════════════
+    const AU = { aulas: [], bimestres: [], sel: null };
+    const auFecha = (iso) => iso.split('-').reverse().join('/');
+
+    async function cargarAula() {
+      aplicarPermisosIntranet();
+      const [a, b] = await Promise.all([intraApi('GET', '/aulas'), intraApi('GET', '/bimestres')]);
+      AU.aulas = a.ok ? a.data : []; AU.bimestres = b.ok ? b.data : [];
+      if (!a.ok) { document.getElementById('au-lista').textContent = a.data.error || 'No se pudieron cargar las aulas'; }
+      auPintarLista(); auPintarPrincipal();
+    }
+    function auPintarLista() {
+      const cont = document.getElementById('au-lista'); if (!cont) return;
+      const nivel = document.getElementById('au-nivel').value;
+      const q = document.getElementById('au-buscar').value.trim().toLowerCase();
+      cont.textContent = '';
+      const filas = AU.aulas.filter(x => (!nivel || x.nivel === nivel) && (!q || (x.curso + ' ' + x.salon).toLowerCase().includes(q)));
+      if (!filas.length) { const v = document.createElement('div'); v.className = 'intra-vacio'; v.textContent = AU.aulas.length ? 'Nada que coincida.' : 'Aún no hay aulas: revisa que existan salones y cursos.'; cont.appendChild(v); return; }
+      filas.slice(0, 400).forEach(x => {
+        const it = document.createElement('div'); it.className = 'au-item' + (AU.sel && AU.sel.curso_id === x.curso_id && AU.sel.salon_id === x.salon_id ? ' sel' : '');
+        const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '📘';
+        const t = document.createElement('div');
+        const c = document.createElement('div'); c.className = 'c'; c.textContent = x.curso;
+        const s = document.createElement('div'); s.className = 's'; s.textContent = x.salon;
+        t.appendChild(c); t.appendChild(s); it.appendChild(ic); it.appendChild(t);
+        it.onclick = () => { AU.sel = x; auPintarLista(); auPintarPrincipal(); };
+        cont.appendChild(it);
+      });
+    }
+    function auPintarPrincipal() {
+      const main = document.getElementById('au-main'); if (!main) return;
+      main.textContent = '';
+      if (!AU.sel) { const v = document.createElement('div'); v.className = 'au-vacio'; v.textContent = 'Elige un salón / curso de la lista de la derecha para abrir su aula.'; main.appendChild(v); return; }
+      const ban = document.createElement('div'); ban.className = 'au-banner';
+      const h = document.createElement('h2'); h.textContent = AU.sel.curso;
+      const p = document.createElement('p'); p.textContent = AU.sel.salon;
+      ban.appendChild(h); ban.appendChild(p); main.appendChild(ban);
+      const sil = document.createElement('div'); sil.className = 'au-card';
+      const sb = document.createElement('b'); sb.textContent = 'Sílabus'; sil.appendChild(sb);
+      sil.appendChild(document.createTextNode('Aún no hay sílabus cargado.')); main.appendChild(sil);
+      const hoy = icIso(new Date());
+      AU.bimestres.forEach(bm => {
+        const caja = document.createElement('div'); caja.className = 'au-bim' + (bm.inicio <= hoy && hoy <= bm.fin ? ' abierto' : '');
+        const cab = document.createElement('div'); cab.className = 'au-bim-cab';
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = bm.nombre;
+        const f = document.createElement('span'); f.className = 'f'; f.textContent = auFecha(bm.inicio) + ' - ' + auFecha(bm.fin);
+        cab.appendChild(n); cab.appendChild(f);
+        if (bm.inicio <= hoy && hoy <= bm.fin) { const a = document.createElement('span'); a.className = 'act'; a.textContent = 'En curso'; cab.appendChild(a); }
+        const fl = document.createElement('span'); fl.className = 'fl'; fl.textContent = '⌄'; cab.appendChild(fl);
+        const cu = document.createElement('div'); cu.className = 'au-bim-cuerpo'; cu.textContent = 'Aún no hay sesiones en este bimestre.';
+        cab.onclick = () => caja.classList.toggle('abierto');
+        caja.appendChild(cab); caja.appendChild(cu); main.appendChild(caja);
+      });
+    }
+
+    // ── Cursos y niveles (gestión) ──
+    let _auCursos = [];
+    function auLimpiarCurso() {
+      document.getElementById('cu-id').value = ''; document.getElementById('cu-nombre').value = '';
+      document.querySelectorAll('.cu-nivel').forEach(c => { c.checked = false; });
+      document.getElementById('cu-guardar').textContent = 'Agregar curso';
+      document.getElementById('cu-cancelar').style.display = 'none'; document.getElementById('cu-err').textContent = '';
+    }
+    async function cargarCursosGestion() {
+      aplicarPermisosIntranet();
+      const lista = document.getElementById('cu-lista');
+      const r = await intraApi('GET', '/catalogo-cursos');
+      if (!r.ok) { lista.textContent = r.data.error || 'No se pudieron cargar'; return; }
+      _auCursos = r.data; lista.textContent = '';
+      if (!_auCursos.length) { lista.innerHTML = '<div class="intra-vacio">No hay cursos todavía.</div>'; return; }
+      _auCursos.forEach(c => {
+        const f = document.createElement('div'); f.className = 'intra-fila';
+        const izq = document.createElement('div');
+        const t = document.createElement('div'); t.className = 't'; t.textContent = c.nombre;
+        const s = document.createElement('div'); s.className = 's';
+        c.niveles.forEach(n => { const b = document.createElement('span'); b.className = 'au-niv'; b.textContent = n; s.appendChild(b); });
+        izq.appendChild(t); izq.appendChild(s); f.appendChild(izq);
+        if (intraGestion()) {
+          const bt = document.createElement('div'); bt.className = 'bt';
+          const e = document.createElement('button'); e.className = 'intra-btn sec chico'; e.textContent = 'Editar'; e.onclick = () => auEditarCurso(c.id);
+          const x = document.createElement('button'); x.className = 'intra-btn peli chico'; x.textContent = 'Quitar'; x.onclick = () => auQuitarCurso(c.id);
+          bt.appendChild(e); bt.appendChild(x); f.appendChild(bt);
+        }
+        lista.appendChild(f);
+      });
+    }
+    function auEditarCurso(id) {
+      const c = _auCursos.find(x => x.id === id); if (!c) return;
+      document.getElementById('cu-id').value = c.id; document.getElementById('cu-nombre').value = c.nombre;
+      document.querySelectorAll('.cu-nivel').forEach(k => { k.checked = c.niveles.includes(k.value); });
+      document.getElementById('cu-guardar').textContent = 'Guardar cambios'; document.getElementById('cu-cancelar').style.display = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    async function auGuardarCurso() {
+      const err = document.getElementById('cu-err'); err.textContent = '';
+      const id = document.getElementById('cu-id').value;
+      const cuerpo = { nombre: document.getElementById('cu-nombre').value, niveles: Array.from(document.querySelectorAll('.cu-nivel:checked')).map(k => k.value) };
+      const r = await intraApi(id ? 'PUT' : 'POST', '/catalogo-cursos' + (id ? '/' + Number(id) : ''), cuerpo);
+      if (!r.ok) { err.textContent = r.data.error || 'No se pudo guardar'; return; }
+      auLimpiarCurso(); cargarCursosGestion();
+    }
+    async function auQuitarCurso(id) {
+      if (!confirm('¿Quitar este curso del aula virtual?')) return;
+      const r = await intraApi('DELETE', '/catalogo-cursos/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo quitar'); return; }
+      cargarCursosGestion();
     }
 
     // ════════════ Selector de módulos del menú del Gerente (estilo Cubicol) ════════════
@@ -9010,6 +9163,8 @@
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
+      if (id === 'intra-aula') cargarAula();
+      if (id === 'intra-cursos') cargarCursosGestion();
       if (id === 'eval-estudiantes') { cargarSalonesEvalEstudiantes(); cargarResumenEvalEstudiantes(); }
       if (id === 'coordinadores') cargarCoordinadores();
       if (id === 'fichas') { cargarFichasDocentes(); cargarFichasNivelEducativo(); }
@@ -17841,6 +17996,7 @@ const AUDIT_TABLA_LABEL = {
   intranet_publicaciones: 'Intranet · Publicaciones',
   intranet_eventos: 'Intranet · Cronograma',
   intranet_documentos: 'Intranet · Documentos',
+  intranet_cursos: 'Aula virtual · Cursos',
   evaluaciones: 'Evaluación docente',
   evaluaciones_tutor: 'Evaluación tutoría',
   docentes: 'Docente',

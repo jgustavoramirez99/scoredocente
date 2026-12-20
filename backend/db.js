@@ -327,6 +327,48 @@ pool.query(`CREATE TABLE IF NOT EXISTS intranet_publicaciones (
 pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`)
   .catch(err => console.error('⚠️  No se pudo agregar la columna "usuarios.foto":', err.message));
 
+// Aula virtual: catálogo de cursos (con los niveles donde se dictan) y bimestres del año.
+// Cada curso aparece en todos los salones de sus niveles (no depende de qué docente lo dicta).
+pool.query(`CREATE TABLE IF NOT EXISTS intranet_cursos (
+    id SERIAL PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    niveles TEXT NOT NULL DEFAULT 'Inicial,Primaria,Secundaria',
+    orden INTEGER NOT NULL DEFAULT 0,
+    activo BOOLEAN NOT NULL DEFAULT true
+  )`)
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS intranet_bimestres (
+    anio INTEGER NOT NULL,
+    numero INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    inicio DATE NOT NULL,
+    fin DATE NOT NULL,
+    PRIMARY KEY (anio, numero)
+  )`))
+  .then(async () => {
+    const c = await pool.query('SELECT COUNT(*)::int AS n FROM intranet_cursos');
+    if (c.rows[0].n === 0) {
+      const base = [
+        ['Matemática', 'Inicial,Primaria,Secundaria'], ['Comunicación', 'Inicial,Primaria,Secundaria'],
+        ['Personal Social', 'Inicial,Primaria'], ['Ciencia y Tecnología', 'Inicial,Primaria,Secundaria'],
+        ['Computación', 'Primaria,Secundaria'], ['Inglés', 'Inicial,Primaria,Secundaria'],
+        ['Educación Religiosa', 'Inicial,Primaria,Secundaria'], ['Actividad Física', 'Inicial,Primaria,Secundaria'],
+        ['Dibujo y Pintura', 'Primaria,Secundaria']
+      ];
+      for (let i = 0; i < base.length; i++) {
+        await pool.query('INSERT INTO intranet_cursos (nombre, niveles, orden) VALUES ($1, $2, $3)', [base[i][0], base[i][1], i + 1]);
+      }
+    }
+    const b = await pool.query('SELECT COUNT(*)::int AS n FROM intranet_bimestres WHERE anio = 2026');
+    if (b.rows[0].n === 0) {
+      const f = [['Primer Bimestre', '2026-03-16', '2026-05-08'], ['Segundo Bimestre', '2026-05-18', '2026-07-24'],
+                 ['Tercer Bimestre', '2026-08-10', '2026-10-09'], ['Cuarto Bimestre', '2026-10-19', '2026-12-18']];
+      for (let i = 0; i < f.length; i++) {
+        await pool.query('INSERT INTO intranet_bimestres (anio, numero, nombre, inicio, fin) VALUES (2026, $1, $2, $3, $4)', [i + 1, f[i][0], f[i][1], f[i][2]]);
+      }
+    }
+  })
+  .catch(err => console.error('⚠️  No se pudo preparar el aula virtual:', err.message));
+
 // Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
 // Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
 pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)

@@ -286,4 +286,120 @@ router.get('/cursos', verificarToken, async (req, res) => {
   }
 });
 
+// ───────── Aula virtual: catálogo de cursos, bimestres y aulas (curso × salón) ─────────
+const NIVELES = ['Inicial', 'Primaria', 'Secundaria'];
+const nivelesDe = (lista) => NIVELES.filter(n => (Array.isArray(lista) ? lista : []).includes(n));
+// salones.nivel guarda "Primaria"/"Secundaria"/"Otro"; Inicial se reconoce por el texto (años / inicial).
+function nivelDeSalon(s) {
+  const t = [s.nivel, s.grado, s.nombre].map(x => String(x || '').toLowerCase()).join(' ');
+  if (t.includes('secundaria')) return 'Secundaria';
+  if (t.includes('primaria')) return 'Primaria';
+  return 'Inicial';
+}
+
+router.get('/catalogo-cursos', verificarToken, async (req, res) => {
+  try {
+    const r = await db.query('SELECT id, nombre, niveles FROM intranet_cursos WHERE activo = true ORDER BY orden, id');
+    res.json(r.rows.map(c => ({ id: c.id, nombre: c.nombre, niveles: nivelesDe(String(c.niveles).split(',')) })));
+  } catch (err) {
+    console.error('Error al listar catálogo de cursos:', err);
+    res.status(500).json({ error: 'No se pudo cargar el catálogo de cursos' });
+  }
+});
+
+function validarCurso(body) {
+  const nombre = texto(body.nombre, 80);
+  if (!nombre) return { error: 'Escribe el nombre del curso' };
+  const niveles = nivelesDe(body.niveles);
+  if (!niveles.length) return { error: 'Elige al menos un nivel' };
+  return { nombre, niveles: niveles.join(',') };
+}
+
+router.post('/catalogo-cursos', verificarToken, gestion, async (req, res) => {
+  const v = validarCurso(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  try {
+    const dup = await db.query('SELECT 1 FROM intranet_cursos WHERE activo = true AND LOWER(nombre) = LOWER($1)', [v.nombre]);
+    if (dup.rows.length) return res.status(400).json({ error: 'Ya existe un curso con ese nombre' });
+    const r = await db.query(
+      `INSERT INTO intranet_cursos (nombre, niveles, orden) VALUES ($1, $2, COALESCE((SELECT MAX(orden) FROM intranet_cursos), 0) + 1) RETURNING id`,
+      [v.nombre, v.niveles]
+    );
+    registrarAuditoria({ tabla: 'intranet_cursos', registro_id: r.rows[0].id, accion: 'crear', usuario: req.usuario, descripcion: 'Agregó el curso: ' + v.nombre + ' (' + v.niveles + ')' });
+    res.status(201).json({ id: r.rows[0].id });
+  } catch (err) {
+    console.error('Error al crear curso:', err);
+    res.status(500).json({ error: 'No se pudo guardar el curso' });
+  }
+});
+
+router.put('/catalogo-cursos/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Curso no válido' });
+  const v = validarCurso(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  try {
+    const dup = await db.query('SELECT 1 FROM intranet_cursos WHERE activo = true AND LOWER(nombre) = LOWER($1) AND id <> $2', [v.nombre, id]);
+    if (dup.rows.length) return res.status(400).json({ error: 'Ya existe un curso con ese nombre' });
+    const r = await db.query('UPDATE intranet_cursos SET nombre = $1, niveles = $2 WHERE id = $3 AND activo = true RETURNING id', [v.nombre, v.niveles, id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Curso no encontrado' });
+    registrarAuditoria({ tabla: 'intranet_cursos', registro_id: id, accion: 'editar', usuario: req.usuario, descripcion: 'Editó el curso: ' + v.nombre + ' (' + v.niveles + ')' });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al editar curso:', err);
+    res.status(500).json({ error: 'No se pudo guardar el curso' });
+  }
+});
+
+router.delete('/catalogo-cursos/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Curso no válido' });
+  try {
+    const r = await db.query('UPDATE intranet_cursos SET activo = false WHERE id = $1 AND activo = true RETURNING nombre', [id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Curso no encontrado' });
+    registrarAuditoria({ tabla: 'intranet_cursos', registro_id: id, accion: 'eliminar', usuario: req.usuario, descripcion: 'Quitó el curso: ' + r.rows[0].nombre });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al quitar curso:', err);
+    res.status(500).json({ error: 'No se pudo quitar el curso' });
+  }
+});
+
+router.get('/bimestres', verificarToken, async (req, res) => {
+  try {
+    const anio = idValido(req.query.anio) || new Date().getFullYear();
+    const r = await db.query(
+      `SELECT numero, nombre, to_char(inicio, 'YYYY-MM-DD') AS inicio, to_char(fin, 'YYYY-MM-DD') AS fin
+       FROM intranet_bimestres WHERE anio = $1 ORDER BY numero`, [anio]
+    );
+    res.json(r.rows);
+  } catch (err) {
+    console.error('Error al listar bimestres:', err);
+    res.status(500).json({ error: 'No se pudieron cargar los bimestres' });
+  }
+});
+
+// Aulas = cada curso del catálogo en cada salón cuyo nivel lo dicta.
+router.get('/aulas', verificarToken, async (req, res) => {
+  try {
+    const [cs, ss] = await Promise.all([
+      db.query('SELECT id, nombre, niveles FROM intranet_cursos WHERE activo = true ORDER BY orden, id'),
+      db.query('SELECT id, nombre, grado, seccion, nivel FROM salones ORDER BY orden, id')
+    ]);
+    const aulas = [];
+    ss.rows.forEach(s => {
+      const nivel = nivelDeSalon(s);
+      cs.rows.forEach(c => {
+        if (String(c.niveles).split(',').includes(nivel)) {
+          aulas.push({ curso_id: c.id, curso: c.nombre, salon_id: s.id, salon: s.nombre || ((s.grado || '') + ' ' + (s.seccion || '')).trim(), nivel });
+        }
+      });
+    });
+    res.json(aulas);
+  } catch (err) {
+    console.error('Error al listar aulas:', err);
+    res.status(500).json({ error: 'No se pudieron cargar las aulas' });
+  }
+});
+
 module.exports = router;
