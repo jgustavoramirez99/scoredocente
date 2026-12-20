@@ -402,4 +402,233 @@ router.get('/aulas', verificarToken, async (req, res) => {
   }
 });
 
+// ───────── Aula virtual (etapa 2): sesiones y contenidos ─────────
+const TIPOS_CONTENIDO = ['clase', 'actividad', 'material', 'enlace', 'clase_en_vivo', 'silabus'];
+const URL_OK = /^https?:\/\/[^\s]+$/i;
+const MAX_TITULO = 150;
+
+async function aulaExiste(curso_id, salon_id) {
+  const r = await db.query(
+    `SELECT 1 FROM intranet_cursos c, salones s WHERE c.id = $1 AND c.activo = true AND s.id = $2`, [curso_id, salon_id]
+  );
+  return r.rows.length > 0;
+}
+
+// Todo lo de un aula: sílabus, sesiones (por bimestre) y sus contenidos. Nunca devuelve los bytes de los archivos.
+router.get('/aula', verificarToken, async (req, res) => {
+  const curso_id = idValido(req.query.curso_id), salon_id = idValido(req.query.salon_id);
+  if (!curso_id || !salon_id) return res.status(400).json({ error: 'Aula no válida' });
+  try {
+    const [ses, con] = await Promise.all([
+      db.query(
+        `SELECT id, bimestre, unidad, titulo, to_char(fecha_inicio, 'YYYY-MM-DD') AS fecha_inicio, to_char(fecha_fin, 'YYYY-MM-DD') AS fecha_fin
+         FROM intranet_sesiones WHERE curso_id = $1 AND salon_id = $2 AND activo = true ORDER BY fecha_inicio, id`, [curso_id, salon_id]),
+      db.query(
+        `SELECT id, sesion_id, tipo, titulo, descripcion, url, to_char(fecha, 'YYYY-MM-DD') AS fecha, hora, nombre_archivo, tamano,
+                (nombre_archivo IS NOT NULL) AS tiene_archivo, autor_nombre, creado_en
+         FROM intranet_contenidos WHERE curso_id = $1 AND salon_id = $2 AND activo = true ORDER BY creado_en, id`, [curso_id, salon_id])
+    ]);
+    const silabus = con.rows.filter(c => c.tipo === 'silabus').pop() || null;
+    const contenidos = con.rows.filter(c => c.tipo !== 'silabus');
+    res.json({
+      silabus,
+      sesiones: ses.rows.map(x => ({ ...x, contenidos: contenidos.filter(c => c.sesion_id === x.id) }))
+    });
+  } catch (err) {
+    console.error('Error al cargar el aula:', err);
+    res.status(500).json({ error: 'No se pudo cargar el aula' });
+  }
+});
+
+function validarSesion(b) {
+  const bimestre = Number(b.bimestre);
+  if (![1, 2, 3, 4].includes(bimestre)) return { error: 'Bimestre no válido' };
+  const unidad = texto(b.unidad, 30), titulo = texto(b.titulo, MAX_TITULO);
+  if (!unidad) return { error: 'Elige la unidad' };
+  if (!titulo) return { error: 'Escribe el título de la sesión' };
+  if (!FECHA.test(String(b.fecha_inicio || '')) || !FECHA.test(String(b.fecha_fin || ''))) return { error: 'Las fechas de inicio y fin son obligatorias' };
+  if (b.fecha_fin < b.fecha_inicio) return { error: 'La fecha de fin no puede ser anterior a la de inicio' };
+  return { bimestre, unidad, titulo, fecha_inicio: b.fecha_inicio, fecha_fin: b.fecha_fin };
+}
+
+router.post('/sesiones', verificarToken, gestion, async (req, res) => {
+  const b = req.body || {};
+  const curso_id = idValido(b.curso_id), salon_id = idValido(b.salon_id);
+  if (!curso_id || !salon_id) return res.status(400).json({ error: 'Aula no válida' });
+  const v = validarSesion(b);
+  if (v.error) return res.status(400).json({ error: v.error });
+  try {
+    if (!(await aulaExiste(curso_id, salon_id))) return res.status(404).json({ error: 'El aula no existe' });
+    const r = await db.query(
+      `INSERT INTO intranet_sesiones (curso_id, salon_id, bimestre, unidad, titulo, fecha_inicio, fecha_fin, autor_id, autor_nombre)
+       VALUES ($1,$2,$3,$4,$5,$6::date,$7::date,$8,$9) RETURNING id`,
+      [curso_id, salon_id, v.bimestre, v.unidad, v.titulo, v.fecha_inicio, v.fecha_fin, req.usuario.id, req.usuario.nombre || req.usuario.email]
+    );
+    registrarAuditoria({ tabla: 'intranet_sesiones', registro_id: r.rows[0].id, accion: 'crear', usuario: req.usuario, descripcion: 'Creó la sesión: ' + v.titulo });
+    res.status(201).json({ id: r.rows[0].id });
+  } catch (err) {
+    console.error('Error al crear sesión:', err);
+    res.status(500).json({ error: 'No se pudo guardar la sesión' });
+  }
+});
+
+router.put('/sesiones/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Sesión no válida' });
+  const v = validarSesion(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  try {
+    const r = await db.query(
+      `UPDATE intranet_sesiones SET bimestre=$1, unidad=$2, titulo=$3, fecha_inicio=$4::date, fecha_fin=$5::date WHERE id=$6 AND activo = true RETURNING id`,
+      [v.bimestre, v.unidad, v.titulo, v.fecha_inicio, v.fecha_fin, id]
+    );
+    if (!r.rows.length) return res.status(404).json({ error: 'Sesión no encontrada' });
+    registrarAuditoria({ tabla: 'intranet_sesiones', registro_id: id, accion: 'editar', usuario: req.usuario, descripcion: 'Editó la sesión: ' + v.titulo });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al editar sesión:', err);
+    res.status(500).json({ error: 'No se pudo guardar la sesión' });
+  }
+});
+
+router.delete('/sesiones/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Sesión no válida' });
+  try {
+    const r = await db.query('UPDATE intranet_sesiones SET activo = false WHERE id = $1 AND activo = true RETURNING titulo', [id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Sesión no encontrada' });
+    await db.query('UPDATE intranet_contenidos SET activo = false WHERE sesion_id = $1', [id]);
+    registrarAuditoria({ tabla: 'intranet_sesiones', registro_id: id, accion: 'eliminar', usuario: req.usuario, descripcion: 'Eliminó la sesión: ' + r.rows[0].titulo });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al eliminar sesión:', err);
+    res.status(500).json({ error: 'No se pudo eliminar la sesión' });
+  }
+});
+
+// Valida el cuerpo de un contenido. Devuelve los valores listos o { error }.
+function validarContenido(b, conArchivoNuevo) {
+  const tipo = String(b.tipo || '');
+  if (!TIPOS_CONTENIDO.includes(tipo)) return { error: 'Tipo de contenido no válido' };
+  const titulo = texto(b.titulo, MAX_TITULO);
+  if (!titulo) return { error: 'Escribe el título' };
+  const descripcion = texto(b.descripcion, 5000) || null;
+  const url = texto(b.url, 500) || null;
+  if (url && !URL_OK.test(url)) return { error: 'El enlace debe empezar con http:// o https://' };
+  if ((tipo === 'enlace' || tipo === 'clase_en_vivo') && !url) return { error: 'Pega el enlace' };
+  let fecha = null, hora = null;
+  if (b.fecha) { if (!FECHA.test(String(b.fecha))) return { error: 'Fecha no válida' }; fecha = b.fecha; }
+  if (b.hora) { if (!HORA.test(String(b.hora))) return { error: 'Hora no válida' }; hora = b.hora; }
+  if (tipo === 'clase_en_vivo' && !fecha) return { error: 'Indica la fecha de la clase en vivo' };
+  return { tipo, titulo, descripcion, url, fecha, hora };
+}
+
+function leerArchivo(b) {
+  if (!b.base64) return { vacio: true };
+  const mime = String(b.mime || '');
+  if (!MIMES[mime]) return { error: 'Tipo de archivo no permitido (PDF, Word, Excel, PowerPoint, PNG o JPG)' };
+  const base64 = String(b.base64);
+  if (base64.length > Math.ceil(MAX_ARCHIVO * 4 / 3) + 8) return { error: 'El archivo supera los 8 MB' };
+  const datos = Buffer.from(base64, 'base64');
+  if (!datos.length) return { error: 'El archivo está vacío' };
+  if (datos.length > MAX_ARCHIVO) return { error: 'El archivo supera los 8 MB' };
+  if (mime === 'application/pdf' && datos.slice(0, 4).toString() !== '%PDF') return { error: 'El PDF no es válido' };
+  const base = texto(b.nombre_archivo, 120).replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ()]/g, '_').replace(/\.{2,}/g, '_').replace(/\.[^.]*$/, '') || 'archivo';
+  return { datos, mime, tamano: datos.length, nombre_archivo: base + '.' + MIMES[mime] };
+}
+
+router.post('/contenidos', verificarToken, gestion, async (req, res) => {
+  const b = req.body || {};
+  const curso_id = idValido(b.curso_id), salon_id = idValido(b.salon_id);
+  if (!curso_id || !salon_id) return res.status(400).json({ error: 'Aula no válida' });
+  const v = validarContenido(b);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const a = leerArchivo(b);
+  if (a.error) return res.status(400).json({ error: a.error });
+  if (v.tipo === 'silabus' && a.vacio && !v.url) return res.status(400).json({ error: 'Sube el archivo del sílabus' });
+  if (v.tipo === 'material' && a.vacio && !v.url) return res.status(400).json({ error: 'Sube un archivo o pega un enlace' });
+  try {
+    if (!(await aulaExiste(curso_id, salon_id))) return res.status(404).json({ error: 'El aula no existe' });
+    let sesion_id = null;
+    if (v.tipo !== 'silabus') {
+      sesion_id = idValido(b.sesion_id);
+      if (!sesion_id) return res.status(400).json({ error: 'Elige la sesión' });
+      const s = await db.query('SELECT 1 FROM intranet_sesiones WHERE id = $1 AND curso_id = $2 AND salon_id = $3 AND activo = true', [sesion_id, curso_id, salon_id]);
+      if (!s.rows.length) return res.status(404).json({ error: 'La sesión no pertenece a esta aula' });
+    } else {
+      await db.query(`UPDATE intranet_contenidos SET activo = false WHERE tipo = 'silabus' AND curso_id = $1 AND salon_id = $2`, [curso_id, salon_id]);
+    }
+    const r = await db.query(
+      `INSERT INTO intranet_contenidos (sesion_id, curso_id, salon_id, tipo, titulo, descripcion, url, fecha, hora, nombre_archivo, mime, tamano, datos, autor_id, autor_nombre)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::date,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+      [sesion_id, curso_id, salon_id, v.tipo, v.titulo, v.descripcion, v.url, v.fecha, v.hora,
+       a.nombre_archivo || null, a.mime || null, a.tamano || null, a.datos || null, req.usuario.id, req.usuario.nombre || req.usuario.email]
+    );
+    registrarAuditoria({ tabla: 'intranet_contenidos', registro_id: r.rows[0].id, accion: 'crear', usuario: req.usuario, descripcion: 'Agregó (' + v.tipo + '): ' + v.titulo });
+    res.status(201).json({ id: r.rows[0].id });
+  } catch (err) {
+    console.error('Error al crear contenido:', err);
+    res.status(500).json({ error: 'No se pudo guardar el contenido' });
+  }
+});
+
+router.put('/contenidos/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Contenido no válido' });
+  const b = req.body || {};
+  const v = validarContenido(b);
+  if (v.error) return res.status(400).json({ error: v.error });
+  const a = leerArchivo(b);
+  if (a.error) return res.status(400).json({ error: a.error });
+  try {
+    const act = await db.query('SELECT tipo FROM intranet_contenidos WHERE id = $1 AND activo = true', [id]);
+    if (!act.rows.length) return res.status(404).json({ error: 'Contenido no encontrado' });
+    if (act.rows[0].tipo !== v.tipo) return res.status(400).json({ error: 'No se puede cambiar el tipo de un contenido' });
+    if (a.vacio) {
+      await db.query(`UPDATE intranet_contenidos SET titulo=$1, descripcion=$2, url=$3, fecha=$4::date, hora=$5 WHERE id=$6`, [v.titulo, v.descripcion, v.url, v.fecha, v.hora, id]);
+    } else {
+      await db.query(
+        `UPDATE intranet_contenidos SET titulo=$1, descripcion=$2, url=$3, fecha=$4::date, hora=$5, nombre_archivo=$6, mime=$7, tamano=$8, datos=$9 WHERE id=$10`,
+        [v.titulo, v.descripcion, v.url, v.fecha, v.hora, a.nombre_archivo, a.mime, a.tamano, a.datos, id]
+      );
+    }
+    registrarAuditoria({ tabla: 'intranet_contenidos', registro_id: id, accion: 'editar', usuario: req.usuario, descripcion: 'Editó (' + v.tipo + '): ' + v.titulo });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al editar contenido:', err);
+    res.status(500).json({ error: 'No se pudo guardar el contenido' });
+  }
+});
+
+router.delete('/contenidos/:id', verificarToken, gestion, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Contenido no válido' });
+  try {
+    const r = await db.query('UPDATE intranet_contenidos SET activo = false WHERE id = $1 AND activo = true RETURNING titulo, tipo', [id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Contenido no encontrado' });
+    registrarAuditoria({ tabla: 'intranet_contenidos', registro_id: id, accion: 'eliminar', usuario: req.usuario, descripcion: 'Eliminó (' + r.rows[0].tipo + '): ' + r.rows[0].titulo });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al eliminar contenido:', err);
+    res.status(500).json({ error: 'No se pudo eliminar el contenido' });
+  }
+});
+
+router.get('/contenidos/:id/archivo', verificarToken, async (req, res) => {
+  const id = idValido(req.params.id);
+  if (!id) return res.status(400).json({ error: 'Contenido no válido' });
+  try {
+    const r = await db.query('SELECT nombre_archivo, mime, datos FROM intranet_contenidos WHERE id = $1 AND activo = true AND datos IS NOT NULL', [id]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Archivo no encontrado' });
+    const d = r.rows[0];
+    res.setHeader('Content-Type', d.mime);
+    res.setHeader('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(d.nombre_archivo));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(d.datos);
+  } catch (err) {
+    console.error('Error al descargar archivo del aula:', err);
+    res.status(500).json({ error: 'No se pudo descargar el archivo' });
+  }
+});
+
 module.exports = router;

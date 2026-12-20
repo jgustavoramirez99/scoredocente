@@ -369,6 +369,45 @@ pool.query(`CREATE TABLE IF NOT EXISTS intranet_cursos (
   })
   .catch(err => console.error('⚠️  No se pudo preparar el aula virtual:', err.message));
 
+// Aula virtual (etapa 2): sesiones por bimestre y sus contenidos (clase, actividad, material, enlace, clase en vivo, sílabus).
+pool.query(`CREATE TABLE IF NOT EXISTS intranet_sesiones (
+    id SERIAL PRIMARY KEY,
+    curso_id INTEGER NOT NULL,
+    salon_id INTEGER NOT NULL,
+    bimestre INTEGER NOT NULL,
+    unidad TEXT NOT NULL,
+    titulo TEXT NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`)
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_intranet_sesiones_aula ON intranet_sesiones (curso_id, salon_id)'))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS intranet_contenidos (
+    id SERIAL PRIMARY KEY,
+    sesion_id INTEGER,
+    curso_id INTEGER NOT NULL,
+    salon_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL,
+    titulo TEXT NOT NULL,
+    descripcion TEXT,
+    url TEXT,
+    fecha DATE,
+    hora TEXT,
+    nombre_archivo TEXT,
+    mime TEXT,
+    tamano INTEGER,
+    datos BYTEA,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_intranet_contenidos_aula ON intranet_contenidos (curso_id, salon_id)'))
+  .catch(err => console.error('⚠️  No se pudieron preparar las sesiones del aula virtual:', err.message));
+
 // Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
 // Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
 pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)

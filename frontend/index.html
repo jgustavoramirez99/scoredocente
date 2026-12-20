@@ -2557,6 +2557,46 @@
     .au-item .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
     .au-item .c { font-weight: 600; color: var(--text); font-size: 14.5px; overflow-wrap: anywhere; }
     .au-item .s { font-size: 12px; color: var(--text3); text-transform: uppercase; }
+    .au-der { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .au-bim-cab .au-der { margin-left: auto; }
+    .au-bim-cab .fl, .au-ses-cab .fl { margin-left: 4px; }
+    .au-ses-cab .fl { color: #4a79d8; transition: transform .15s; }
+    .au-ses.abierto .au-ses-cab .fl { transform: rotate(180deg); }
+    .intra-btn.verde { background: #20b2a0; }
+    .intra-btn.azul { background: #1f6fb2; }
+    a.intra-btn { text-decoration: none; display: inline-block; }
+    .au-bim-cuerpo { text-align: left; }
+    .au-ses { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; background: var(--surface); }
+    .au-ses-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; flex-wrap: wrap; }
+    .au-ses-iz { min-width: 0; flex: 1 1 200px; }
+    .au-ses-iz .tt { font-size: 18px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .au-ses-iz .ss { font-size: 12.5px; color: var(--text3); }
+    .au-ses-cuerpo { display: none; padding: 4px 14px 12px; }
+    .au-ses.abierto .au-ses-cuerpo { display: block; }
+    .au-nada { text-align: center; color: var(--text2); padding: 10px; font-size: 14px; }
+    .au-con { border-left: 4px solid #34457a; background: var(--surface2); border-radius: 6px; padding: 10px 14px; margin-top: 8px; }
+    .au-con .tt { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .au-con .ss { font-size: 12px; font-weight: 600; margin-top: 2px; }
+    .au-con .dd { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text2); font-size: 14px; margin-top: 6px; }
+    .au-acc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; justify-content: center; }
+    .au-con .au-acc { justify-content: flex-start; }
+    .au-agregar { position: relative; }
+    .au-menu { display: none; position: absolute; right: 0; top: calc(100% + 4px); min-width: 210px; background: #fff; border-radius: 8px; box-shadow: 0 8px 24px rgba(10,20,50,.25); z-index: 50; padding: 6px 0; text-align: left; }
+    .au-menu.abierto { display: block; }
+    .au-menu-op { padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .au-menu-op:hover { background: #eef1f8; }
+    .au-modal-fondo { position: fixed; inset: 0; background: rgba(10,16,36,.55); z-index: 3000; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px; overflow: auto; }
+    .au-modal { background: var(--surface); width: 100%; max-width: 640px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.4); overflow: hidden; }
+    .au-modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: var(--surface2); font-weight: 600; color: var(--text); border-bottom: 1px solid var(--border); }
+    .au-modal-x { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text2); line-height: 1; }
+    .au-modal-cuerpo { padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .au-modal-cuerpo label { flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; color: var(--text); }
+    .au-modal-cuerpo label.mitad { flex: 1 1 45%; }
+    .au-modal-cuerpo input, .au-modal-cuerpo select, .au-modal-cuerpo textarea { padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+    .au-modal-cuerpo small { font-weight: 400; color: var(--text3); font-size: 12px; }
+    .au-modal-cuerpo .intra-err { flex: 1 1 100%; }
+    .au-modal-pie { display: flex; gap: 10px; padding: 12px 18px 18px; }
+    .au-modal-pie .intra-btn { flex: 1; }
     .au-checks { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
     .au-niv { display: inline-block; font-size: 11.5px; font-weight: 700; color: #34457a; background: #e4e9f6; border-radius: 6px; padding: 2px 8px; margin-right: 4px; }
     /* ── Selector de módulos (estilo Cubicol) ── */
@@ -8748,7 +8788,7 @@
     }
 
     // ════════════ Aula virtual: lista Salones / Cursos y bimestres ════════════
-    const AU = { aulas: [], bimestres: [], sel: null };
+    const AU = { aulas: [], bimestres: [], sel: null, datos: { silabus: null, sesiones: [] }, abiertos: new Set() };
     const auFecha = (iso) => iso.split('-').reverse().join('/');
 
     async function cargarAula() {
@@ -8776,7 +8816,80 @@
         cont.appendChild(it);
       });
     }
-    function auPintarPrincipal() {
+    // ── Ventana emergente genérica (formularios del aula) ──
+    // campos: [{ id, etiqueta, tipo: text|textarea|select|date|time|file, opciones, valor, ayuda, mitad }]
+    function auModal(titulo, campos, textoOk, alAceptar) {
+      const fondo = document.createElement('div'); fondo.className = 'au-modal-fondo';
+      const caja = document.createElement('div'); caja.className = 'au-modal';
+      const cab = document.createElement('div'); cab.className = 'au-modal-cab';
+      const t = document.createElement('span'); t.textContent = titulo;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'au-modal-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar');
+      cab.appendChild(t); cab.appendChild(x); caja.appendChild(cab);
+      const cuerpo = document.createElement('div'); cuerpo.className = 'au-modal-cuerpo';
+      const ctl = {};
+      campos.forEach(c => {
+        const lab = document.createElement('label'); if (c.mitad) lab.className = 'mitad';
+        lab.appendChild(document.createTextNode(c.etiqueta));
+        let el;
+        if (c.tipo === 'textarea') { el = document.createElement('textarea'); el.rows = 4; el.maxLength = 5000; }
+        else if (c.tipo === 'select') { el = document.createElement('select'); (c.opciones || []).forEach(o => { const op = document.createElement('option'); op.value = o.v; op.textContent = o.t; el.appendChild(op); }); }
+        else { el = document.createElement('input'); el.type = c.tipo === 'file' ? 'file' : (c.tipo || 'text'); if (c.tipo === 'file') el.accept = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg'; else if (!c.tipo || c.tipo === 'text') el.maxLength = 500; }
+        if (c.valor !== undefined && c.valor !== null && c.tipo !== 'file') el.value = c.valor;
+        lab.appendChild(el);
+        if (c.ayuda) { const a = document.createElement('small'); a.textContent = c.ayuda; lab.appendChild(a); }
+        cuerpo.appendChild(lab); ctl[c.id] = el;
+      });
+      const err = document.createElement('div'); err.className = 'intra-err'; cuerpo.appendChild(err);
+      const pie = document.createElement('div'); pie.className = 'au-modal-pie';
+      const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'intra-btn'; ok.textContent = '✔ ' + textoOk;
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'intra-btn sec'; no.textContent = 'Cancelar';
+      pie.appendChild(ok); pie.appendChild(no);
+      caja.appendChild(cuerpo); caja.appendChild(pie); fondo.appendChild(caja); document.body.appendChild(fondo);
+      const cerrar = () => fondo.remove();
+      x.onclick = cerrar; no.onclick = cerrar;
+      fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(); });
+      ok.onclick = async () => {
+        err.textContent = ''; ok.disabled = true;
+        const valores = {}; Object.keys(ctl).forEach(k => { valores[k] = ctl[k].type === 'file' ? (ctl[k].files[0] || null) : ctl[k].value; });
+        const msg = await alAceptar(valores);
+        ok.disabled = false;
+        if (msg) err.textContent = msg; else cerrar();
+      };
+      const primero = cuerpo.querySelector('input, textarea, select'); if (primero) primero.focus();
+    }
+    function auLeerArchivo(f) {
+      return new Promise((resolve) => {
+        if (!f) return resolve({ vacio: true });
+        if (f.size > 8 * 1024 * 1024) return resolve({ error: 'El archivo supera los 8 MB.' });
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        const mime = INTRA_MIME_EXT[ext];
+        if (!mime) return resolve({ error: 'Tipo de archivo no permitido (PDF, Word, Excel, PowerPoint, PNG o JPG).' });
+        const l = new FileReader();
+        l.onerror = () => resolve({ error: 'No se pudo leer el archivo.' });
+        l.onload = () => resolve({ base64: String(l.result).split(',')[1] || '', mime, nombre_archivo: f.name });
+        l.readAsDataURL(f);
+      });
+    }
+
+    const AU_TIPOS = {
+      clase: { nombre: 'Clase', icono: '📕', color: '#b03a2e' },
+      actividad: { nombre: 'Actividad', icono: '📝', color: '#1e8449' },
+      material: { nombre: 'Material didáctico', icono: '📂', color: '#8e44ad' },
+      enlace: { nombre: 'Enlace de interés', icono: '🔗', color: '#c2185b' },
+      clase_en_vivo: { nombre: 'Clase en vivo', icono: '📡', color: '#2e86de' }
+    };
+
+    async function auCargarDatos() {
+      AU.datos = { silabus: null, sesiones: [] };
+      if (!AU.sel) return;
+      const r = await intraApi('GET', '/aula?curso_id=' + AU.sel.curso_id + '&salon_id=' + AU.sel.salon_id);
+      if (r.ok) AU.datos = r.data; else AU.error = r.data.error;
+    }
+    async function auPintarPrincipal() { await auCargarDatos(); auDibujar(); }
+
+    function auBoton(texto, clase, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'intra-btn chico ' + (clase || ''); b.textContent = texto; b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; }
+
+    function auDibujar() {
       const main = document.getElementById('au-main'); if (!main) return;
       main.textContent = '';
       if (!AU.sel) { const v = document.createElement('div'); v.className = 'au-vacio'; v.textContent = 'Elige un salón / curso de la lista de la derecha para abrir su aula.'; main.appendChild(v); return; }
@@ -8784,22 +8897,162 @@
       const h = document.createElement('h2'); h.textContent = AU.sel.curso;
       const p = document.createElement('p'); p.textContent = AU.sel.salon;
       ban.appendChild(h); ban.appendChild(p); main.appendChild(ban);
+      // Sílabus
       const sil = document.createElement('div'); sil.className = 'au-card';
       const sb = document.createElement('b'); sb.textContent = 'Sílabus'; sil.appendChild(sb);
-      sil.appendChild(document.createTextNode('Aún no hay sílabus cargado.')); main.appendChild(sil);
+      const s = AU.datos.silabus;
+      if (s) {
+        const fila = document.createElement('div'); fila.className = 'au-acc';
+        fila.appendChild(auBoton('⬇ ' + s.titulo + (s.tamano ? ' (' + intraTam(Number(s.tamano)) + ')' : ''), '', () => s.tiene_archivo ? auDescargar(s.id, s.nombre_archivo) : (s.url ? window.open(s.url, '_blank', 'noopener') : 0)));
+        if (intraGestion()) { fila.appendChild(auBoton('Cambiar', 'sec', () => auFormSilabus())); fila.appendChild(auBoton('Quitar', 'peli', () => auEliminarContenido(s.id, 'sílabus'))); }
+        sil.appendChild(fila);
+      } else {
+        sil.appendChild(document.createTextNode('Aún no hay sílabus cargado.'));
+        if (intraGestion()) { const f = document.createElement('div'); f.className = 'au-acc'; f.appendChild(auBoton('⬆ Subir sílabus', '', () => auFormSilabus())); sil.appendChild(f); }
+      }
+      main.appendChild(sil);
+      // Bimestres
       const hoy = icIso(new Date());
       AU.bimestres.forEach(bm => {
-        const caja = document.createElement('div'); caja.className = 'au-bim' + (bm.inicio <= hoy && hoy <= bm.fin ? ' abierto' : '');
+        const actual = bm.inicio <= hoy && hoy <= bm.fin;
+        const sesiones = (AU.datos.sesiones || []).filter(x => Number(x.bimestre) === Number(bm.numero));
+        const abierto = AU.abiertos && AU.abiertos.has('b' + bm.numero);
+        const caja = document.createElement('div'); caja.className = 'au-bim' + (actual || abierto ? ' abierto' : '');
         const cab = document.createElement('div'); cab.className = 'au-bim-cab';
         const n = document.createElement('span'); n.className = 'n'; n.textContent = bm.nombre;
         const f = document.createElement('span'); f.className = 'f'; f.textContent = auFecha(bm.inicio) + ' - ' + auFecha(bm.fin);
         cab.appendChild(n); cab.appendChild(f);
-        if (bm.inicio <= hoy && hoy <= bm.fin) { const a = document.createElement('span'); a.className = 'act'; a.textContent = 'En curso'; cab.appendChild(a); }
-        const fl = document.createElement('span'); fl.className = 'fl'; fl.textContent = '⌄'; cab.appendChild(fl);
-        const cu = document.createElement('div'); cu.className = 'au-bim-cuerpo'; cu.textContent = 'Aún no hay sesiones en este bimestre.';
-        cab.onclick = () => caja.classList.toggle('abierto');
+        if (actual) { const a = document.createElement('span'); a.className = 'act'; a.textContent = 'En curso'; cab.appendChild(a); }
+        const der = document.createElement('span'); der.className = 'au-der';
+        if (intraGestion()) der.appendChild(auBoton('↪ Nueva sesión', 'verde', () => auFormSesion(bm)));
+        const fl = document.createElement('span'); fl.className = 'fl'; fl.textContent = '⌄'; der.appendChild(fl); cab.appendChild(der);
+        cab.onclick = () => { caja.classList.toggle('abierto'); AU.abiertos = AU.abiertos || new Set(); caja.classList.contains('abierto') ? AU.abiertos.add('b' + bm.numero) : AU.abiertos.delete('b' + bm.numero); };
+        const cu = document.createElement('div'); cu.className = 'au-bim-cuerpo';
+        if (!sesiones.length) cu.textContent = 'Aún no hay sesiones en este bimestre.';
+        sesiones.forEach(se => cu.appendChild(auTarjetaSesion(se, bm)));
         caja.appendChild(cab); caja.appendChild(cu); main.appendChild(caja);
       });
+    }
+
+    function auTarjetaSesion(se, bm) {
+      const abierto = !AU.abiertos || !AU.abiertos.has('c' + se.id) ? false : true;
+      const t = document.createElement('div'); t.className = 'au-ses' + (abierto ? ' abierto' : '');
+      const cab = document.createElement('div'); cab.className = 'au-ses-cab';
+      const iz = document.createElement('div'); iz.className = 'au-ses-iz';
+      const tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = se.titulo;
+      const ss = document.createElement('div'); ss.className = 'ss'; ss.textContent = se.unidad + ' · ' + auFecha(se.fecha_inicio) + ' - ' + auFecha(se.fecha_fin);
+      iz.appendChild(tt); iz.appendChild(ss); cab.appendChild(iz);
+      const der = document.createElement('span'); der.className = 'au-der';
+      if (intraGestion()) {
+        const wrap = document.createElement('span'); wrap.className = 'au-agregar';
+        const bt = auBoton('⊕ Agregar ▾', 'azul', () => { const m = wrap.querySelector('.au-menu'); const ya = m.classList.contains('abierto'); auCerrarMenus(); if (!ya) m.classList.add('abierto'); });
+        const menu = document.createElement('div'); menu.className = 'au-menu';
+        Object.keys(AU_TIPOS).forEach(k => {
+          const o = document.createElement('div'); o.className = 'au-menu-op'; o.style.color = AU_TIPOS[k].color; o.textContent = AU_TIPOS[k].icono + ' ' + AU_TIPOS[k].nombre;
+          o.onclick = (e) => { e.stopPropagation(); auCerrarMenus(); auFormContenido(k, se); };
+          menu.appendChild(o);
+        });
+        wrap.appendChild(bt); wrap.appendChild(menu); der.appendChild(wrap);
+        der.appendChild(auBoton('✏️', 'sec', () => auFormSesion(bm, se)));
+        der.appendChild(auBoton('🗑', 'peli', () => auEliminarSesion(se)));
+      }
+      const fl = document.createElement('span'); fl.className = 'fl'; fl.textContent = '⌄'; der.appendChild(fl); cab.appendChild(der);
+      cab.onclick = () => { t.classList.toggle('abierto'); AU.abiertos = AU.abiertos || new Set(); t.classList.contains('abierto') ? AU.abiertos.add('c' + se.id) : AU.abiertos.delete('c' + se.id); };
+      const cu = document.createElement('div'); cu.className = 'au-ses-cuerpo';
+      if (!se.contenidos.length) { const v = document.createElement('div'); v.className = 'au-nada'; v.textContent = 'Nada más para mostrar.'; cu.appendChild(v); }
+      se.contenidos.forEach(c => cu.appendChild(auFilaContenido(c, se)));
+      t.appendChild(cab); t.appendChild(cu); return t;
+    }
+
+    function auFilaContenido(c, se) {
+      const tp = AU_TIPOS[c.tipo] || AU_TIPOS.clase;
+      const f = document.createElement('div'); f.className = 'au-con'; f.style.borderLeftColor = tp.color;
+      const iz = document.createElement('div'); iz.className = 'au-con-iz';
+      const t = document.createElement('div'); t.className = 'tt'; t.textContent = tp.icono + ' ' + c.titulo;
+      const s = document.createElement('div'); s.className = 'ss'; s.style.color = tp.color;
+      s.textContent = tp.nombre + (c.fecha ? ' · ' + auFecha(c.fecha) : '') + (c.hora ? ' ' + c.hora : '');
+      iz.appendChild(t); iz.appendChild(s);
+      if (c.descripcion) { const d = document.createElement('div'); d.className = 'dd'; d.textContent = c.descripcion; iz.appendChild(d); }
+      const acc = document.createElement('div'); acc.className = 'au-acc';
+      if (c.url && /^https?:\/\/\S+$/i.test(c.url)) { const a = document.createElement('a'); a.className = 'intra-btn chico'; a.textContent = c.tipo === 'clase_en_vivo' ? '📡 Unirse' : '🔗 Abrir enlace'; a.href = c.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; acc.appendChild(a); }
+      if (c.tiene_archivo) acc.appendChild(auBoton('⬇ ' + c.nombre_archivo, '', () => auDescargar(c.id, c.nombre_archivo)));
+      if (intraGestion()) { acc.appendChild(auBoton('Editar', 'sec', () => auFormContenido(c.tipo, se, c))); acc.appendChild(auBoton('Eliminar', 'peli', () => auEliminarContenido(c.id, 'contenido'))); }
+      iz.appendChild(acc); f.appendChild(iz); return f;
+    }
+    function auCerrarMenus() { document.querySelectorAll('.au-menu.abierto').forEach(m => m.classList.remove('abierto')); }
+    document.addEventListener('click', auCerrarMenus);
+
+    async function auDescargar(id, nombre) {
+      try {
+        const res = await fetch('/api/intranet/contenidos/' + Number(id) + '/archivo', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!res.ok) { alert('No se pudo descargar el archivo.'); return; }
+        const blob = await res.blob();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      } catch (e) { alert('Error de conexión al descargar.'); }
+    }
+
+    // Sesiones
+    function auFormSesion(bm, se) {
+      const unidades = [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ v: 'Unidad ' + n, t: 'Unidad ' + n }));
+      auModal(se ? 'Editar sesión' : 'Sesión · ' + bm.nombre, [
+        { id: 'unidad', etiqueta: 'Unidad', tipo: 'select', opciones: unidades, valor: se ? se.unidad : 'Unidad 1' },
+        { id: 'titulo', etiqueta: 'Título', tipo: 'text', valor: se ? se.titulo : '' },
+        { id: 'fecha_inicio', etiqueta: 'Fecha inicio', tipo: 'date', mitad: true, valor: se ? se.fecha_inicio : (bm.inicio > icIso(new Date()) ? bm.inicio : '') },
+        { id: 'fecha_fin', etiqueta: 'Fecha fin', tipo: 'date', mitad: true, valor: se ? se.fecha_fin : '' }
+      ], 'Aceptar', async (v) => {
+        const cuerpo = { curso_id: AU.sel.curso_id, salon_id: AU.sel.salon_id, bimestre: bm.numero, unidad: v.unidad, titulo: v.titulo, fecha_inicio: v.fecha_inicio, fecha_fin: v.fecha_fin };
+        const r = await intraApi(se ? 'PUT' : 'POST', '/sesiones' + (se ? '/' + se.id : ''), cuerpo);
+        if (!r.ok) return r.data.error || 'No se pudo guardar';
+        AU.abiertos = AU.abiertos || new Set(); AU.abiertos.add('b' + bm.numero);
+        await auPintarPrincipal(); return null;
+      });
+    }
+    async function auEliminarSesion(se) {
+      if (!confirm('¿Eliminar la sesión "' + se.titulo + '" y todo su contenido?')) return;
+      const r = await intraApi('DELETE', '/sesiones/' + se.id);
+      if (!r.ok) { alert(r.data.error || 'No se pudo eliminar'); return; }
+      auPintarPrincipal();
+    }
+
+    // Contenidos
+    function auFormContenido(tipo, se, c) {
+      const tp = AU_TIPOS[tipo];
+      const campos = [{ id: 'titulo', etiqueta: 'Título', tipo: 'text', valor: c ? c.titulo : '' }];
+      if (tipo === 'clase_en_vivo') { campos.push({ id: 'fecha', etiqueta: 'Fecha', tipo: 'date', mitad: true, valor: c ? c.fecha : '' }, { id: 'hora', etiqueta: 'Hora', tipo: 'time', mitad: true, valor: c ? c.hora : '' }); }
+      if (tipo === 'actividad') campos.push({ id: 'fecha', etiqueta: 'Fecha de entrega (opcional)', tipo: 'date', valor: c ? c.fecha : '' });
+      campos.push({ id: 'descripcion', etiqueta: tipo === 'actividad' ? 'Instrucciones' : 'Descripción (opcional)', tipo: 'textarea', valor: c ? c.descripcion : '' });
+      campos.push({ id: 'url', etiqueta: tipo === 'clase_en_vivo' ? 'Enlace de la reunión (Meet, Zoom…)' : tipo === 'enlace' ? 'Enlace' : 'Enlace (opcional)', tipo: 'text', valor: c ? c.url : '', ayuda: 'Debe empezar con https://' });
+      if (['clase', 'actividad', 'material'].includes(tipo)) campos.push({ id: 'archivo', etiqueta: tipo === 'material' ? 'Archivo (o pega un enlace arriba)' : 'Archivo (opcional)', tipo: 'file', ayuda: c && c.tiene_archivo ? 'Ya tiene "' + c.nombre_archivo + '". Elige otro solo si quieres reemplazarlo.' : 'PDF, Word, Excel, PowerPoint, PNG o JPG · máx. 8 MB' });
+      auModal((c ? 'Editar · ' : 'Agregar · ') + tp.nombre, campos, 'Aceptar', async (v) => {
+        const a = await auLeerArchivo(v.archivo);
+        if (a.error) return a.error;
+        const cuerpo = { curso_id: AU.sel.curso_id, salon_id: AU.sel.salon_id, sesion_id: se.id, tipo, titulo: v.titulo, descripcion: v.descripcion, url: v.url, fecha: v.fecha || '', hora: v.hora || '' };
+        if (!a.vacio) { cuerpo.base64 = a.base64; cuerpo.mime = a.mime; cuerpo.nombre_archivo = a.nombre_archivo; }
+        const r = await intraApi(c ? 'PUT' : 'POST', '/contenidos' + (c ? '/' + c.id : ''), cuerpo);
+        if (!r.ok) return r.data.error || 'No se pudo guardar';
+        AU.abiertos = AU.abiertos || new Set(); AU.abiertos.add('c' + se.id); AU.abiertos.add('b' + se.bimestre);
+        await auPintarPrincipal(); return null;
+      });
+    }
+    function auFormSilabus() {
+      auModal('Sílabus', [
+        { id: 'titulo', etiqueta: 'Título', tipo: 'text', valor: AU.datos.silabus ? AU.datos.silabus.titulo : 'SÍLABUS ' + (AU.bimestres.find(b => b.inicio <= icIso(new Date()) && icIso(new Date()) <= b.fin) || AU.bimestres[AU.bimestres.length - 1] || { nombre: '' }).nombre.toUpperCase() },
+        { id: 'archivo', etiqueta: 'Archivo', tipo: 'file', ayuda: 'PDF, Word, Excel, PowerPoint, PNG o JPG · máx. 8 MB' }
+      ], 'Aceptar', async (v) => {
+        const a = await auLeerArchivo(v.archivo);
+        if (a.error) return a.error;
+        if (a.vacio) return 'Elige el archivo del sílabus.';
+        const r = await intraApi('POST', '/contenidos', { curso_id: AU.sel.curso_id, salon_id: AU.sel.salon_id, tipo: 'silabus', titulo: v.titulo, base64: a.base64, mime: a.mime, nombre_archivo: a.nombre_archivo });
+        if (!r.ok) return r.data.error || 'No se pudo guardar';
+        await auPintarPrincipal(); return null;
+      });
+    }
+    async function auEliminarContenido(id, que) {
+      if (!confirm('¿Eliminar este ' + que + '?')) return;
+      const r = await intraApi('DELETE', '/contenidos/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo eliminar'); return; }
+      auPintarPrincipal();
     }
 
     // ── Cursos y niveles (gestión) ──
@@ -17997,6 +18250,8 @@ const AUDIT_TABLA_LABEL = {
   intranet_eventos: 'Intranet · Cronograma',
   intranet_documentos: 'Intranet · Documentos',
   intranet_cursos: 'Aula virtual · Cursos',
+  intranet_sesiones: 'Aula virtual · Sesiones',
+  intranet_contenidos: 'Aula virtual · Contenido',
   evaluaciones: 'Evaluación docente',
   evaluaciones_tutor: 'Evaluación tutoría',
   docentes: 'Docente',
