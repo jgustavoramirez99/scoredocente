@@ -3300,6 +3300,11 @@
           <div class="nav-item" id="nav-apoderados" onclick="showSection('apoderados', this)">📞 Apoderados</div>
       </div>
 
+      <div class="nav-modulo" data-modulo="psicologia">
+        <div class="nav-section">Psicología</div>
+          <div class="nav-item" id="nav-psico-fichas-dir" onclick="showSection('psico-fichas-dir', this)">🧑‍🎓 Fichas de alumnos</div>
+      </div>
+
       <div class="nav-modulo" data-modulo="seguridad">
         <div class="nav-section">Seguridad</div>
           <div class="nav-item" onclick="showSection('usuarios', this)">👥 Usuarios</div>
@@ -3867,6 +3872,24 @@
           </div>
         </div>
         <div class="table-card"><div class="table-header"><h3>Cursos del colegio</h3></div><div id="cu-lista" style="padding:0.5rem 1.25rem 1rem"></div></div>
+      </div>
+
+      <div class="section" id="section-psico-fichas-dir">
+        <div class="page-header">
+          <div class="page-title">Psicología · Fichas de alumnos</div>
+          <div class="page-subtitle">Fichas que llena la psicóloga. Elige un alumno para ver su ficha (solo lectura).</div>
+        </div>
+        <div class="pf-grid">
+          <div class="table-card pf-lista">
+            <div class="pf-filtros">
+              <select id="dpf-salon" onchange="pfCargarAlumnos()"><option value="">Todos los salones</option></select>
+              <input type="text" id="dpf-buscar" placeholder="Buscar alumno…" oninput="pfBuscarDebounce()">
+              <label class="intra-check"><input type="checkbox" id="dpf-retirados" onchange="pfCargarAlumnos()"> Incluir retirados</label>
+            </div>
+            <div id="dpf-alumnos" class="pf-alumnos"></div>
+          </div>
+          <div class="table-card pf-ficha" id="dpf-ficha"><div class="au-vacio" style="border:none">Elige un alumno de la lista.</div></div>
+        </div>
       </div>
 
       <div class="section" id="section-actividad">
@@ -8403,6 +8426,8 @@
     iniciarPanelesReporte();
     const navAct = document.getElementById('nav-actividad');
     if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
+    const navPsF = document.getElementById('nav-psico-fichas-dir');
+    if (navPsF && !['director', 'directora'].includes(usuario.rol)) navPsF.style.display = 'none';
     iniciarSelectorModulos();
     aplicarPermisosIntranet();
     } else if (usuario.rol === 'psicologa') {
@@ -9198,6 +9223,7 @@
       { id: 'examenes', titulo: 'Exámenes', icono: '🗓' },
       { id: 'reportes', titulo: 'Reportes', icono: '📈' },
       { id: 'alumnos', titulo: 'Alumnos', icono: '🧒' },
+      { id: 'psicologia', titulo: 'Psicología', icono: '🧠' },
       { id: 'seguridad', titulo: 'Seguridad', icono: '🔒' }
     ];
     function claveModuloGuardado() { return 'modulo_menu_' + (usuario && usuario.id ? usuario.id : ''); }
@@ -9496,6 +9522,7 @@
       if (id === 'auditoria') cargarAuditoria();
       if (id === 'actividad') cargarActividad();
       if (id === 'intranet') cargarIntranetInicio();
+      if (id === 'psico-fichas-dir') iniciarFichasPsico('dpf-', true);
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
@@ -11113,7 +11140,8 @@ async function eliminarEvaluacionTutor(id) {
       anecdotario: { nombre: 'Anecdotario', uno: 'Anécdota', color: '#e67e22', icono: '📝' },
       entrevista: { nombre: 'Entrevistas', uno: 'Entrevista', color: '#2e86de', icono: '💬' }
     };
-    const PF = { alumno: null, tab: 'datos', salones: false };
+    const PF = { alumno: null, tab: 'datos', pref: 'pf-', lectura: false };
+    const $pf = (n) => document.getElementById(PF.pref + n);
 
     async function cargarInicioPsico() {
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -11163,23 +11191,22 @@ async function eliminarEvaluacionTutor(id) {
     // ── Fichas de alumnos ──
     let _pfTimer = null;
     function pfBuscarDebounce() { clearTimeout(_pfTimer); _pfTimer = setTimeout(pfCargarAlumnos, 300); }
-    async function iniciarFichasPsico() {
-      if (!PF.salones) {
+    async function iniciarFichasPsico(pref, lectura) {
+      PF.pref = pref || 'pf-'; PF.lectura = !!lectura; PF.alumno = null; PF.tab = 'datos';
+      const sel = $pf('salon');
+      if (sel && sel.options.length <= 1) {
         const r = await pfApi('GET', '/salones');
-        if (r.ok) {
-          const sel = document.getElementById('pf-salon');
-          r.data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.nombre || ((s.grado || '') + ' ' + (s.seccion || '')).trim(); sel.appendChild(o); });
-          PF.salones = true;
-        }
+        if (r.ok) r.data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.nombre || ((s.grado || '') + ' ' + (s.seccion || '')).trim(); sel.appendChild(o); });
       }
+      const f = $pf('ficha'); if (f) { f.textContent = ''; const v = document.createElement('div'); v.className = 'au-vacio'; v.style.border = 'none'; v.textContent = 'Elige un alumno de la lista.'; f.appendChild(v); }
       pfCargarAlumnos();
     }
     async function pfCargarAlumnos() {
-      const cont = document.getElementById('pf-alumnos'); if (!cont) return;
+      const cont = $pf('alumnos'); if (!cont) return;
       const q = new URLSearchParams();
-      const salon = document.getElementById('pf-salon').value; if (salon) q.set('salon_id', salon);
-      const b = document.getElementById('pf-buscar').value.trim(); if (b) q.set('buscar', b);
-      if (document.getElementById('pf-retirados').checked) q.set('estado', 'todos');
+      const salon = $pf('salon').value; if (salon) q.set('salon_id', salon);
+      const b = $pf('buscar').value.trim(); if (b) q.set('buscar', b);
+      if ($pf('retirados').checked) q.set('estado', 'todos');
       const r = await pfApi('GET', '/alumnos?' + q.toString());
       cont.textContent = '';
       if (!r.ok) { cont.innerHTML = '<div class="intra-vacio">' + escTut(r.data.error || 'No se pudo cargar') + '</div>'; return; }
@@ -11196,7 +11223,7 @@ async function eliminarEvaluacionTutor(id) {
       });
     }
     async function pfAbrirFicha(id) {
-      const caja = document.getElementById('pf-ficha'); caja.textContent = '';
+      const caja = $pf('ficha'); caja.textContent = '';
       const r = await pfApi('GET', '/alumnos/' + Number(id));
       if (!r.ok) { caja.innerHTML = '<div class="au-vacio" style="border:none">' + escTut(r.data.error || 'No se pudo cargar la ficha') + '</div>'; return; }
       PF.alumno = r.data;
@@ -11228,7 +11255,7 @@ async function eliminarEvaluacionTutor(id) {
       const tp = PF_TIPOS[tipo];
       const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:flex-end';
       const nb = document.createElement('button'); nb.className = 'intra-btn verde'; nb.textContent = '＋ Nuevo registro'; nb.onclick = () => pfFormRegistro(tipo, a);
-      top.appendChild(nb); c.appendChild(top);
+      if (!PF.lectura) { top.appendChild(nb); c.appendChild(top); }
       const r = await pfApi('GET', '/alumnos/' + a.id + '/registros?tipo=' + tipo);
       if (!r.ok) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.data.error || 'No se pudo cargar'; c.appendChild(e); return; }
       if (!r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = 'Aún no hay ' + tp.nombre.toLowerCase() + ' para este alumno.'; c.appendChild(e); return; }
@@ -11240,8 +11267,8 @@ async function eliminarEvaluacionTutor(id) {
         if (x.detalle) { const d = document.createElement('div'); d.className = 'd'; d.textContent = x.detalle; f.appendChild(d); }
         if (x.acciones) { const d = document.createElement('div'); d.className = 'd'; const b = document.createElement('b'); b.textContent = 'Acciones: '; d.appendChild(b); d.appendChild(document.createTextNode(x.acciones)); f.appendChild(d); }
         const acc = document.createElement('div'); acc.className = 'au-acc'; acc.style.justifyContent = 'flex-start';
-        acc.appendChild(auBoton('Editar', 'sec', () => pfFormRegistro(tipo, a, x)));
-        acc.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este registro?')) return; const d = await pfApi('DELETE', '/registros/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        if (!PF.lectura) acc.appendChild(auBoton('Editar', 'sec', () => pfFormRegistro(tipo, a, x)));
+        if (!PF.lectura) acc.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este registro?')) return; const d = await pfApi('DELETE', '/registros/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
         f.appendChild(acc); c.appendChild(f);
       });
     }
@@ -11271,7 +11298,7 @@ async function eliminarEvaluacionTutor(id) {
         if (!r.ok) return r.data.error || 'No se pudo subir';
         pfAbrirFicha(a.id); return null;
       });
-      top.appendChild(nb); c.appendChild(top);
+      if (!PF.lectura) { top.appendChild(nb); c.appendChild(top); }
       const r = await pfApi('GET', '/alumnos/' + a.id + '/documentos');
       if (!r.ok || !r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.ok ? 'Aún no hay documentos.' : (r.data.error || 'No se pudo cargar'); c.appendChild(e); return; }
       r.data.forEach(d => {
@@ -11286,7 +11313,7 @@ async function eliminarEvaluacionTutor(id) {
           if (!res.ok) { alert('No se pudo descargar'); return; }
           const blob = await res.blob(); const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = d.nombre_archivo; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 3000);
         }));
-        bt.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este documento?')) return; const x = await pfApi('DELETE', '/documentos/' + d.id); if (!x.ok) { alert(x.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        if (!PF.lectura) bt.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este documento?')) return; const x = await pfApi('DELETE', '/documentos/' + d.id); if (!x.ok) { alert(x.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
         f.appendChild(bt); c.appendChild(f);
       });
     }
@@ -11329,7 +11356,7 @@ function showSectionPsico(id, el) {
   document.getElementById('section-' + id).classList.add('active');
   el.classList.add('active');
   if (id === 'psico-inicio') cargarInicioPsico();
-  if (id === 'psico-fichas') iniciarFichasPsico();
+  if (id === 'psico-fichas') iniciarFichasPsico('pf-', false);
   if (id === 'psico-docfichas') cargarDocFichasPsico();
   if (id === 'psico-resultados') cargarResultadosPsico();
   if (id === 'psico-reportes') inicializarReportePsico();
