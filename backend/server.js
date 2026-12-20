@@ -39,6 +39,8 @@ const auditoriaRouter = require('./routes/auditoria');
 app.use('/api/auditoria', auditoriaRouter);
 const actividadRouter = require('./routes/actividad');
 app.use('/api/actividad', actividadRouter);
+const intranetRouter = require('./routes/intranet');
+app.use('/api/intranet', intranetRouter);
 const gustiaRouter = require('./routes/gustia');
 app.use('/api/gustia', gustiaRouter);
 app.use('/api/auth', authRouter);

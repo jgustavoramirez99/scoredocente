@@ -2461,6 +2461,72 @@
       border-radius: 5px;
       letter-spacing: 0.3px;
     }
+    /* ── Intranet ── */
+    .intra-grid { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 1.25rem; align-items: start; }
+    @media (max-width: 1100px) { .intra-grid { grid-template-columns: 1fr; } }
+    .intra-vacio { text-align: center; color: var(--text2); padding: 1.2rem; font-size: 14px; }
+    .intra-feed-head { margin-bottom: 0.9rem; }
+    .intra-btn { padding: 10px 18px; background: #34457a; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .intra-btn.sec { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+    .intra-btn.peli { background: #c1121f; }
+    .intra-btn.chico { padding: 6px 12px; font-size: 12.5px; }
+    .intra-pub { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; margin-bottom: 0.9rem; }
+    .intra-feed, .intra-crono { min-width: 0; }
+    .intra-pub h4, .intra-fila .t { font-size: 17px; margin: 0 0 4px; color: var(--text); overflow-wrap: anywhere; word-break: break-word; }
+    .intra-fila > div:first-child { min-width: 0; }
+    .intra-pub .meta { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+    .intra-pub .cuerpo { white-space: pre-wrap; word-break: break-word; font-size: 14.5px; color: var(--text2); line-height: 1.55; }
+    .intra-pin { display: inline-block; font-size: 11px; font-weight: 700; color: #b9770e; background: rgba(243,156,18,.15); border-radius: 6px; padding: 2px 8px; margin-left: 6px; }
+    .intra-crono { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .intra-crono-head { font-size: 19px; font-weight: 700; color: #1d5fa8; padding: 1rem 1.2rem; border-left: 5px solid #1d8fe0; border-bottom: 1px solid var(--border); }
+    .intra-crono-bar { display: flex; align-items: center; gap: 8px; padding: 12px 14px; }
+    .intra-mes { background: #34457a; color: #fff; border: none; border-radius: 6px; padding: 10px 28px; font-size: 14px; font-weight: 600; cursor: default; font-family: 'DM Sans', sans-serif; min-width: 120px; }
+    .intra-nav { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #34457a; background: transparent; color: #34457a; font-size: 20px; cursor: pointer; line-height: 1; }
+    .intra-vistas { margin-left: auto; display: flex; gap: 4px; }
+    .intra-vistas button { width: 38px; height: 36px; border: none; border-radius: 6px; background: transparent; color: #34457a; font-size: 18px; cursor: pointer; }
+    .intra-vistas button.act { background: #e4e9f6; }
+    #ic-grid { padding: 0 14px; }
+    .ic-cab, .ic-fila { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .ic-cab div { background: #34457a; color: #fff; text-align: center; font-size: 13px; font-weight: 700; padding: 8px 0; }
+    .ic-dia { min-height: 54px; border: 1px solid var(--border); border-top: none; border-left: none; padding: 5px 4px; font-size: 14px; color: var(--text); cursor: pointer; text-align: center; overflow: hidden; }
+    .ic-fila.semana .ic-dia { min-height: 330px; }
+    .ic-dia:first-child { border-left: 1px solid var(--border); }
+    .ic-dia.fuera { color: var(--text3); background: var(--surface2); }
+    .ic-dia.hoy .num { background: #34457a; color: #fff; border-radius: 50%; display: inline-block; width: 26px; height: 26px; line-height: 26px; }
+    .ic-dia.sel { outline: 2px solid #1d8fe0; outline-offset: -2px; background: #eaf4fd; }
+    .ic-dia .num { font-weight: 600; }
+    .ic-ev { display: block; margin-top: 4px; font-size: 11px; color: #fff; border-radius: 4px; padding: 2px 4px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ic-punto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 3px 1px 0; }
+    #ic-dia { padding: 14px 16px 18px; text-align: center; }
+    #ic-dia .tit { font-size: 15px; color: var(--text2); margin-bottom: 8px; }
+    #ic-dia .vacio { color: var(--text2); font-size: 15px; }
+    .ic-item { text-align: left; border-left: 4px solid #34457a; background: var(--surface2); border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 14px; color: var(--text); }
+    .ic-item small { display: block; color: var(--text3); font-size: 12px; margin-top: 2px; }
+    .intra-form { display: grid; gap: 12px; }
+    .intra-form-ev { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .intra-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .3px; }
+    .intra-form input[type=text], .intra-form input[type=date], .intra-form input[type=time], .intra-form select, .intra-form textarea, .intra-form input[type=file] { padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .intra-form .intra-ancho { grid-column: 1 / -1; }
+    .intra-check { flex-direction: row !important; align-items: center; text-transform: none !important; font-size: 14px !important; font-weight: 500 !important; }
+    .intra-acciones { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+    .intra-err { color: #c1121f; font-size: 13px; }
+    .intra-fila { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .intra-fila .t { font-weight: 600; color: var(--text); }
+    .intra-fila .s { font-size: 12.5px; color: var(--text3); }
+    .intra-fila .bt { display: flex; gap: 6px; flex-shrink: 0; }
+    /* Aula virtual / Cursos (barra superior) */
+    .tb-aula { position: relative; margin-right: 10px; }
+    .tb-aula-btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #34457a; border-radius: 999px; padding: 6px 14px; cursor: pointer; color: #34457a; font-family: 'DM Sans', sans-serif; }
+    .tb-aula-txt { text-align: left; line-height: 1.15; }
+    .tb-aula-txt b { display: block; font-size: 13px; }
+    .tb-aula-txt small { font-size: 11px; font-weight: 600; }
+    .tb-aula-panel { display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 380px; max-width: 92vw; max-height: 70vh; overflow: auto; background: #fff; color: #26356a; border-radius: 12px; box-shadow: 0 12px 30px rgba(8,16,40,.3); z-index: 1100; padding: 8px 0; }
+    .tb-aula-panel.abierta { display: block; }
+    .aula-nivel { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #6b7694; padding: 10px 16px 4px; }
+    .aula-curso { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px; cursor: pointer; font-size: 14.5px; }
+    .aula-curso:hover { background: #eef1f8; }
+    .aula-docs { padding: 2px 16px 8px 28px; font-size: 13px; color: #55608a; }
+    @media (max-width: 700px) { .tb-aula-txt, .tb-aula-btn > span:last-child { display: none; } .tb-aula-btn { padding: 8px 12px; } }
     /* ── Selector de módulos (estilo Cubicol) ── */
     .modulo-sel { position: relative; margin: 14px 12px 6px; }
     .modulo-card { display: flex; align-items: center; gap: 12px; width: 100%; background: #fff; color: #26356a; border: none; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
@@ -3033,6 +3099,7 @@
     <div class="tb-brand"><img class="tb-logo" src="/Cervantes1.png" alt="Cervantes School"></div>
     <button class="tb-btn" id="tb-toggle" onclick="alternarSidebar()" aria-label="Mostrar u ocultar el menu">&#9776;</button>
     <div class="tb-sp"></div>
+    <div class="tb-aula"><button type="button" class="tb-aula-btn" id="tb-aula" aria-label="Aula virtual y cursos"><span style="font-size:20px">📚</span><span class="tb-aula-txt"><b>Aula virtual</b><small>Cursos</small></span><span>⇅</span></button><div class="tb-aula-panel" id="aula-panel"></div></div>
     <div class="tb-chip" id="tb-anio"></div>
     <div class="tb-user">
       <div class="tb-avatar" id="tb-avatar"></div>
@@ -3086,6 +3153,15 @@
       <div class="modulo-sel" id="modulo-sel"></div>
       <div class="nav-section">Principal</div>
       <div class="nav-item active" onclick="showSection('resumen', this)">📊 Resumen</div>
+
+      <div class="nav-modulo" data-modulo="intranet">
+        <div class="nav-section">Intranet</div>
+          <div class="nav-item" id="nav-intranet" onclick="showSection('intranet', this)">🏠 Inicio</div>
+          <div class="nav-item" onclick="showSection('intra-pub', this)">📣 Publicaciones</div>
+          <div class="nav-item" onclick="showSection('intra-crono', this)">📅 Cronograma</div>
+          <div class="nav-item" onclick="showSection('intra-docs', this)">📁 Documentos de gestión</div>
+          <div class="nav-item" onclick="toggleMensajes()">✉️ Mensajería</div>
+      </div>
 
       <div class="nav-modulo" data-modulo="evaluacion">
         <div class="nav-section">Evaluación docente</div>
@@ -3574,6 +3650,86 @@
             <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Verificación 2 pasos</th></tr></thead>
             <tbody id="tabla-usuarios"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr></tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="section" id="section-intranet">
+        <div class="intra-grid">
+          <div class="intra-feed">
+            <div class="intra-feed-head intra-gestion"><button class="intra-btn" onclick="irASeccionDirector('intra-pub')">✍️ Nueva publicación</button></div>
+            <div id="intra-feed-lista"><div class="intra-vacio">Cargando…</div></div>
+          </div>
+          <aside class="intra-crono">
+            <div class="intra-crono-head">📅 Cronograma</div>
+            <div class="intra-crono-bar">
+              <button type="button" class="intra-mes" id="ic-mes"></button>
+              <button type="button" class="intra-nav" id="ic-prev" aria-label="Anterior" onclick="icMover(-1)">‹</button>
+              <button type="button" class="intra-nav" id="ic-next" aria-label="Siguiente" onclick="icMover(1)">›</button>
+              <span class="intra-vistas">
+                <button type="button" id="ic-vmes" title="Ver el mes" onclick="icVista('mes')">▦</button>
+                <button type="button" id="ic-vsem" title="Ver la semana" onclick="icVista('semana')">▥</button>
+              </span>
+            </div>
+            <div id="ic-grid"></div>
+            <div id="ic-dia"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="section" id="section-intra-pub">
+        <div class="page-header"><div class="page-title">Publicaciones</div><div class="page-subtitle">Avisos para la comunidad del colegio. Aparecen en el inicio de la Intranet.</div></div>
+        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+          <input type="hidden" id="ip-id">
+          <div class="intra-form">
+            <label>Título<input type="text" id="ip-titulo" maxlength="150" placeholder="Ej.: Reunión de padres de familia"></label>
+            <label>Contenido<textarea id="ip-contenido" rows="5" maxlength="5000" placeholder="Escribe el aviso…"></textarea></label>
+            <label class="intra-check"><input type="checkbox" id="ip-fijada"> 📌 Fijar arriba</label>
+          </div>
+          <div class="intra-acciones">
+            <button class="intra-btn" id="ip-guardar" onclick="intraGuardarPub()">Publicar</button>
+            <button class="intra-btn sec" id="ip-cancelar" style="display:none" onclick="intraLimpiarPub()">Cancelar edición</button>
+            <span class="intra-err" id="ip-err"></span>
+          </div>
+        </div>
+        <div class="table-card"><div class="table-header"><h3>Publicaciones</h3></div><div id="ip-lista" style="padding:0.5rem 1.25rem 1rem"></div></div>
+      </div>
+
+      <div class="section" id="section-intra-crono">
+        <div class="page-header"><div class="page-title">Cronograma</div><div class="page-subtitle">Fechas importantes del año: aparecen en el calendario de la Intranet.</div></div>
+        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+          <input type="hidden" id="ie-id">
+          <div class="intra-form intra-form-ev">
+            <label>Título<input type="text" id="ie-titulo" maxlength="150" placeholder="Ej.: Examen del IV Bimestre"></label>
+            <label>Tipo<select id="ie-tipo"><option value="general">General</option><option value="academico">Académico</option><option value="examen">Examen</option><option value="reunion">Reunión</option><option value="feriado">Feriado / sin clases</option></select></label>
+            <label>Fecha<input type="date" id="ie-fecha"></label>
+            <label>Hasta (opcional)<input type="date" id="ie-fin"></label>
+            <label>Hora (opcional)<input type="time" id="ie-hora"></label>
+            <label class="intra-ancho">Detalle (opcional)<input type="text" id="ie-desc" maxlength="1000"></label>
+          </div>
+          <div class="intra-acciones">
+            <button class="intra-btn" id="ie-guardar" onclick="intraGuardarEvento()">Agregar al cronograma</button>
+            <button class="intra-btn sec" id="ie-cancelar" style="display:none" onclick="intraLimpiarEvento()">Cancelar edición</button>
+            <span class="intra-err" id="ie-err"></span>
+          </div>
+        </div>
+        <div class="table-card"><div class="table-header"><h3>Próximos eventos</h3></div><div id="ie-lista" style="padding:0.5rem 1.25rem 1rem"></div></div>
+      </div>
+
+      <div class="section" id="section-intra-docs">
+        <div class="page-header"><div class="page-title">Documentos de gestión</div><div class="page-subtitle">Reglamentos, circulares, formatos y actas. PDF, Word, Excel, PowerPoint o imagen (máx. 8 MB).</div></div>
+        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+          <div class="intra-form intra-form-ev">
+            <label>Título<input type="text" id="id-titulo" maxlength="150" placeholder="Ej.: Reglamento interno 2027"></label>
+            <label>Categoría<select id="id-cat"><option>Reglamentos</option><option>Circulares</option><option>Formatos</option><option>Actas</option><option>Otros</option></select></label>
+            <label class="intra-ancho">Archivo<input type="file" id="id-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg"></label>
+          </div>
+          <div class="intra-acciones">
+            <button class="intra-btn" id="id-subir" onclick="intraSubirDocumento()">Subir documento</button>
+            <span class="intra-err" id="id-err"></span>
+          </div>
+        </div>
+        <div class="table-card" style="overflow-x:auto"><div class="table-header"><h3>Documentos</h3></div>
+          <table><thead><tr><th>Título</th><th>Categoría</th><th>Archivo</th><th>Subido</th><th></th></tr></thead><tbody id="id-lista"></tbody></table>
         </div>
       </div>
 
@@ -7992,6 +8148,7 @@
   renderPerfilSidebar();
   cargarFotoPerfil();
   iniciarSeguridadSesion();
+  iniciarAulaVirtual();
   document.querySelectorAll('.sidebar .nav-group').forEach(g => g.classList.add('collapsed'));
   const msgsFab = document.getElementById('msgs-fab');
   if (msgsFab) msgsFab.style.display = 'flex';
@@ -8059,6 +8216,7 @@
     const navAct = document.getElementById('nav-actividad');
     if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
     iniciarSelectorModulos();
+    aplicarPermisosIntranet();
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
@@ -8210,8 +8368,343 @@
       if (errorMsg) { errorMsg.textContent = msg; errorMsg.style.display = 'block'; }
     }
 
+    // ════════════ Intranet: publicaciones, cronograma, documentos y cursos ════════════
+    const INTRA_TIPOS = { general: ['General', '#34457a'], academico: ['Académico', '#2e86de'], examen: ['Examen', '#e67e22'], reunion: ['Reunión', '#8e44ad'], feriado: ['Feriado / sin clases', '#c0392b'] };
+    const IC_DIAS = ['Lun.', 'Mar.', 'Mié.', 'Jue.', 'Vie.', 'Sáb.', 'Dom.'];
+    const IC_MESES = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
+    let _intraPubs = [], _intraEventos = [];
+    const IC = { vista: 'semana', ancla: new Date(), sel: null, eventos: [] };
+
+    function intraGestion() { return !!(usuario && ['director', 'directora'].includes(usuario.rol)); }
+    function aplicarPermisosIntranet() {
+      document.querySelectorAll('#director-page .intra-gestion').forEach(e => { e.style.display = intraGestion() ? '' : 'none'; });
+    }
+    async function intraApi(metodo, ruta, cuerpo) {
+      try {
+        const res = await fetch('/api/intranet' + ruta, {
+          method: metodo,
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: cuerpo ? JSON.stringify(cuerpo) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const intraFecha = (v) => new Date(v).toLocaleDateString('es-PE', { timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric' });
+    const icIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const icPartes = (iso) => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d); };
+    function icLunes(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+    function icRango() {
+      if (IC.vista === 'semana') { const l = icLunes(IC.ancla); const f = new Date(l); f.setDate(l.getDate() + 6); return [l, f]; }
+      const ini = icLunes(new Date(IC.ancla.getFullYear(), IC.ancla.getMonth(), 1));
+      const fin = icLunes(new Date(IC.ancla.getFullYear(), IC.ancla.getMonth() + 1, 0));
+      fin.setDate(fin.getDate() + 6);
+      return [ini, fin];
+    }
+    function icEventosDe(iso) { return IC.eventos.filter(e => e.fecha <= iso && (e.fecha_fin || e.fecha) >= iso); }
+
+    async function cargarIntranetInicio() {
+      aplicarPermisosIntranet();
+      if (!IC.sel) IC.sel = icIso(new Date());
+      cargarPublicacionesInicio();
+      icCargar();
+    }
+
+    async function cargarPublicacionesInicio() {
+      const cont = document.getElementById('intra-feed-lista');
+      const r = await intraApi('GET', '/publicaciones');
+      if (!r.ok) { cont.innerHTML = '<div class="intra-vacio">' + escTut(r.data.error || 'No se pudieron cargar las publicaciones') + '</div>'; return; }
+      _intraPubs = r.data;
+      cont.textContent = '';
+      if (!_intraPubs.length) { cont.innerHTML = '<div class="intra-vacio">Nada más para mostrar.</div>'; return; }
+      _intraPubs.forEach(p => {
+        const c = document.createElement('div'); c.className = 'intra-pub';
+        const h = document.createElement('h4'); h.textContent = p.titulo;
+        if (p.fijada) { const pin = document.createElement('span'); pin.className = 'intra-pin'; pin.textContent = '📌 Fijada'; h.appendChild(pin); }
+        const m = document.createElement('div'); m.className = 'meta'; m.textContent = (p.autor_nombre || '') + ' · ' + intraFecha(p.creado_en);
+        const b = document.createElement('div'); b.className = 'cuerpo'; b.textContent = p.contenido;
+        c.appendChild(h); c.appendChild(m); c.appendChild(b); cont.appendChild(c);
+      });
+    }
+
+    async function icCargar() {
+      const [d, h] = icRango();
+      const r = await intraApi('GET', '/eventos?desde=' + icIso(d) + '&hasta=' + icIso(h));
+      IC.eventos = r.ok ? r.data : [];
+      icPintar();
+    }
+    function icMover(n) {
+      const a = IC.ancla;
+      IC.ancla = IC.vista === 'semana' ? new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7 * n) : new Date(a.getFullYear(), a.getMonth() + n, 1);
+      IC.sel = icIso(IC.ancla);
+      icCargar();
+    }
+    function icVista(v) { IC.vista = v; icCargar(); }
+
+    function icPintar() {
+      const [ini, fin] = icRango();
+      document.getElementById('ic-mes').textContent = IC_MESES[IC.ancla.getMonth()] + ' ' + IC.ancla.getFullYear();
+      document.getElementById('ic-vmes').classList.toggle('act', IC.vista === 'mes');
+      document.getElementById('ic-vsem').classList.toggle('act', IC.vista === 'semana');
+      const grid = document.getElementById('ic-grid');
+      grid.textContent = '';
+      const cab = document.createElement('div'); cab.className = 'ic-cab';
+      IC_DIAS.forEach(d => { const x = document.createElement('div'); x.textContent = d; cab.appendChild(x); });
+      grid.appendChild(cab);
+      const hoy = icIso(new Date());
+      let fila = null;
+      for (let d = new Date(ini); d <= fin; d.setDate(d.getDate() + 1)) {
+        if (!fila || (d.getDay() + 6) % 7 === 0) { fila = document.createElement('div'); fila.className = 'ic-fila' + (IC.vista === 'semana' ? ' semana' : ''); grid.appendChild(fila); }
+        const iso = icIso(d);
+        const c = document.createElement('div');
+        c.className = 'ic-dia' + (IC.vista === 'mes' && d.getMonth() !== IC.ancla.getMonth() ? ' fuera' : '') + (iso === hoy ? ' hoy' : '') + (iso === IC.sel ? ' sel' : '');
+        const num = document.createElement('span'); num.className = 'num'; num.textContent = d.getDate(); c.appendChild(num);
+        const evs = icEventosDe(iso);
+        if (IC.vista === 'semana') {
+          evs.forEach(e => { const x = document.createElement('span'); x.className = 'ic-ev'; x.style.background = (INTRA_TIPOS[e.tipo] || INTRA_TIPOS.general)[1]; x.textContent = (e.hora_inicio ? e.hora_inicio + ' ' : '') + e.titulo; c.appendChild(x); });
+        } else if (evs.length) {
+          const w = document.createElement('div');
+          evs.slice(0, 4).forEach(e => { const p = document.createElement('span'); p.className = 'ic-punto'; p.style.background = (INTRA_TIPOS[e.tipo] || INTRA_TIPOS.general)[1]; w.appendChild(p); });
+          c.appendChild(w);
+        }
+        c.onclick = () => { IC.sel = iso; icPintar(); };
+        fila.appendChild(c);
+      }
+      const panel = document.getElementById('ic-dia');
+      panel.textContent = '';
+      const f = icPartes(IC.sel || hoy);
+      const t = document.createElement('div'); t.className = 'tit';
+      t.textContent = IC_DIAS[(f.getDay() + 6) % 7] + ' ' + String(f.getDate()).padStart(2, '0') + '/' + String(f.getMonth() + 1).padStart(2, '0') + '/' + f.getFullYear();
+      panel.appendChild(t);
+      const evs = icEventosDe(IC.sel || hoy);
+      if (!evs.length) { const v = document.createElement('div'); v.className = 'vacio'; v.textContent = 'Nada para mostrar.'; panel.appendChild(v); return; }
+      evs.forEach(e => {
+        const it = document.createElement('div'); it.className = 'ic-item'; it.style.borderLeftColor = (INTRA_TIPOS[e.tipo] || INTRA_TIPOS.general)[1];
+        it.textContent = e.titulo;
+        const s = document.createElement('small');
+        s.textContent = (INTRA_TIPOS[e.tipo] || INTRA_TIPOS.general)[0] + (e.hora_inicio ? ' · ' + e.hora_inicio : '') + (e.descripcion ? ' · ' + e.descripcion : '');
+        it.appendChild(s); panel.appendChild(it);
+      });
+    }
+
+    // ── Publicaciones (gestión) ──
+    function intraLimpiarPub() {
+      ['ip-id', 'ip-titulo', 'ip-contenido'].forEach(i => { document.getElementById(i).value = ''; });
+      document.getElementById('ip-fijada').checked = false;
+      document.getElementById('ip-guardar').textContent = 'Publicar';
+      document.getElementById('ip-cancelar').style.display = 'none';
+      document.getElementById('ip-err').textContent = '';
+    }
+    async function cargarIntraPub() {
+      aplicarPermisosIntranet();
+      const lista = document.getElementById('ip-lista');
+      const r = await intraApi('GET', '/publicaciones');
+      if (!r.ok) { lista.textContent = r.data.error || 'No se pudieron cargar'; return; }
+      _intraPubs = r.data;
+      lista.textContent = '';
+      if (!_intraPubs.length) { lista.innerHTML = '<div class="intra-vacio">Todavía no hay publicaciones.</div>'; return; }
+      _intraPubs.forEach(p => {
+        const f = document.createElement('div'); f.className = 'intra-fila';
+        const izq = document.createElement('div');
+        const t = document.createElement('div'); t.className = 't'; t.textContent = (p.fijada ? '📌 ' : '') + p.titulo;
+        const s = document.createElement('div'); s.className = 's'; s.textContent = (p.autor_nombre || '') + ' · ' + intraFecha(p.creado_en);
+        izq.appendChild(t); izq.appendChild(s); f.appendChild(izq);
+        if (intraGestion()) {
+          const bt = document.createElement('div'); bt.className = 'bt';
+          const e = document.createElement('button'); e.className = 'intra-btn sec chico'; e.textContent = 'Editar'; e.onclick = () => intraEditarPub(p.id);
+          const x = document.createElement('button'); x.className = 'intra-btn peli chico'; x.textContent = 'Eliminar'; x.onclick = () => intraEliminarPub(p.id);
+          bt.appendChild(e); bt.appendChild(x); f.appendChild(bt);
+        }
+        lista.appendChild(f);
+      });
+    }
+    function intraEditarPub(id) {
+      const p = _intraPubs.find(x => Number(x.id) === Number(id)); if (!p) return;
+      document.getElementById('ip-id').value = p.id;
+      document.getElementById('ip-titulo').value = p.titulo;
+      document.getElementById('ip-contenido').value = p.contenido;
+      document.getElementById('ip-fijada').checked = !!p.fijada;
+      document.getElementById('ip-guardar').textContent = 'Guardar cambios';
+      document.getElementById('ip-cancelar').style.display = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    async function intraGuardarPub() {
+      const err = document.getElementById('ip-err'); err.textContent = '';
+      const id = document.getElementById('ip-id').value;
+      const cuerpo = { titulo: document.getElementById('ip-titulo').value, contenido: document.getElementById('ip-contenido').value, fijada: document.getElementById('ip-fijada').checked };
+      const r = await intraApi(id ? 'PUT' : 'POST', '/publicaciones' + (id ? '/' + Number(id) : ''), cuerpo);
+      if (!r.ok) { err.textContent = r.data.error || 'No se pudo guardar'; return; }
+      intraLimpiarPub(); cargarIntraPub();
+    }
+    async function intraEliminarPub(id) {
+      if (!confirm('¿Eliminar esta publicación?')) return;
+      const r = await intraApi('DELETE', '/publicaciones/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo eliminar'); return; }
+      cargarIntraPub();
+    }
+
+    // ── Cronograma (gestión) ──
+    function intraLimpiarEvento() {
+      ['ie-id', 'ie-titulo', 'ie-fecha', 'ie-fin', 'ie-hora', 'ie-desc'].forEach(i => { document.getElementById(i).value = ''; });
+      document.getElementById('ie-tipo').value = 'general';
+      document.getElementById('ie-guardar').textContent = 'Agregar al cronograma';
+      document.getElementById('ie-cancelar').style.display = 'none';
+      document.getElementById('ie-err').textContent = '';
+    }
+    async function cargarIntraCrono() {
+      aplicarPermisosIntranet();
+      const lista = document.getElementById('ie-lista');
+      const h = new Date();
+      const desde = icIso(new Date(h.getFullYear(), h.getMonth(), 1)), hasta = icIso(new Date(h.getFullYear() + 1, h.getMonth() + 1, 0));
+      const r = await intraApi('GET', '/eventos?desde=' + desde + '&hasta=' + hasta);
+      if (!r.ok) { lista.textContent = r.data.error || 'No se pudieron cargar'; return; }
+      _intraEventos = r.data;
+      lista.textContent = '';
+      if (!_intraEventos.length) { lista.innerHTML = '<div class="intra-vacio">No hay eventos en el cronograma.</div>'; return; }
+      _intraEventos.forEach(e => {
+        const f = document.createElement('div'); f.className = 'intra-fila';
+        const izq = document.createElement('div');
+        const t = document.createElement('div'); t.className = 't'; t.textContent = e.titulo;
+        const s = document.createElement('div'); s.className = 's';
+        const fp = icPartes(e.fecha);
+        s.textContent = String(fp.getDate()).padStart(2, '0') + '/' + String(fp.getMonth() + 1).padStart(2, '0') + '/' + fp.getFullYear() + (e.fecha_fin && e.fecha_fin !== e.fecha ? ' → ' + e.fecha_fin.split('-').reverse().join('/') : '') + (e.hora_inicio ? ' · ' + e.hora_inicio : '') + ' · ' + (INTRA_TIPOS[e.tipo] || INTRA_TIPOS.general)[0];
+        izq.appendChild(t); izq.appendChild(s); f.appendChild(izq);
+        if (intraGestion()) {
+          const bt = document.createElement('div'); bt.className = 'bt';
+          const ed = document.createElement('button'); ed.className = 'intra-btn sec chico'; ed.textContent = 'Editar'; ed.onclick = () => intraEditarEvento(e.id);
+          const x = document.createElement('button'); x.className = 'intra-btn peli chico'; x.textContent = 'Quitar'; x.onclick = () => intraEliminarEvento(e.id);
+          bt.appendChild(ed); bt.appendChild(x); f.appendChild(bt);
+        }
+        lista.appendChild(f);
+      });
+    }
+    function intraEditarEvento(id) {
+      const e = _intraEventos.find(x => Number(x.id) === Number(id)); if (!e) return;
+      document.getElementById('ie-id').value = e.id; document.getElementById('ie-titulo').value = e.titulo;
+      document.getElementById('ie-fecha').value = e.fecha; document.getElementById('ie-fin').value = e.fecha_fin || '';
+      document.getElementById('ie-hora').value = e.hora_inicio || ''; document.getElementById('ie-desc').value = e.descripcion || '';
+      document.getElementById('ie-tipo').value = e.tipo;
+      document.getElementById('ie-guardar').textContent = 'Guardar cambios';
+      document.getElementById('ie-cancelar').style.display = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    async function intraGuardarEvento() {
+      const err = document.getElementById('ie-err'); err.textContent = '';
+      const id = document.getElementById('ie-id').value;
+      const cuerpo = { titulo: document.getElementById('ie-titulo').value, fecha: document.getElementById('ie-fecha').value, fecha_fin: document.getElementById('ie-fin').value, hora_inicio: document.getElementById('ie-hora').value, tipo: document.getElementById('ie-tipo').value, descripcion: document.getElementById('ie-desc').value };
+      const r = await intraApi(id ? 'PUT' : 'POST', '/eventos' + (id ? '/' + Number(id) : ''), cuerpo);
+      if (!r.ok) { err.textContent = r.data.error || 'No se pudo guardar'; return; }
+      intraLimpiarEvento(); cargarIntraCrono();
+    }
+    async function intraEliminarEvento(id) {
+      if (!confirm('¿Quitar este evento del cronograma?')) return;
+      const r = await intraApi('DELETE', '/eventos/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo quitar'); return; }
+      cargarIntraCrono();
+    }
+
+    // ── Documentos de gestión ──
+    const INTRA_MIME_EXT = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+    const intraTam = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    async function cargarIntraDocs() {
+      aplicarPermisosIntranet();
+      const tb = document.getElementById('id-lista');
+      const r = await intraApi('GET', '/documentos');
+      tb.textContent = '';
+      if (!r.ok) { tb.innerHTML = '<tr><td colspan="5"><div class="intra-vacio">' + escTut(r.data.error || 'No se pudieron cargar') + '</div></td></tr>'; return; }
+      if (!r.data.length) { tb.innerHTML = '<tr><td colspan="5"><div class="intra-vacio">Todavía no hay documentos.</div></td></tr>'; return; }
+      r.data.forEach(d => {
+        const tr = document.createElement('tr');
+        const celda = (t, estilo) => { const td = document.createElement('td'); td.textContent = t; if (estilo) td.style.cssText = estilo; return td; };
+        tr.appendChild(celda(d.titulo, 'font-weight:600;color:var(--text)'));
+        tr.appendChild(celda(d.categoria));
+        tr.appendChild(celda(d.nombre_archivo + ' (' + intraTam(Number(d.tamano)) + ')', 'color:var(--text3)'));
+        tr.appendChild(celda((d.autor_nombre || '') + ' · ' + intraFecha(d.creado_en), 'color:var(--text3)'));
+        const td = document.createElement('td'); td.style.whiteSpace = 'nowrap';
+        const b = document.createElement('button'); b.className = 'intra-btn chico'; b.textContent = '⬇ Descargar'; b.onclick = () => intraDescargar(d.id, d.nombre_archivo);
+        td.appendChild(b);
+        if (intraGestion()) { const x = document.createElement('button'); x.className = 'intra-btn peli chico'; x.style.marginLeft = '6px'; x.textContent = 'Eliminar'; x.onclick = () => intraEliminarDoc(d.id); td.appendChild(x); }
+        tr.appendChild(td); tb.appendChild(tr);
+      });
+    }
+    async function intraDescargar(id, nombre) {
+      try {
+        const res = await fetch('/api/intranet/documentos/' + Number(id) + '/descargar', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!res.ok) { alert('No se pudo descargar el documento.'); return; }
+        const blob = await res.blob();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      } catch (e) { alert('Error de conexión al descargar.'); }
+    }
+    async function intraEliminarDoc(id) {
+      if (!confirm('¿Eliminar este documento?')) return;
+      const r = await intraApi('DELETE', '/documentos/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo eliminar'); return; }
+      cargarIntraDocs();
+    }
+    function intraSubirDocumento() {
+      const err = document.getElementById('id-err'); err.textContent = '';
+      const titulo = document.getElementById('id-titulo').value.trim();
+      const f = document.getElementById('id-file').files[0];
+      if (!titulo) { err.textContent = 'Escribe un título para el documento.'; return; }
+      if (!f) { err.textContent = 'Elige el archivo.'; return; }
+      if (f.size > 8 * 1024 * 1024) { err.textContent = 'El archivo supera los 8 MB.'; return; }
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      const mime = INTRA_MIME_EXT[ext];
+      if (!mime) { err.textContent = 'Tipo de archivo no permitido (PDF, Word, Excel, PowerPoint, PNG o JPG).'; return; }
+      const btn = document.getElementById('id-subir'); btn.disabled = true;
+      const lector = new FileReader();
+      lector.onerror = () => { err.textContent = 'No se pudo leer el archivo.'; btn.disabled = false; };
+      lector.onload = async () => {
+        const base64 = String(lector.result).split(',')[1] || '';
+        const r = await intraApi('POST', '/documentos', { titulo, categoria: document.getElementById('id-cat').value, nombre_archivo: f.name, mime, base64 });
+        btn.disabled = false;
+        if (!r.ok) { err.textContent = r.data.error || 'No se pudo subir'; return; }
+        document.getElementById('id-titulo').value = ''; document.getElementById('id-file').value = '';
+        cargarIntraDocs();
+      };
+      lector.readAsDataURL(f);
+    }
+
+    // ── Aula virtual / Cursos (barra superior) ──
+    async function alternarAulaVirtual(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('aula-panel');
+      if (!panel) return;
+      panel.classList.toggle('abierta');
+      if (!panel.classList.contains('abierta') || panel.dataset.listo) return;
+      panel.textContent = 'Cargando…'; panel.style.padding = '14px 16px';
+      const r = await intraApi('GET', '/cursos');
+      panel.style.padding = ''; panel.textContent = '';
+      if (!r.ok) { panel.textContent = r.data.error || 'No se pudieron cargar los cursos'; return; }
+      panel.dataset.listo = '1';
+      if (!r.data.length) { const v = document.createElement('div'); v.className = 'aula-docs'; v.textContent = 'Aún no hay cursos registrados.'; panel.appendChild(v); return; }
+      r.data.forEach(n => {
+        const h = document.createElement('div'); h.className = 'aula-nivel'; h.textContent = n.nivel; panel.appendChild(h);
+        n.cursos.forEach(c => {
+          const fila = document.createElement('div'); fila.className = 'aula-curso';
+          const t = document.createElement('span'); t.textContent = c.curso;
+          const k = document.createElement('span'); k.textContent = c.docentes.length + (c.docentes.length === 1 ? ' docente' : ' docentes'); k.style.cssText = 'font-size:12px;color:#6b7694';
+          fila.appendChild(t); fila.appendChild(k);
+          const det = document.createElement('div'); det.className = 'aula-docs'; det.style.display = 'none'; det.textContent = c.docentes.join(' · ');
+          fila.onclick = (ev) => { ev.stopPropagation(); det.style.display = det.style.display === 'none' ? 'block' : 'none'; };
+          panel.appendChild(fila); panel.appendChild(det);
+        });
+      });
+    }
+    function iniciarAulaVirtual() {
+      const b = document.getElementById('tb-aula');
+      if (!b || b.dataset.listo) return;
+      b.dataset.listo = '1';
+      b.onclick = alternarAulaVirtual;
+      document.addEventListener('click', (e) => { const p = document.getElementById('aula-panel'); if (p && !p.contains(e.target)) p.classList.remove('abierta'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const p = document.getElementById('aula-panel'); if (p) p.classList.remove('abierta'); } });
+    }
+
     // ════════════ Selector de módulos del menú del Gerente (estilo Cubicol) ════════════
     const MODULOS_DIR = [
+      { id: 'intranet', titulo: 'Intranet', icono: '🏠' },
       { id: 'evaluacion', titulo: 'Evaluación', icono: '📋' },
       { id: 'examenes', titulo: 'Exámenes', icono: '🗓' },
       { id: 'reportes', titulo: 'Reportes', icono: '📈' },
@@ -8513,6 +9006,10 @@
       if (id === 'resultados-examenes') cargarSelectsResultadosExamenes();
       if (id === 'auditoria') cargarAuditoria();
       if (id === 'actividad') cargarActividad();
+      if (id === 'intranet') cargarIntranetInicio();
+      if (id === 'intra-pub') cargarIntraPub();
+      if (id === 'intra-crono') cargarIntraCrono();
+      if (id === 'intra-docs') cargarIntraDocs();
       if (id === 'eval-estudiantes') { cargarSalonesEvalEstudiantes(); cargarResumenEvalEstudiantes(); }
       if (id === 'coordinadores') cargarCoordinadores();
       if (id === 'fichas') { cargarFichasDocentes(); cargarFichasNivelEducativo(); }
@@ -17341,6 +17838,9 @@ async function verFormularioTutorDirector(id) {
 //  AUDITORÍA (solo director)
 // ══════════════════════════════
 const AUDIT_TABLA_LABEL = {
+  intranet_publicaciones: 'Intranet · Publicaciones',
+  intranet_eventos: 'Intranet · Cronograma',
+  intranet_documentos: 'Intranet · Documentos',
   evaluaciones: 'Evaluación docente',
   evaluaciones_tutor: 'Evaluación tutoría',
   docentes: 'Docente',

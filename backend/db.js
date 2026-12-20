@@ -285,6 +285,44 @@ pool.query(`CREATE TABLE IF NOT EXISTS sesiones (
   .then(() => pool.query("DELETE FROM sesiones WHERE inicio < now() - interval '180 days'"))
   .catch(err => console.error('⚠️  No se pudo preparar la tabla de sesiones:', err.message));
 
+// Intranet: publicaciones, cronograma y documentos de gestión.
+pool.query(`CREATE TABLE IF NOT EXISTS intranet_publicaciones (
+    id SERIAL PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    contenido TEXT NOT NULL,
+    fijada BOOLEAN NOT NULL DEFAULT false,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
+    actualizado_en TIMESTAMPTZ
+  )`)
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS intranet_eventos (
+    id SERIAL PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    descripcion TEXT,
+    fecha DATE NOT NULL,
+    fecha_fin DATE,
+    hora_inicio TEXT,
+    tipo TEXT NOT NULL DEFAULT 'general',
+    creado_por INTEGER,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_intranet_eventos_fecha ON intranet_eventos (fecha)'))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS intranet_documentos (
+    id SERIAL PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    categoria TEXT NOT NULL DEFAULT 'Otros',
+    nombre_archivo TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    tamano INTEGER NOT NULL,
+    datos BYTEA NOT NULL,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`))
+  .catch(err => console.error('⚠️  No se pudieron preparar las tablas de la intranet:', err.message));
+
 // Foto de perfil de cada cuenta (imagen pequeña en base64, la sube el propio usuario).
 pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`)
   .catch(err => console.error('⚠️  No se pudo agregar la columna "usuarios.foto":', err.message));
