@@ -72,51 +72,97 @@
     ══════════════════════════════ */
     #login-page {
       display: none;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: #e9edf5;
       z-index: 999;
     }
 
+    /* Foto del colegio a la derecha */
     .login-bg {
       position: absolute;
-      inset: 0;
+      top: 0; right: 0; bottom: 0;
+      left: 460px;
       background:
-        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(230,57,70,0.08) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 40% at 80% 20%, rgba(230,57,70,0.05) 0%, transparent 60%),
-        linear-gradient(rgba(10,10,14,0.82), rgba(10,10,14,0.82)),
+        linear-gradient(rgba(22,40,80,0.10), rgba(22,40,80,0.18)),
         url('cervantes-fachada.jpg');
-      background-size: cover, cover, cover, cover;
-      background-position: center, center, center, center;
+      background-size: cover, cover;
+      background-position: center, center;
       pointer-events: none;
     }
 
+    /* Panel izquierdo azul con la tarjeta de acceso */
+    .login-side {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 28px 64px;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255,255,255,0.07) 0, transparent 38%),
+        radial-gradient(circle at 90% 92%, rgba(255,255,255,0.06) 0, transparent 40%),
+        linear-gradient(180deg, #2f3f72 0%, #24335f 100%);
+      overflow-y: auto;
+    }
+
     .login-credit {
-      position: fixed;
+      position: absolute;
       left: 20px;
       right: 20px;
       bottom: 16px;
       z-index: 2;
+      text-align: center;
       font-family: 'DM Sans', sans-serif;
-      font-size: 11px;
+      font-size: 10px;
+      line-height: 1.5;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
+      color: rgba(255,255,255,0.6);
       pointer-events: none;
     }
 
     .login-card {
       position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border2);
-      padding: 2.5rem;
-      border-radius: 20px;
+      background: #ffffff;
+      color: #1c2333;
+      border: none;
+      padding: 2rem 2.2rem 1.8rem;
+      border-radius: 14px;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
+      box-shadow: 0 18px 50px rgba(8,16,40,0.35);
       animation: fadeUp 0.4s ease;
+    }
+    .login-card .logo { margin-bottom: 1.3rem; }
+    .login-card .logo img.login-logo { width: 230px; max-width: 80%; height: auto; margin-bottom: 1rem; }
+    .login-card .logo h1 { color: #1c2333; font-size: 20px; letter-spacing: -0.3px; }
+    .login-card .logo p { color: #5a6270; }
+    .login-card .field-label { color: #5a6270; }
+    .login-card .field-input {
+      background: #ffffff;
+      color: #1c2333;
+      border: 1.5px solid #cdd3e0;
+    }
+    .login-card .field-input::placeholder { color: #8890a0; }
+    .login-card .field-input:focus {
+      border-color: #34457a;
+      box-shadow: 0 0 0 3px rgba(52,69,122,0.15);
+    }
+    .login-card .btn-login { background: #34457a; }
+    .login-card .btn-login:hover { background: #26345f; }
+    .login-card .error-msg { color: #b3202c; }
+
+    @media (max-width: 820px) {
+      .login-bg { left: 0; }
+      .login-side {
+        width: 100%;
+        background: rgba(28,40,80,0.80);
+        justify-content: center;
+      }
     }
 
     @keyframes fadeUp {
@@ -2756,21 +2802,22 @@
   <!-- LOGIN -->
   <div id="login-page">
     <div class="login-bg"></div>
-    <div class="login-credit">Diseñado con ❤️ por R&amp;C Tech Solutions © 2026 - diseño y desarrollo de sistemas educativos</div>
-    <div class="login-card">
-      <div class="logo">
-        <img src="/icon-192.png" style="width:72px;height:72px;border-radius:16px;margin-bottom:1rem;object-fit:cover;">
-        <h1>CERVANTES SCHOOL</h1>
-        <h1>ScoreDocente</h1>
-        <p>Sistema de evaluación docente</p>
-        <p style="font-size:11px;color:var(--text3);margin-top:6px;letter-spacing:0.5px;">R&amp;C Tech Solutions</p>
+    <div class="login-side">
+      <div class="login-card">
+        <div class="logo">
+          <img class="login-logo" src="/Cervantes1.png" alt="Cervantes School">
+          <h1>¡Hola!</h1>
+          <p>Ingresa tus datos para continuar</p>
+        </div>
+        <div class="error-msg" id="error-msg"></div>
+        <label class="field-label">Correo electrónico</label>
+        <input class="field-input" type="email" id="email" placeholder="correo@cervantesschool.edu.pe">
+        <label class="field-label">Contraseña</label>
+        <input class="field-input" type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()">
+        <button class="btn-login" onclick="login()">Iniciar sesión</button>
+        <p style="text-align:center;font-size:11px;color:#8890a0;margin-top:14px;letter-spacing:0.3px;">ScoreDocente · Sistema de evaluación docente</p>
       </div>
-      <div class="error-msg" id="error-msg"></div>
-      <label class="field-label">Correo electrónico</label>
-      <input class="field-input" type="email" id="email" placeholder="correo@colegio.edu.pe">
-      <label class="field-label">Contraseña</label>
-      <input class="field-input" type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()">
-      <button class="btn-login" onclick="login()">Ingresar</button>
+      <div class="login-credit">Diseñado con ❤️ por R&amp;C Tech Solutions © 2026<br>diseño y desarrollo de sistemas educativos</div>
     </div>
   </div>
 
