@@ -3,6 +3,59 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
+const QRCode = require('qrcode');
+const totp = require('../utils/totp');
+
+// ── Sesión y verificación en dos pasos ──
+const ROLES_2FA = ['director', 'directora', 'coordinador_general'];
+const PRE_2FA_SECRET = () => process.env.JWT_SECRET + ':2fa';
+
+function emitirSesion(usuario, extra = {}) {
+  const token = jwt.sign(
+    { id: usuario.id, email: usuario.email, rol: usuario.rol, nombre: usuario.nombre },
+    process.env.JWT_SECRET,
+    { expiresIn: '8h' }
+  );
+  return {
+    token,
+    usuario: { id: usuario.id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol },
+    ...extra
+  };
+}
+
+// Límite de intentos del código: 5 fallos seguidos bloquean 10 minutos (en memoria).
+const intentos2fa = new Map();
+function bloqueado2fa(id) {
+  const r = intentos2fa.get(id);
+  return !!(r && r.hasta && r.hasta > Date.now());
+}
+function fallo2fa(id) {
+  const r = intentos2fa.get(id) || { n: 0, hasta: 0 };
+  r.n += 1;
+  if (r.n >= 5) { r.hasta = Date.now() + 10 * 60 * 1000; r.n = 0; }
+  intentos2fa.set(id, r);
+}
+function ok2fa(id) { intentos2fa.delete(id); }
+
+// Revisa un código de 6 dígitos o un código de recuperación. Devuelve
+// { ok, usadoRecuperacion, paso, recoveryRestante } sin modificar la base de datos.
+async function comprobarSegundoPaso(fila, codigo) {
+  const secreto = totp.descifrar(fila.totp_secret);
+  const paso = totp.verificarTotp(secreto, codigo, fila.totp_ultimo_paso);
+  if (paso !== null) return { ok: true, paso };
+  const rec = totp.normalizarCodigoRecuperacion(codigo);
+  if (rec && fila.totp_recovery) {
+    let lista = [];
+    try { lista = JSON.parse(fila.totp_recovery); } catch (e) { lista = []; }
+    for (let i = 0; i < lista.length; i++) {
+      if (await bcrypt.compare(rec, lista[i])) {
+        lista.splice(i, 1);
+        return { ok: true, usadoRecuperacion: true, recoveryRestante: lista };
+      }
+    }
+  }
+  return { ok: false };
+}
 
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
@@ -29,21 +82,14 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Credenciales incorrectas' });
     }
 
-    const token = jwt.sign(
-      { id: usuario.id, email: usuario.email, rol: usuario.rol, nombre: usuario.nombre },
-      process.env.JWT_SECRET,
-      { expiresIn: '8h' }
-    );
+    if (usuario.totp_activo) {
+      // Segundo paso: la clave fue correcta, falta el código del autenticador.
+      // Este "pre-token" se firma con otra clave: no sirve como sesión.
+      const preToken = jwt.sign({ id: usuario.id, fase: '2fa' }, PRE_2FA_SECRET(), { expiresIn: '5m' });
+      return res.json({ requiere_2fa: true, pre_token: preToken });
+    }
 
-    res.json({
-      token,
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre,
-        email: usuario.email,
-        rol: usuario.rol
-      }
-    });
+    res.json(emitirSesion(usuario));
 
   } catch (err) {
     console.error('Error en login:', err);
@@ -73,7 +119,7 @@ router.get('/usuarios', verificarToken, async (req, res) => {
     return res.status(403).json({ error: 'Solo el director puede ver usuarios' });
   }
   try {
-    const result = await db.query('SELECT id, nombre, email, rol, activo FROM usuarios');
+    const result = await db.query('SELECT id, nombre, email, rol, activo, totp_activo FROM usuarios');
     res.json(result.rows);
   } catch (err) {
     console.error('Error al obtener usuarios:', err);
@@ -122,6 +168,151 @@ router.patch('/usuarios/:id/desactivar', verificarToken, async (req, res) => {
     res.status(500).json({ error: 'Error al desactivar usuario' });
   }
 });
+// POST /api/auth/login/2fa  { pre_token, codigo }
+router.post('/login/2fa', async (req, res) => {
+  const { pre_token, codigo } = req.body || {};
+  let datos;
+  try {
+    datos = jwt.verify(String(pre_token || ''), PRE_2FA_SECRET());
+  } catch (e) {
+    return res.status(401).json({ error: 'La verificación venció. Vuelve a iniciar sesión.' });
+  }
+  if (!datos || datos.fase !== '2fa') return res.status(401).json({ error: 'Verificación no válida' });
+  if (bloqueado2fa(datos.id)) {
+    return res.status(429).json({ error: 'Demasiados intentos. Espera 10 minutos e inténtalo otra vez.' });
+  }
+  try {
+    const r = await db.query('SELECT * FROM usuarios WHERE id = $1 AND activo = true AND totp_activo = true', [datos.id]);
+    if (r.rows.length === 0) return res.status(401).json({ error: 'Verificación no válida' });
+    const fila = r.rows[0];
+    const c = await comprobarSegundoPaso(fila, codigo);
+    if (!c.ok) {
+      fallo2fa(fila.id);
+      return res.status(401).json({ error: 'Código incorrecto' });
+    }
+    ok2fa(fila.id);
+    if (c.usadoRecuperacion) {
+      await db.query('UPDATE usuarios SET totp_recovery = $1 WHERE id = $2', [JSON.stringify(c.recoveryRestante), fila.id]);
+      return res.json(emitirSesion(fila, { recuperacion_usada: true, codigos_restantes: c.recoveryRestante.length }));
+    }
+    await db.query('UPDATE usuarios SET totp_ultimo_paso = $1 WHERE id = $2', [c.paso, fila.id]);
+    res.json(emitirSesion(fila));
+  } catch (err) {
+    console.error('Error en login 2FA:', err);
+    res.status(500).json({ error: 'Error interno del servidor' });
+  }
+});
+
+// ── Activar / desactivar la verificación en dos pasos (solo dirección) ──
+function soloDireccion2fa(req, res, next) {
+  if (!ROLES_2FA.includes(req.usuario.rol)) {
+    return res.status(403).json({ error: 'Esta opción es para las cuentas de dirección' });
+  }
+  next();
+}
+
+// GET /api/auth/2fa/estado
+router.get('/2fa/estado', verificarToken, async (req, res) => {
+  try {
+    const r = await db.query('SELECT totp_activo, totp_recovery FROM usuarios WHERE id = $1', [req.usuario.id]);
+    const f = r.rows[0] || {};
+    let restantes = 0;
+    try { restantes = f.totp_recovery ? JSON.parse(f.totp_recovery).length : 0; } catch (e) { restantes = 0; }
+    res.json({ disponible: ROLES_2FA.includes(req.usuario.rol), activo: !!f.totp_activo, codigos_restantes: restantes });
+  } catch (err) {
+    console.error('Error al leer estado 2FA:', err);
+    res.status(500).json({ error: 'No se pudo leer el estado' });
+  }
+});
+
+// POST /api/auth/2fa/iniciar — genera un secreto nuevo (todavía NO queda activo)
+router.post('/2fa/iniciar', verificarToken, soloDireccion2fa, async (req, res) => {
+  try {
+    const r = await db.query('SELECT totp_activo, email FROM usuarios WHERE id = $1', [req.usuario.id]);
+    const f = r.rows[0];
+    if (!f) return res.status(404).json({ error: 'Usuario no encontrado' });
+    if (f.totp_activo) return res.status(400).json({ error: 'La verificación en dos pasos ya está activa' });
+    const secreto = totp.generarSecreto();
+    await db.query('UPDATE usuarios SET totp_secret = $1, totp_activo = false, totp_recovery = NULL, totp_ultimo_paso = 0 WHERE id = $2',
+      [totp.cifrar(secreto), req.usuario.id]);
+    const otpauth = totp.urlOtpauth(secreto, f.email);
+    const qr = await QRCode.toDataURL(otpauth, { margin: 1, width: 240 });
+    res.json({ secreto, otpauth, qr });
+  } catch (err) {
+    console.error('Error al iniciar 2FA:', err);
+    res.status(500).json({ error: 'No se pudo preparar la verificación' });
+  }
+});
+
+// POST /api/auth/2fa/activar  { codigo } — confirma con un código y entrega los códigos de recuperación
+router.post('/2fa/activar', verificarToken, soloDireccion2fa, async (req, res) => {
+  const { codigo } = req.body || {};
+  if (bloqueado2fa(req.usuario.id)) return res.status(429).json({ error: 'Demasiados intentos. Espera 10 minutos.' });
+  try {
+    const r = await db.query('SELECT totp_secret, totp_activo, totp_ultimo_paso FROM usuarios WHERE id = $1', [req.usuario.id]);
+    const f = r.rows[0];
+    if (!f || !f.totp_secret) return res.status(400).json({ error: 'Primero genera el código QR' });
+    if (f.totp_activo) return res.status(400).json({ error: 'Ya está activa' });
+    const paso = totp.verificarTotp(totp.descifrar(f.totp_secret), codigo, 0);
+    if (paso === null) {
+      fallo2fa(req.usuario.id);
+      return res.status(400).json({ error: 'Código incorrecto. Revisa que la hora de tu celular sea automática.' });
+    }
+    ok2fa(req.usuario.id);
+    const codigos = totp.generarCodigosRecuperacion(8);
+    const hashes = [];
+    for (const c of codigos) hashes.push(await bcrypt.hash(c, 8));
+    await db.query('UPDATE usuarios SET totp_activo = true, totp_recovery = $1, totp_ultimo_paso = $2 WHERE id = $3',
+      [JSON.stringify(hashes), paso, req.usuario.id]);
+    res.json({ ok: true, codigos });
+  } catch (err) {
+    console.error('Error al activar 2FA:', err);
+    res.status(500).json({ error: 'No se pudo activar' });
+  }
+});
+
+// POST /api/auth/2fa/desactivar  { password, codigo }
+router.post('/2fa/desactivar', verificarToken, soloDireccion2fa, async (req, res) => {
+  const { password, codigo } = req.body || {};
+  if (bloqueado2fa(req.usuario.id)) return res.status(429).json({ error: 'Demasiados intentos. Espera 10 minutos.' });
+  try {
+    const r = await db.query('SELECT * FROM usuarios WHERE id = $1', [req.usuario.id]);
+    const f = r.rows[0];
+    if (!f || !f.totp_activo) return res.status(400).json({ error: 'La verificación en dos pasos no está activa' });
+    const passOk = await bcrypt.compare(String(password || ''), f.password_hash);
+    const c = passOk ? await comprobarSegundoPaso(f, codigo) : { ok: false };
+    if (!c.ok) {
+      fallo2fa(req.usuario.id);
+      return res.status(401).json({ error: 'La contraseña o el código no son correctos' });
+    }
+    ok2fa(req.usuario.id);
+    await db.query('UPDATE usuarios SET totp_activo = false, totp_secret = NULL, totp_recovery = NULL, totp_ultimo_paso = 0 WHERE id = $1', [req.usuario.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Error al desactivar 2FA:', err);
+    res.status(500).json({ error: 'No se pudo desactivar' });
+  }
+});
+
+// POST /api/auth/2fa/reiniciar/:id — SOLO el Gerente General (rol director): quita la
+// verificación de otra cuenta, por ejemplo si perdió su celular y sus códigos de recuperación.
+router.post('/2fa/reiniciar/:id', verificarToken, async (req, res) => {
+  if (req.usuario.rol !== 'director') {
+    return res.status(403).json({ error: 'Solo el Gerente General puede reiniciar la verificación de otra cuenta' });
+  }
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Cuenta no válida' });
+  try {
+    const r = await db.query('UPDATE usuarios SET totp_activo = false, totp_secret = NULL, totp_recovery = NULL, totp_ultimo_paso = 0 WHERE id = $1', [id]);
+    ok2fa(id);
+    console.log('🔐 2FA reiniciada para el usuario', id, 'por', req.usuario.email);
+    res.json({ ok: true, cuentas: r.rowCount });
+  } catch (err) {
+    console.error('Error al reiniciar 2FA:', err);
+    res.status(500).json({ error: 'No se pudo reiniciar' });
+  }
+});
+
 // Foto de perfil: cada persona solo ve y cambia la suya.
 const FOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 const FOTO_MAX_CHARS = 400000;

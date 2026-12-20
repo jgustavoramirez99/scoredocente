@@ -607,6 +607,37 @@
     .perfil-acciones a:hover { color: #ffffff; }
     .tb-avatar { background-size: cover; background-position: center; }
 
+    /* Verificación en dos pasos */
+    .login-card a { color: #34457a; cursor: pointer; text-decoration: underline; }
+    .login-card .login-2fa-txt { font-size: 14px; color: #3b4668; margin-bottom: 1rem; line-height: 1.5; text-align: center; }
+    .banner-2fa {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 14px 18px; margin-bottom: 1.25rem;
+      background: rgba(52,69,122,0.12); border: 1px solid rgba(52,69,122,0.35);
+      border-radius: 12px; color: var(--text); font-size: 14px;
+    }
+    .banner-2fa button {
+      margin-left: auto; padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer;
+      background: #34457a; color: #fff; font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    }
+    .m2fa-overlay { position: fixed; inset: 0; z-index: 1300; background: rgba(8,16,40,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .m2fa-card { background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: 16px; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; padding: 1.4rem 1.6rem 1.6rem; }
+    .m2fa-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .m2fa-head h3 { font-size: 18px; font-weight: 700; margin: 0; }
+    .m2fa-x { background: none; border: none; color: var(--text2); font-size: 22px; cursor: pointer; }
+    .m2fa-card p { font-size: 14px; line-height: 1.55; color: var(--text2); margin-bottom: 12px; }
+    .m2fa-card ol { font-size: 14px; line-height: 1.6; color: var(--text2); padding-left: 20px; margin-bottom: 12px; }
+    .m2fa-card input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border2); background: var(--surface2); color: var(--text); font-size: 16px; font-family: 'DM Sans', sans-serif; }
+    .m2fa-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #34457a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .m2fa-btn.sec { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+    .m2fa-btn.rojo { background: #c1121f; }
+    .m2fa-qr { display: block; margin: 8px auto 10px; width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 10px; }
+    .m2fa-sec { text-align: center; font-family: monospace; font-size: 14px; letter-spacing: 1px; color: var(--text); word-break: break-all; margin-bottom: 12px; }
+    .m2fa-codigos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; }
+    .m2fa-codigos div { font-family: monospace; font-size: 16px; text-align: center; padding: 8px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); color: var(--text); }
+    .m2fa-ok { color: #1a9e55 !important; font-weight: 600; }
+    .m2fa-err { color: #c1121f; font-size: 13px; margin-bottom: 10px; display: none; }
+
     .main-content { flex: 1 1 auto; padding-top: calc(2rem + var(--topbar-h)); transition: margin-left 0.25s ease; }
     body.sb-oculta .sidebar { transform: translateX(-100%); }
     body.sb-oculta .main-content { margin-left: 0; }
@@ -2990,11 +3021,22 @@
           <p>Ingresa tus datos para continuar</p>
         </div>
         <div class="error-msg" id="error-msg"></div>
-        <label class="field-label">Correo electrónico</label>
-        <input class="field-input" type="email" id="email" placeholder="correo@cervantesschool.edu.pe">
-        <label class="field-label">Contraseña</label>
-        <input class="field-input" type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()">
-        <button class="btn-login" onclick="login()">Iniciar sesión</button>
+        <div id="login-paso1">
+          <label class="field-label">Correo electrónico</label>
+          <input class="field-input" type="email" id="email" placeholder="correo@cervantesschool.edu.pe">
+          <label class="field-label">Contraseña</label>
+          <input class="field-input" type="password" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') login()">
+          <button class="btn-login" onclick="login()">Iniciar sesión</button>
+        </div>
+        <div id="login-paso2" style="display:none">
+          <p class="login-2fa-txt" id="login-2fa-txt">Abre Google Authenticator y escribe el código de 6 dígitos de tu cuenta.</p>
+          <label class="field-label" id="login-2fa-label">Código de verificación</label>
+          <input class="field-input" type="text" id="codigo-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="14" placeholder="123456" onkeydown="if(event.key==='Enter') verificar2fa()">
+          <button class="btn-login" onclick="verificar2fa()">Verificar</button>
+          <div style="text-align:center;margin-top:14px;font-size:13px;color:#5a6270">
+            <a id="login-2fa-alt" onclick="alternarCodigoRecuperacion()">Usar un código de recuperación</a> &nbsp;·&nbsp; <a onclick="volverLogin()">Volver</a>
+          </div>
+        </div>
         <p style="text-align:center;font-size:11px;color:#8890a0;margin-top:14px;letter-spacing:0.3px;">ScoreDocente · Sistema de evaluación docente</p>
       </div>
       <div class="login-credit">Diseñado con ❤️ por R&amp;C Tech Solutions © 2026<br>diseño y desarrollo de sistemas educativos</div>
@@ -3099,6 +3141,7 @@
           <div class="page-title">Resumen General</div>
           <div class="page-subtitle">Vista en tiempo real del sistema</div>
         </div>
+        <div class="banner-2fa" id="banner-2fa" style="display:none"></div>
         <div class="accesos-rapidos" id="accesos-rapidos"></div>
         <div class="stats-grid">
           <div class="stat-card">
@@ -3523,8 +3566,8 @@
         <div class="table-card">
           <div class="table-header"><h3>Usuarios del sistema</h3></div>
           <table>
-            <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th></tr></thead>
-            <tbody id="tabla-usuarios"><tr><td colspan="4"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr></tbody>
+            <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Verificación 2 pasos</th></tr></thead>
+            <tbody id="tabla-usuarios"><tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⏳</div><p>Cargando...</p></div></td></tr></tbody>
           </table>
         </div>
       </div>
@@ -5891,15 +5934,240 @@
           errorMsg.style.display = 'block';
           return;
         }
-        token = data.token;
-        usuario = data.usuario;
-        localStorage.setItem('token', token);
-        localStorage.setItem('usuario', JSON.stringify(usuario));
-        mostrarPanel();
+        if (data.requiere_2fa) {
+          preToken2fa = data.pre_token;
+          document.getElementById('password').value = '';
+          document.getElementById('login-paso1').style.display = 'none';
+          document.getElementById('login-paso2').style.display = 'block';
+          modoRecuperacion2fa = false;
+          pintarModo2fa();
+          const c = document.getElementById('codigo-2fa');
+          c.value = '';
+          c.focus();
+          return;
+        }
+        completarLogin(data);
       } catch (err) {
         errorMsg.textContent = 'Error de conexión';
         errorMsg.style.display = 'block';
       }
+    }
+
+    // ── Segundo paso del login (Google Authenticator) ──
+    let preToken2fa = null;
+    let modoRecuperacion2fa = false;
+
+    function completarLogin(data) {
+      token = data.token;
+      usuario = data.usuario;
+      localStorage.setItem('token', token);
+      localStorage.setItem('usuario', JSON.stringify(usuario));
+      if (data.recuperacion_usada) {
+        alert('Entraste con un código de recuperación. Te quedan ' + data.codigos_restantes + '. Cuando puedas, desactiva y vuelve a activar la verificación para tener códigos nuevos.');
+      }
+      mostrarPanel();
+    }
+
+    function pintarModo2fa() {
+      const c = document.getElementById('codigo-2fa');
+      document.getElementById('login-2fa-txt').textContent = modoRecuperacion2fa
+        ? 'Escribe uno de tus códigos de recuperación (formato xxxx-xxxx). Cada código sirve una sola vez.'
+        : 'Abre Google Authenticator y escribe el código de 6 dígitos de tu cuenta.';
+      document.getElementById('login-2fa-label').textContent = modoRecuperacion2fa ? 'Código de recuperación' : 'Código de verificación';
+      document.getElementById('login-2fa-alt').textContent = modoRecuperacion2fa ? 'Usar el código del autenticador' : 'Usar un código de recuperación';
+      c.placeholder = modoRecuperacion2fa ? 'abcd-1234' : '123456';
+      c.inputMode = modoRecuperacion2fa ? 'text' : 'numeric';
+    }
+
+    function alternarCodigoRecuperacion() {
+      modoRecuperacion2fa = !modoRecuperacion2fa;
+      pintarModo2fa();
+      const c = document.getElementById('codigo-2fa');
+      c.value = '';
+      c.focus();
+    }
+
+    function volverLogin(mensaje) {
+      preToken2fa = null;
+      document.getElementById('login-paso2').style.display = 'none';
+      document.getElementById('login-paso1').style.display = 'block';
+      const errorMsg = document.getElementById('error-msg');
+      if (mensaje) { errorMsg.textContent = mensaje; errorMsg.style.display = 'block'; }
+      else errorMsg.style.display = 'none';
+    }
+
+    async function verificar2fa() {
+      const errorMsg = document.getElementById('error-msg');
+      errorMsg.style.display = 'none';
+      const codigo = document.getElementById('codigo-2fa').value;
+      try {
+        const res = await fetch('/api/auth/login/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pre_token: preToken2fa, codigo })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 401 && /venci/i.test(data.error || '')) { volverLogin(data.error); return; }
+          errorMsg.textContent = data.error || 'No se pudo verificar';
+          errorMsg.style.display = 'block';
+          return;
+        }
+        completarLogin(data);
+      } catch (err) {
+        errorMsg.textContent = 'Error de conexión';
+        errorMsg.style.display = 'block';
+      }
+    }
+
+    // ── Configuración de la verificación en dos pasos (Gerente, directora y coordinadores) ──
+    const ROLES_2FA_UI = ['director', 'directora', 'coordinador_general'];
+    function esRol2fa() { return !!(usuario && ROLES_2FA_UI.includes(usuario.rol)); }
+
+    async function api2fa(metodo, url, cuerpo) {
+      try {
+        const res = await fetch('/api/auth/2fa/' + url, {
+          method: metodo,
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: cuerpo ? JSON.stringify(cuerpo) : undefined
+        });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      } catch (e) {
+        return { ok: false, data: { error: 'Error de conexión' } };
+      }
+    }
+
+    function cerrarModal2fa() {
+      const m = document.getElementById('modal-2fa');
+      if (m) m.remove();
+      actualizarBanner2fa();
+    }
+
+    function cuerpoModal2fa() {
+      let m = document.getElementById('modal-2fa');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'modal-2fa';
+        m.className = 'm2fa-overlay';
+        m.innerHTML = '<div class="m2fa-card"><div class="m2fa-head"><h3>Verificación en dos pasos</h3><button class="m2fa-x" aria-label="Cerrar">&times;</button></div><div id="m2fa-cuerpo"></div></div>';
+        m.querySelector('.m2fa-x').onclick = cerrarModal2fa;
+        document.body.appendChild(m);
+      }
+      const c = document.getElementById('m2fa-cuerpo');
+      c.textContent = '';
+      return c;
+    }
+
+    function el2fa(tag, opciones, hijos) {
+      const e = document.createElement(tag);
+      if (opciones) Object.keys(opciones).forEach(k => {
+        if (k === 'texto') e.textContent = opciones[k];
+        else if (k === 'onclick') e.onclick = opciones[k];
+        else e.setAttribute(k, opciones[k]);
+      });
+      (hijos || []).forEach(h => e.appendChild(h));
+      return e;
+    }
+
+    async function abrirSeguridad2fa() {
+      const c = cuerpoModal2fa();
+      c.appendChild(el2fa('p', { texto: 'Cargando…' }));
+      const r = await api2fa('GET', 'estado');
+      if (!r.ok) { const c2 = cuerpoModal2fa(); c2.appendChild(el2fa('p', { texto: r.data.error || 'No se pudo cargar' })); return; }
+      if (r.data.activo) pintarActiva2fa(r.data.codigos_restantes);
+      else pintarInicio2fa();
+    }
+
+    function pintarInicio2fa() {
+      const c = cuerpoModal2fa();
+      c.appendChild(el2fa('p', { texto: 'Protege tu cuenta con un segundo paso: además de tu contraseña, el sistema te pedirá un código de 6 dígitos de la aplicación Google Authenticator en tu celular. Es opcional y la activas tú.' }));
+      c.appendChild(el2fa('button', { class: 'm2fa-btn', texto: 'Activar verificación en dos pasos', onclick: iniciar2fa }));
+    }
+
+    async function iniciar2fa() {
+      const r = await api2fa('POST', 'iniciar', {});
+      const c = cuerpoModal2fa();
+      if (!r.ok) { c.appendChild(el2fa('p', { texto: r.data.error || 'No se pudo preparar la verificación' })); return; }
+      const ol = el2fa('ol');
+      ['Instala Google Authenticator en tu celular (Play Store o App Store).', 'Ábrelo, toca el botón + y elige "Escanear código QR".', 'Escanea este código y escribe abajo el número de 6 dígitos que te muestre.'].forEach(t => ol.appendChild(el2fa('li', { texto: t })));
+      c.appendChild(ol);
+      if (/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(r.data.qr || '')) {
+        const img = el2fa('img', { class: 'm2fa-qr', alt: 'Código QR para Google Authenticator' });
+        img.src = r.data.qr;
+        c.appendChild(img);
+      }
+      c.appendChild(el2fa('p', { texto: 'Si no puedes escanear, escribe esta clave a mano en la aplicación:' }));
+      c.appendChild(el2fa('div', { class: 'm2fa-sec', texto: String(r.data.secreto || '').replace(/(.{4})/g, '$1 ').trim() }));
+      const inp = el2fa('input', { type: 'text', id: 'm2fa-codigo', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: 'Código de 6 dígitos' });
+      c.appendChild(inp);
+      c.appendChild(el2fa('div', { class: 'm2fa-err', id: 'm2fa-err' }));
+      c.appendChild(el2fa('button', { class: 'm2fa-btn', texto: 'Confirmar y activar', onclick: confirmar2fa }));
+      inp.focus();
+    }
+
+    function error2fa(texto) {
+      const e = document.getElementById('m2fa-err');
+      if (e) { e.textContent = texto; e.style.display = 'block'; }
+    }
+
+    async function confirmar2fa() {
+      const codigo = (document.getElementById('m2fa-codigo').value || '').trim();
+      const r = await api2fa('POST', 'activar', { codigo });
+      if (!r.ok) { error2fa(r.data.error || 'No se pudo activar'); return; }
+      pintarCodigos2fa(r.data.codigos || []);
+    }
+
+    function pintarCodigos2fa(codigos) {
+      const c = cuerpoModal2fa();
+      c.appendChild(el2fa('p', { class: 'm2fa-ok', texto: '✅ Verificación en dos pasos activada' }));
+      c.appendChild(el2fa('p', { texto: 'Guarda estos códigos de recuperación en un lugar seguro (por ejemplo, impresos). Si pierdes tu celular, cada uno te permite entrar una sola vez. No se vuelven a mostrar.' }));
+      const g = el2fa('div', { class: 'm2fa-codigos' });
+      codigos.forEach(k => g.appendChild(el2fa('div', { texto: k })));
+      c.appendChild(g);
+      c.appendChild(el2fa('button', { class: 'm2fa-btn sec', texto: 'Copiar códigos', onclick: async function () {
+        try { await navigator.clipboard.writeText(codigos.join('\n')); this.textContent = 'Copiados ✓'; } catch (e) { alert('No se pudo copiar. Anótalos a mano.'); }
+      } }));
+      c.appendChild(el2fa('div', { style: 'height:10px' }));
+      c.appendChild(el2fa('button', { class: 'm2fa-btn', texto: 'Ya los guardé, cerrar', onclick: cerrarModal2fa }));
+    }
+
+    function pintarActiva2fa(restantes) {
+      const c = cuerpoModal2fa();
+      c.appendChild(el2fa('p', { class: 'm2fa-ok', texto: '✅ La verificación en dos pasos está activa' }));
+      c.appendChild(el2fa('p', { texto: 'Códigos de recuperación disponibles: ' + Number(restantes || 0) + '.' }));
+      c.appendChild(el2fa('p', { texto: 'Para desactivarla, escribe tu contraseña y un código actual de Google Authenticator.' }));
+      c.appendChild(el2fa('input', { type: 'password', id: 'm2fa-pass', placeholder: 'Tu contraseña', autocomplete: 'current-password' }));
+      c.appendChild(el2fa('input', { type: 'text', id: 'm2fa-codigo', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '14', placeholder: 'Código de 6 dígitos' }));
+      c.appendChild(el2fa('div', { class: 'm2fa-err', id: 'm2fa-err' }));
+      c.appendChild(el2fa('button', { class: 'm2fa-btn rojo', texto: 'Desactivar', onclick: desactivar2fa }));
+    }
+
+    async function desactivar2fa() {
+      const password = document.getElementById('m2fa-pass').value;
+      const codigo = (document.getElementById('m2fa-codigo').value || '').trim();
+      const r = await api2fa('POST', 'desactivar', { password, codigo });
+      if (!r.ok) { error2fa(r.data.error || 'No se pudo desactivar'); return; }
+      pintarInicio2fa();
+    }
+
+    async function actualizarBanner2fa() {
+      const b = document.getElementById('banner-2fa');
+      if (!b) return;
+      if (!esRol2fa()) { b.style.display = 'none'; return; }
+      const r = await api2fa('GET', 'estado');
+      if (!r.ok || r.data.activo) { b.style.display = 'none'; return; }
+      b.textContent = '';
+      b.appendChild(el2fa('span', { texto: '🔒 Protege tu cuenta: activa la verificación en dos pasos con Google Authenticator.' }));
+      b.appendChild(el2fa('button', { texto: 'Activar ahora', onclick: abrirSeguridad2fa }));
+      b.style.display = 'flex';
+    }
+
+    async function reiniciar2faUsuario(id) {
+      if (!confirm('¿Reiniciar la verificación en dos pasos de esta cuenta? Podrá entrar solo con su contraseña y volver a activarla.')) return;
+      const r = await api2fa('POST', 'reiniciar/' + Number(id), {});
+      if (!r.ok) { alert(r.data.error || 'No se pudo reiniciar'); return; }
+      cargarDatosDirector();
     }
 
     const EMAIL_LAURA_BIENVENIDA = 'laurachavez@cervantesschool.edu.pe';
@@ -7528,13 +7796,14 @@
         if (!box) {
           box = document.createElement('div');
           box.className = 'perfil-side';
-          box.innerHTML = '<div class="perfil-foto-wrap" title="Cambiar foto" role="button" tabindex="0"><div class="perfil-foto"></div><div class="perfil-cam">📷</div></div><div class="perfil-nombre"></div><div class="perfil-rol"></div><div class="perfil-acciones"><a data-acc="cambiar">Cambiar foto</a><span data-sep> · </span><a data-acc="quitar">Quitar</a></div>';
+          box.innerHTML = '<div class="perfil-foto-wrap" title="Cambiar foto" role="button" tabindex="0"><div class="perfil-foto"></div><div class="perfil-cam">📷</div></div><div class="perfil-nombre"></div><div class="perfil-rol"></div><div class="perfil-acciones"><a data-acc="cambiar">Cambiar foto</a><span data-sep> · </span><a data-acc="quitar">Quitar</a></div><div class="perfil-acciones" data-seg><a data-acc="seguridad">🔒 Seguridad de la cuenta</a></div>';
           sb.insertBefore(box, sb.firstChild);
           const wrap = box.querySelector('.perfil-foto-wrap');
           wrap.onclick = elegirFotoPerfil;
           wrap.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegirFotoPerfil(); } };
           box.querySelector('[data-acc="cambiar"]').onclick = elegirFotoPerfil;
           box.querySelector('[data-acc="quitar"]').onclick = quitarFotoPerfil;
+          box.querySelector('[data-acc="seguridad"]').onclick = abrirSeguridad2fa;
         }
         const foto = box.querySelector('.perfil-foto');
         foto.style.backgroundImage = hayFoto ? 'url("' + fotoPerfil + '")' : 'none';
@@ -7543,6 +7812,7 @@
         box.querySelector('.perfil-rol').textContent = rol;
         box.querySelector('[data-acc="quitar"]').style.display = hayFoto ? '' : 'none';
         box.querySelector('[data-sep]').style.display = hayFoto ? '' : 'none';
+        box.querySelector('[data-seg]').style.display = esRol2fa() ? '' : 'none';
       });
       const av = document.getElementById('tb-avatar');
       if (av) {
@@ -7739,6 +8009,7 @@
     const chatbotFabDir = document.getElementById('chatbot-fab-dir');
     if (chatbotFabDir && usuario.email !== EMAIL_COORDINADORES) chatbotFabDir.style.display = 'none';
     renderAccesosRapidos();
+    actualizarBanner2fa();
     } else if (usuario.rol === 'psicologa') {
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
@@ -9163,6 +9434,7 @@
             <td style="color:var(--text3)">${u.email}</td>
             <td><span class="badge ${u.rol === 'director' ? 'badge-red' : 'badge-amber'}">${u.rol}</span></td>
             <td><span class="badge ${u.activo ? 'badge-green' : 'badge-gray'}">${u.activo ? 'Activo' : 'Inactivo'}</span></td>
+            <td>${u.totp_activo ? '<span class="badge badge-green">Activa</span>' + (usuario.rol === 'director' ? ' <button class="eval-btn" onclick="reiniciar2faUsuario(' + Number(u.id) + ')">Reiniciar</button>' : '') : '<span style="color:var(--text3)">—</span>'}</td>
           </tr>`).join('');
 // Ocultar botones de acción para roles de solo lectura
         if (usuario.rol !== 'director') {

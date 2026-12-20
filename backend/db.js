@@ -251,6 +251,14 @@ pool.query(`CREATE TABLE IF NOT EXISTS examenes_clave_estado (
   .then(r => { if (r && r.rowCount) console.log(`✅ ${r.rowCount} clave(s) que ya estaban completas se aprobaron automáticamente (para no romper lo que ya funcionaba)`); })
   .catch(err => console.error('⚠️  No se pudo verificar/crear la tabla "examenes_clave_estado":', err.message));
 
+// Verificación en dos pasos (Google Authenticator): opcional, la activa cada usuario de dirección.
+pool.query(`ALTER TABLE usuarios
+    ADD COLUMN IF NOT EXISTS totp_secret TEXT,
+    ADD COLUMN IF NOT EXISTS totp_activo BOOLEAN NOT NULL DEFAULT false,
+    ADD COLUMN IF NOT EXISTS totp_recovery TEXT,
+    ADD COLUMN IF NOT EXISTS totp_ultimo_paso BIGINT NOT NULL DEFAULT 0`)
+  .catch(err => console.error('⚠️  No se pudieron agregar las columnas de verificación en dos pasos:', err.message));
+
 // Foto de perfil de cada cuenta (imagen pequeña en base64, la sube el propio usuario).
 pool.query(`ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`)
   .catch(err => console.error('⚠️  No se pudo agregar la columna "usuarios.foto":', err.message));
