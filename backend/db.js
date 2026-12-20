@@ -408,6 +408,37 @@ pool.query(`CREATE TABLE IF NOT EXISTS intranet_sesiones (
   .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_intranet_contenidos_aula ON intranet_contenidos (curso_id, salon_id)'))
   .catch(err => console.error('⚠️  No se pudieron preparar las sesiones del aula virtual:', err.message));
 
+// Psicología: ficha del alumno (incidencias, anecdotario, entrevistas y documentos). Solo la psicóloga (y Laura) escriben.
+pool.query(`CREATE TABLE IF NOT EXISTS psico_registros (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL,
+    fecha DATE NOT NULL,
+    titulo TEXT NOT NULL,
+    detalle TEXT,
+    acciones TEXT,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`)
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_psico_registros_alumno ON psico_registros (alumno_id)'))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS psico_documentos (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL,
+    titulo TEXT NOT NULL,
+    nombre_archivo TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    tamano INTEGER NOT NULL,
+    datos BYTEA NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT true,
+    autor_id INTEGER,
+    autor_nombre TEXT,
+    creado_en TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_psico_documentos_alumno ON psico_documentos (alumno_id)'))
+  .catch(err => console.error('⚠️  No se pudieron preparar las fichas de psicología:', err.message));
+
 // Cuentas de TUTOR: qué salones puede digitar cada una (examen IV Bimestre).
 // Si usuarios.rol es un tipo ENUM, se agrega el valor 'tutor' (si es texto, no hace nada).
 pool.query(`SELECT data_type, udt_name FROM information_schema.columns WHERE table_name = 'usuarios' AND column_name = 'rol'`)

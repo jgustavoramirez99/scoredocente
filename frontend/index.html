@@ -2597,6 +2597,35 @@
     .au-modal-cuerpo .intra-err { flex: 1 1 100%; }
     .au-modal-pie { display: flex; gap: 10px; padding: 12px 18px 18px; }
     .au-modal-pie .intra-btn { flex: 1; }
+    /* ── Psicología: fichas ── */
+    .pf-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+    @media (max-width: 1000px) { .pf-dos { grid-template-columns: 1fr; } }
+    .pf-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (max-width: 1000px) { .pf-grid { grid-template-columns: 1fr; } }
+    .pf-filtros { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--border); }
+    .pf-filtros select, .pf-filtros input[type=text] { padding: 9px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; font-size: 14px; color: var(--text); font-family: 'DM Sans', sans-serif; }
+    .pf-alumnos { max-height: calc(100vh - 300px); min-height: 180px; overflow: auto; }
+    .pf-al { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .pf-al:hover { background: var(--surface2); }
+    .pf-al.sel { background: #e4e9f6; }
+    .pf-al .n { font-weight: 600; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+    .pf-al .s { font-size: 12px; color: var(--text3); }
+    .pf-al .b { font-size: 11px; font-weight: 700; color: #1f6fb2; background: rgba(46,134,222,.14); border-radius: 10px; padding: 2px 8px; flex-shrink: 0; }
+    .pf-ficha { padding: 0; min-width: 0; }
+    .pf-cab { padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--text); text-transform: uppercase; font-size: 14px; overflow-wrap: anywhere; }
+    .pf-tabs { display: flex; gap: 2px; flex-wrap: wrap; padding: 10px 14px 0; border-bottom: 1px solid var(--border); }
+    .pf-tab { padding: 10px 16px; cursor: pointer; font-size: 14px; color: #1d5fa8; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: none; font-family: 'DM Sans', sans-serif; }
+    .pf-tab.act { background: var(--surface); color: var(--text); border-color: var(--border); font-weight: 600; margin-bottom: -1px; }
+    .pf-cuerpo { padding: 16px 18px 20px; }
+    .pf-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .pf-dato { background: var(--surface2); border-radius: 8px; padding: 10px 12px; }
+    .pf-dato small { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; color: var(--text3); }
+    .pf-dato span { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .pf-reg { border-left: 4px solid #34457a; background: var(--surface2); border-radius: 6px; padding: 10px 14px; margin-top: 10px; }
+    .pf-reg .t { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+    .pf-reg .m { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    .pf-reg .d { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text2); font-size: 14px; margin-top: 6px; }
+    .pf-reg .d b { color: var(--text); }
     .au-checks { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
     .au-niv { display: inline-block; font-size: 11.5px; font-weight: 700; color: #34457a; background: #e4e9f6; border-radius: 6px; padding: 2px 8px; margin-right: 4px; }
     /* ── Selector de módulos (estilo Cubicol) ── */
@@ -4941,14 +4970,18 @@
       </div>
       <div class="role-tag">Panel Psicología</div>
     </div>
-    <div class="nav-section">Tutoría</div>
-    <div class="nav-item active" onclick="showSectionPsico('psico-tutores', this)">📘 Tutores</div>
+    <div class="nav-section">Psicología</div>
+    <div class="nav-item active" onclick="showSectionPsico('psico-inicio', this)">🏠 Inicio</div>
+    <div class="nav-section">Evaluación de tutores</div>
+    <div class="nav-item" onclick="showSectionPsico('psico-tutores', this)">📘 Tutores</div>
     <div class="nav-item" onclick="showSectionPsico('psico-historial', this)">📋 Historial</div>
     <div class="nav-item" onclick="showSectionPsico('psico-resultados', this)">📊 Resultados</div>
-    <div class="nav-section">Asistencia</div>
-    <div class="nav-item" onclick="showSectionPsico('psico-reportes', this)">📄 Reportes</div>
+    <div class="nav-section">Fichas</div>
+    <div class="nav-item" onclick="showSectionPsico('psico-fichas', this)">🧑‍🎓 Alumnos</div>
+    <div class="nav-item" onclick="showSectionPsico('psico-docfichas', this)">👩‍🏫 Docentes</div>
     <div class="nav-section">Seguimiento</div>
-    <div class="nav-item" onclick="showSectionPsico('psico-lista', this)">🧑‍🎓 Lista de Alumnos</div>
+    <div class="nav-item" onclick="showSectionPsico('psico-lista', this)">📌 Alumnos derivados</div>
+    <div class="nav-item" onclick="showSectionPsico('psico-reportes', this)">📄 Reportes de asistencia</div>
     <div class="sidebar-footer">
       <div class="user-chip">
         <div class="user-avatar">👤</div>
@@ -4964,7 +4997,55 @@
   </div>
   <div class="main-content">
 
-    <div class="section active" id="section-psico-tutores">
+    <div class="section active" id="section-psico-inicio">
+      <div class="page-header">
+        <div class="page-title">Psicología</div>
+        <div class="page-subtitle">Resumen de lo que evalúas y registras</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📘</div><div class="stat-number" id="pi-pendientes">—</div><div class="stat-label">Tutores por evaluar hoy</div></div>
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-number" id="pi-evals">—</div><div class="stat-label">Evaluaciones de tutoría</div></div>
+        <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-number" id="pi-prom">—</div><div class="stat-label">Promedio de tutoría</div></div>
+        <div class="stat-card"><div class="stat-icon">🧑‍🎓</div><div class="stat-number" id="pi-seg">—</div><div class="stat-label">Alumnos en seguimiento</div></div>
+        <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-number" id="pi-inc">—</div><div class="stat-label">Incidencias (30 días)</div></div>
+        <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-number" id="pi-ane">—</div><div class="stat-label">Anecdotario (30 días)</div></div>
+        <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-number" id="pi-ent">—</div><div class="stat-label">Entrevistas (30 días)</div></div>
+      </div>
+      <div class="pf-dos">
+        <div class="table-card"><div class="table-header"><h3>Últimos registros de fichas</h3></div><div id="pi-ultimos" style="padding:0.5rem 1.25rem 1rem"></div></div>
+        <div class="table-card"><div class="table-header"><h3>Tutores mejor evaluados</h3></div><div id="pi-ranking" style="padding:0.5rem 1.25rem 1rem"></div></div>
+      </div>
+    </div>
+
+    <div class="section" id="section-psico-fichas">
+      <div class="page-header">
+        <div class="page-title">Fichas de alumnos</div>
+        <div class="page-subtitle">Elige un alumno para ver su ficha y registrar incidencias, anecdotario, entrevistas y documentos.</div>
+      </div>
+      <div class="pf-grid">
+        <div class="table-card pf-lista">
+          <div class="pf-filtros">
+            <select id="pf-salon" onchange="pfCargarAlumnos()"><option value="">Todos los salones</option></select>
+            <input type="text" id="pf-buscar" placeholder="Buscar alumno…" oninput="pfBuscarDebounce()">
+            <label class="intra-check"><input type="checkbox" id="pf-retirados" onchange="pfCargarAlumnos()"> Incluir retirados</label>
+          </div>
+          <div id="pf-alumnos" class="pf-alumnos"></div>
+        </div>
+        <div class="table-card pf-ficha" id="pf-ficha"><div class="au-vacio" style="border:none">Elige un alumno de la lista.</div></div>
+      </div>
+    </div>
+
+    <div class="section" id="section-psico-docfichas">
+      <div class="page-header">
+        <div class="page-title">Fichas de docentes</div>
+        <div class="page-subtitle">Solo lectura. Por privacidad no incluye DNI, dirección, datos bancarios, de pensión ni familiares.</div>
+      </div>
+      <div class="table-card" style="overflow-x:auto">
+        <table><thead><tr><th>Docente</th><th>Nivel educativo</th><th>Celular</th><th>Correo</th><th></th></tr></thead><tbody id="pd-lista"></tbody></table>
+      </div>
+    </div>
+
+    <div class="section" id="section-psico-tutores">
       <div class="page-header">
         <div class="page-title">Tutores a Evaluar</div>
         <div class="page-subtitle">Docentes tutores pendientes de evaluación</div>
@@ -8328,6 +8409,7 @@
   document.getElementById('psicologa-page').style.display = 'flex';
   document.getElementById('psico-user-info').textContent = usuario.nombre;
   cargarDatosPsicologa();
+  cargarInicioPsico();
   mostrarBienvenidaPsico();
   } else {
     document.getElementById('instructor-page').style.display = 'flex';
@@ -8349,6 +8431,7 @@
       const volverBtn = document.getElementById('psico-volver-aux-btn');
       if (volverBtn) volverBtn.style.display = 'flex';
       cargarDatosPsicologa();
+      cargarInicioPsico();
     }
     function volverAPanelAuxiliar() {
       const auxPage = document.getElementById('auxiliar-page');
@@ -11016,11 +11099,238 @@ async function eliminarEvaluacionTutor(id) {
     alert('Error de conexión');
   }
 }
+    // ════════════ Psicología: inicio, fichas de alumnos y fichas de docentes ════════════
+    async function pfApi(metodo, ruta, cuerpo) {
+      try {
+        const res = await fetch('/api/psico-fichas' + ruta, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const pfFecha = (iso) => iso ? iso.split('-').reverse().join('/') : '';
+    const PF_TIPOS = {
+      incidencia: { nombre: 'Incidencias', uno: 'Incidencia', color: '#c0392b', icono: '⚠️' },
+      anecdotario: { nombre: 'Anecdotario', uno: 'Anécdota', color: '#e67e22', icono: '📝' },
+      entrevista: { nombre: 'Entrevistas', uno: 'Entrevista', color: '#2e86de', icono: '💬' }
+    };
+    const PF = { alumno: null, tab: 'datos', salones: false };
+
+    async function cargarInicioPsico() {
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      const h = { 'Authorization': 'Bearer ' + token };
+      try {
+        const [pend, evs, seg, res] = await Promise.all([
+          fetch('/api/evaluaciones-tutor/pendientes', { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch('/api/evaluaciones-tutor', { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []),
+          fetch('/api/psico-alumnos', { headers: h }).then(r => r.ok ? r.json() : []).catch(() => []),
+          pfApi('GET', '/resumen')
+        ]);
+        const evals = Array.isArray(evs) ? evs : [];
+        set('pi-pendientes', Array.isArray(pend) ? pend.length : '—');
+        set('pi-evals', evals.length);
+        const pts = evals.map(e => parseFloat(e.puntaje_total)).filter(n => !isNaN(n));
+        set('pi-prom', pts.length ? (pts.reduce((a, b) => a + b, 0) / pts.length).toFixed(1) + '%' : '—');
+        set('pi-seg', Array.isArray(seg) ? seg.length : '—');
+        const mes = res.ok ? res.data.mes : null;
+        set('pi-inc', mes ? mes.incidencia : '—'); set('pi-ane', mes ? mes.anecdotario : '—'); set('pi-ent', mes ? mes.entrevista : '—');
+        // últimos registros
+        const ul = document.getElementById('pi-ultimos'); ul.textContent = '';
+        const ult = res.ok ? res.data.ultimos : [];
+        if (!ult.length) { ul.innerHTML = '<div class="intra-vacio">Aún no hay registros en las fichas.</div>'; }
+        ult.forEach(x => {
+          const f = document.createElement('div'); f.className = 'intra-fila';
+          const iz = document.createElement('div');
+          const t = document.createElement('div'); t.className = 't'; t.textContent = (PF_TIPOS[x.tipo] || PF_TIPOS.incidencia).icono + ' ' + x.titulo;
+          const s = document.createElement('div'); s.className = 's'; s.textContent = x.alumno + ' · ' + x.salon + ' · ' + pfFecha(x.fecha);
+          iz.appendChild(t); iz.appendChild(s); f.appendChild(iz); ul.appendChild(f);
+        });
+        // ranking de tutores (promedio por docente)
+        const mapa = new Map();
+        evals.forEach(e => { const k = e.docente_nombre || '—'; const n = parseFloat(e.puntaje_total); if (isNaN(n)) return; const o = mapa.get(k) || { s: 0, c: 0 }; o.s += n; o.c++; mapa.set(k, o); });
+        const rk = Array.from(mapa, ([n, o]) => ({ n, p: o.s / o.c, c: o.c })).sort((a, b) => b.p - a.p).slice(0, 5);
+        const rc = document.getElementById('pi-ranking'); rc.textContent = '';
+        if (!rk.length) rc.innerHTML = '<div class="intra-vacio">Aún no hay evaluaciones de tutoría.</div>';
+        rk.forEach((x, i) => {
+          const f = document.createElement('div'); f.className = 'intra-fila';
+          const iz = document.createElement('div');
+          const t = document.createElement('div'); t.className = 't'; t.textContent = ['🥇', '🥈', '🥉', '4.º', '5.º'][i] + ' ' + x.n;
+          const s = document.createElement('div'); s.className = 's'; s.textContent = x.p.toFixed(1) + '% · ' + x.c + (x.c === 1 ? ' evaluación' : ' evaluaciones');
+          iz.appendChild(t); iz.appendChild(s); f.appendChild(iz); rc.appendChild(f);
+        });
+      } catch (e) { console.error('Inicio de psicología:', e); }
+    }
+
+    // ── Fichas de alumnos ──
+    let _pfTimer = null;
+    function pfBuscarDebounce() { clearTimeout(_pfTimer); _pfTimer = setTimeout(pfCargarAlumnos, 300); }
+    async function iniciarFichasPsico() {
+      if (!PF.salones) {
+        const r = await pfApi('GET', '/salones');
+        if (r.ok) {
+          const sel = document.getElementById('pf-salon');
+          r.data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.nombre || ((s.grado || '') + ' ' + (s.seccion || '')).trim(); sel.appendChild(o); });
+          PF.salones = true;
+        }
+      }
+      pfCargarAlumnos();
+    }
+    async function pfCargarAlumnos() {
+      const cont = document.getElementById('pf-alumnos'); if (!cont) return;
+      const q = new URLSearchParams();
+      const salon = document.getElementById('pf-salon').value; if (salon) q.set('salon_id', salon);
+      const b = document.getElementById('pf-buscar').value.trim(); if (b) q.set('buscar', b);
+      if (document.getElementById('pf-retirados').checked) q.set('estado', 'todos');
+      const r = await pfApi('GET', '/alumnos?' + q.toString());
+      cont.textContent = '';
+      if (!r.ok) { cont.innerHTML = '<div class="intra-vacio">' + escTut(r.data.error || 'No se pudo cargar') + '</div>'; return; }
+      if (!r.data.length) { cont.innerHTML = '<div class="intra-vacio">Sin alumnos con ese filtro.</div>'; return; }
+      r.data.forEach(a => {
+        const it = document.createElement('div'); it.className = 'pf-al' + (PF.alumno && PF.alumno.id === a.id ? ' sel' : '');
+        const iz = document.createElement('div');
+        const n = document.createElement('div'); n.className = 'n'; n.textContent = a.apellidos_nombres + (a.activo ? '' : ' (retirado)');
+        const s = document.createElement('div'); s.className = 's'; s.textContent = a.salon;
+        iz.appendChild(n); iz.appendChild(s); it.appendChild(iz);
+        if (a.n_registros) { const bd = document.createElement('span'); bd.className = 'b'; bd.textContent = a.n_registros; bd.title = 'Registros en la ficha'; it.appendChild(bd); }
+        it.onclick = () => { PF.alumno = { id: a.id }; PF.tab = 'datos'; document.querySelectorAll('.pf-al').forEach(x => x.classList.remove('sel')); it.classList.add('sel'); pfAbrirFicha(a.id); };
+        cont.appendChild(it);
+      });
+    }
+    async function pfAbrirFicha(id) {
+      const caja = document.getElementById('pf-ficha'); caja.textContent = '';
+      const r = await pfApi('GET', '/alumnos/' + Number(id));
+      if (!r.ok) { caja.innerHTML = '<div class="au-vacio" style="border:none">' + escTut(r.data.error || 'No se pudo cargar la ficha') + '</div>'; return; }
+      PF.alumno = r.data;
+      const cab = document.createElement('div'); cab.className = 'pf-cab'; cab.textContent = r.data.apellidos_nombres;
+      const tabs = document.createElement('div'); tabs.className = 'pf-tabs';
+      const defs = [['datos', 'Datos principales'], ['incidencia', 'Incidencias'], ['anecdotario', 'Anecdotario'], ['entrevista', 'Entrevistas'], ['documentos', 'Documentos']];
+      defs.forEach(([k, t]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pf-tab' + (PF.tab === k ? ' act' : '');
+        const n = k === 'documentos' ? r.data.conteo.documentos : r.data.conteo[k];
+        b.textContent = t + (n ? ' (' + n + ')' : '');
+        b.onclick = () => { PF.tab = k; pfAbrirFicha(id); };
+        tabs.appendChild(b);
+      });
+      const cuerpo = document.createElement('div'); cuerpo.className = 'pf-cuerpo';
+      caja.appendChild(cab); caja.appendChild(tabs); caja.appendChild(cuerpo);
+      if (PF.tab === 'datos') pfPintarDatos(cuerpo, r.data);
+      else if (PF.tab === 'documentos') await pfPintarDocumentos(cuerpo, r.data);
+      else await pfPintarRegistros(cuerpo, r.data, PF.tab);
+    }
+    function pfPintarDatos(c, a) {
+      const g = document.createElement('div'); g.className = 'pf-datos';
+      [['Número de lista', a.numero], ['Salón', a.salon], ['Nivel', a.nivel], ['Edad', a.edad ? a.edad + ' años' : '—'], ['Celular del apoderado', a.celular_apoderado || '—'], ['Estado', a.activo ? 'Activo' : 'Retirado']].forEach(([k, v]) => {
+        const d = document.createElement('div'); d.className = 'pf-dato'; const s = document.createElement('small'); s.textContent = k; const sp = document.createElement('span'); sp.textContent = v === null || v === undefined ? '—' : v;
+        d.appendChild(s); d.appendChild(sp); g.appendChild(d);
+      });
+      c.appendChild(g);
+    }
+    async function pfPintarRegistros(c, a, tipo) {
+      const tp = PF_TIPOS[tipo];
+      const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:flex-end';
+      const nb = document.createElement('button'); nb.className = 'intra-btn verde'; nb.textContent = '＋ Nuevo registro'; nb.onclick = () => pfFormRegistro(tipo, a);
+      top.appendChild(nb); c.appendChild(top);
+      const r = await pfApi('GET', '/alumnos/' + a.id + '/registros?tipo=' + tipo);
+      if (!r.ok) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.data.error || 'No se pudo cargar'; c.appendChild(e); return; }
+      if (!r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = 'Aún no hay ' + tp.nombre.toLowerCase() + ' para este alumno.'; c.appendChild(e); return; }
+      r.data.forEach(x => {
+        const f = document.createElement('div'); f.className = 'pf-reg'; f.style.borderLeftColor = tp.color;
+        const t = document.createElement('div'); t.className = 't'; t.textContent = x.titulo;
+        const m = document.createElement('div'); m.className = 'm'; m.textContent = pfFecha(x.fecha) + ' · ' + (x.autor_nombre || '');
+        f.appendChild(t); f.appendChild(m);
+        if (x.detalle) { const d = document.createElement('div'); d.className = 'd'; d.textContent = x.detalle; f.appendChild(d); }
+        if (x.acciones) { const d = document.createElement('div'); d.className = 'd'; const b = document.createElement('b'); b.textContent = 'Acciones: '; d.appendChild(b); d.appendChild(document.createTextNode(x.acciones)); f.appendChild(d); }
+        const acc = document.createElement('div'); acc.className = 'au-acc'; acc.style.justifyContent = 'flex-start';
+        acc.appendChild(auBoton('Editar', 'sec', () => pfFormRegistro(tipo, a, x)));
+        acc.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este registro?')) return; const d = await pfApi('DELETE', '/registros/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        f.appendChild(acc); c.appendChild(f);
+      });
+    }
+    function pfFormRegistro(tipo, a, x) {
+      const tp = PF_TIPOS[tipo];
+      const hoy = icIso(new Date());
+      auModal((x ? 'Editar · ' : 'Nuevo · ') + tp.uno, [
+        { id: 'titulo', etiqueta: 'Título', tipo: 'text', valor: x ? x.titulo : '' },
+        { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: x ? x.fecha : hoy },
+        { id: 'detalle', etiqueta: tipo === 'entrevista' ? 'Resumen de la entrevista' : 'Qué ocurrió', tipo: 'textarea', valor: x ? x.detalle : '' },
+        { id: 'acciones', etiqueta: tipo === 'entrevista' ? 'Acuerdos' : 'Acciones realizadas', tipo: 'textarea', valor: x ? x.acciones : '' }
+      ], 'Aceptar', async (v) => {
+        const r = await pfApi(x ? 'PUT' : 'POST', x ? '/registros/' + x.id : '/alumnos/' + a.id + '/registros', { tipo, titulo: v.titulo, fecha: v.fecha, detalle: v.detalle, acciones: v.acciones });
+        if (!r.ok) return r.data.error || 'No se pudo guardar';
+        pfAbrirFicha(a.id); pfCargarAlumnos(); return null;
+      });
+    }
+    async function pfPintarDocumentos(c, a) {
+      const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:flex-end';
+      const nb = document.createElement('button'); nb.className = 'intra-btn verde'; nb.textContent = '⬆ Subir documento';
+      nb.onclick = () => auModal('Subir documento', [
+        { id: 'titulo', etiqueta: 'Título', tipo: 'text' },
+        { id: 'archivo', etiqueta: 'Archivo', tipo: 'file', ayuda: 'PDF, Word, Excel, PNG o JPG · máx. 8 MB' }
+      ], 'Aceptar', async (v) => {
+        const f = await auLeerArchivo(v.archivo); if (f.error) return f.error; if (f.vacio) return 'Elige el archivo.';
+        const r = await pfApi('POST', '/alumnos/' + a.id + '/documentos', { titulo: v.titulo, base64: f.base64, mime: f.mime, nombre_archivo: f.nombre_archivo });
+        if (!r.ok) return r.data.error || 'No se pudo subir';
+        pfAbrirFicha(a.id); return null;
+      });
+      top.appendChild(nb); c.appendChild(top);
+      const r = await pfApi('GET', '/alumnos/' + a.id + '/documentos');
+      if (!r.ok || !r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.ok ? 'Aún no hay documentos.' : (r.data.error || 'No se pudo cargar'); c.appendChild(e); return; }
+      r.data.forEach(d => {
+        const f = document.createElement('div'); f.className = 'intra-fila';
+        const iz = document.createElement('div');
+        const t = document.createElement('div'); t.className = 't'; t.textContent = d.titulo;
+        const s = document.createElement('div'); s.className = 's'; s.textContent = d.nombre_archivo + ' (' + intraTam(Number(d.tamano)) + ') · ' + (d.autor_nombre || '') + ' · ' + intraFecha(d.creado_en);
+        iz.appendChild(t); iz.appendChild(s); f.appendChild(iz);
+        const bt = document.createElement('div'); bt.className = 'bt';
+        bt.appendChild(auBoton('⬇ Descargar', '', async () => {
+          const res = await fetch('/api/psico-fichas/documentos/' + Number(d.id) + '/descargar', { headers: { 'Authorization': 'Bearer ' + token } });
+          if (!res.ok) { alert('No se pudo descargar'); return; }
+          const blob = await res.blob(); const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = d.nombre_archivo; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 3000);
+        }));
+        bt.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este documento?')) return; const x = await pfApi('DELETE', '/documentos/' + d.id); if (!x.ok) { alert(x.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        f.appendChild(bt); c.appendChild(f);
+      });
+    }
+
+    // ── Fichas de docentes (solo lectura) ──
+    async function cargarDocFichasPsico() {
+      const tb = document.getElementById('pd-lista'); tb.textContent = '';
+      const r = await pfApi('GET', '/docentes');
+      if (!r.ok) { tb.innerHTML = '<tr><td colspan="5"><div class="intra-vacio">' + escTut(r.data.error || 'No se pudo cargar') + '</div></td></tr>'; return; }
+      if (!r.data.length) { tb.innerHTML = '<tr><td colspan="5"><div class="intra-vacio">Aún no hay fichas.</div></td></tr>'; return; }
+      r.data.forEach(d => {
+        const tr = document.createElement('tr');
+        const td = (t, st) => { const c = document.createElement('td'); c.textContent = t || '—'; if (st) c.style.cssText = st; return c; };
+        tr.appendChild(td(d.apellidos + ', ' + d.nombres, 'font-weight:600;color:var(--text)')); tr.appendChild(td(d.nivel_educativo)); tr.appendChild(td(d.celular)); tr.appendChild(td(d.correo));
+        const c = document.createElement('td'); c.appendChild(auBoton('Ver ficha', '', () => pfVerFichaDocente(d.id))); tr.appendChild(c); tb.appendChild(tr);
+      });
+    }
+    async function pfVerFichaDocente(id) {
+      const r = await pfApi('GET', '/docentes/' + Number(id));
+      if (!r.ok) { alert(r.data.error || 'No se pudo cargar'); return; }
+      const d = r.data;
+      const fondo = document.createElement('div'); fondo.className = 'au-modal-fondo';
+      const caja = document.createElement('div'); caja.className = 'au-modal';
+      const cab = document.createElement('div'); cab.className = 'au-modal-cab';
+      const t = document.createElement('span'); t.textContent = d.apellidos + ', ' + d.nombres;
+      const x = document.createElement('button'); x.className = 'au-modal-x'; x.type = 'button'; x.textContent = '×';
+      cab.appendChild(t); cab.appendChild(x); caja.appendChild(cab);
+      const cu = document.createElement('div'); cu.className = 'au-modal-cuerpo';
+      const g = document.createElement('div'); g.className = 'pf-datos'; g.style.width = '100%';
+      [['Fecha de nacimiento', pfFecha(d.fecha_nacimiento)], ['Género', d.genero], ['Estado civil', d.estado_civil], ['Celular', d.celular], ['Correo', d.correo], ['Nivel educativo', d.nivel_educativo], ['Inglés', d.ingles], ['Secundaria', d.educacion_secundaria], ['Técnica', d.educacion_tecnica], ['Universitaria', d.educacion_universitaria], ['Posgrado', d.educacion_postgrado]].forEach(([k, v]) => {
+        const e = document.createElement('div'); e.className = 'pf-dato'; const s = document.createElement('small'); s.textContent = k; const sp = document.createElement('span'); sp.textContent = v || '—'; e.appendChild(s); e.appendChild(sp); g.appendChild(e);
+      });
+      cu.appendChild(g); caja.appendChild(cu); fondo.appendChild(caja); document.body.appendChild(fondo);
+      const cerrar = () => fondo.remove(); x.onclick = cerrar; fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(); });
+    }
+
 function showSectionPsico(id, el) {
   document.querySelectorAll('#psicologa-page .section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('#psicologa-page .nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('section-' + id).classList.add('active');
   el.classList.add('active');
+  if (id === 'psico-inicio') cargarInicioPsico();
+  if (id === 'psico-fichas') iniciarFichasPsico();
+  if (id === 'psico-docfichas') cargarDocFichasPsico();
   if (id === 'psico-resultados') cargarResultadosPsico();
   if (id === 'psico-reportes') inicializarReportePsico();
   if (id === 'psico-lista') cargarListaPsico();
@@ -18251,6 +18561,8 @@ const AUDIT_TABLA_LABEL = {
   intranet_documentos: 'Intranet · Documentos',
   intranet_cursos: 'Aula virtual · Cursos',
   intranet_sesiones: 'Aula virtual · Sesiones',
+  psico_registros: 'Psicología · Ficha del alumno',
+  psico_documentos: 'Psicología · Documentos',
   intranet_contenidos: 'Aula virtual · Contenido',
   evaluaciones: 'Evaluación docente',
   evaluaciones_tutor: 'Evaluación tutoría',
