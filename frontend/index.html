@@ -3866,7 +3866,7 @@
 
       <div class="section" id="section-intra-msg">
         <div class="page-header"><div class="page-title">Mensajería</div><div class="page-subtitle">Envía comunicados a profesores, personal y familias.</div></div>
-        <div class="table-card intra-gestion" style="padding:1.25rem;margin-bottom:1.25rem">
+        <div class="table-card" style="padding:1.25rem;margin-bottom:1.25rem">
           <div class="cm-fila"><span class="cm-et">Para:</span>
             <div class="cm-chips" id="cm-chips"></div>
             <button type="button" class="intra-btn" id="cm-sel" onclick="cmElegir()" title="Elegir destinatarios">👥 Elegir</button>
@@ -8408,6 +8408,7 @@
   const msgsFab = document.getElementById('msgs-fab');
   if (msgsFab) msgsFab.style.display = 'flex';
   iniciarPollingBadgeMensajes();
+  cmPrepararPaneles();
   const rolesDirector = ['director', 'directora', 'coordinador_general'];
   if (usuario.rol === 'tutor') {
     mostrarPanelTutor();
@@ -8867,7 +8868,8 @@
     const INTRA_MIME_EXT = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
     const intraTam = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
     // ── Mensajería del Gerente/Directora: comunicados a grupos ──
-    const CM = { datos: null, cuentas: new Map(), salones: new Map(), tab: 'profesores' };
+    const CM = { datos: null, cuentas: new Map(), salones: new Map(), tab: 'profesores', pref: 'cm-' };
+    const $cm = (n) => document.getElementById(CM.pref + n);
     const CM_ROL = { director: 'Gerente', directora: 'Directora', coordinador_general: 'Coord. general', auxiliar: 'Auxiliar', psicologa: 'Psicóloga', instructor: 'Docente', docente: 'Docente', tutor: 'Tutor' };
     async function cmApi(metodo, ruta, cuerpo) {
       try {
@@ -8876,11 +8878,11 @@
       } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
     }
     function abrirMensajeria(el) {
-      if (usuario && ['director', 'directora'].includes(usuario.rol)) showSection('intra-msg', el);
+      if (usuario && ['director', 'directora', 'coordinador_general'].includes(usuario.rol)) { CM.pref = 'cm-'; showSection('intra-msg', el); }
       else toggleMensajes();
     }
     function cmPintarChips() {
-      const c = document.getElementById('cm-chips'); c.textContent = '';
+      const c = $cm('chips'); c.textContent = '';
       const mk = (txt, quitar) => {
         const s = document.createElement('span'); s.className = 'cm-chip'; s.appendChild(document.createTextNode(txt));
         const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar'); b.onclick = quitar; s.appendChild(b); c.appendChild(s);
@@ -8890,12 +8892,15 @@
       if (!c.children.length) { const v = document.createElement('span'); v.className = 'cm-vacio'; v.textContent = 'Nadie elegido. Usa el botón 👥 Elegir.'; c.appendChild(v); }
     }
     async function cargarMensajeria() {
+      CM.cuentas = new Map(); CM.salones = new Map();
       const r = await cmApi('GET', '/destinatarios'); if (r.ok) CM.datos = r.data;
       cmPintarChips(); cmCargarEnviados();
     }
     function cmElegir() {
       if (!CM.datos) { cargarMensajeria().then(cmElegir); return; }
-      CM.tab = 'profesores';
+      const P = CM.datos.perm || {};
+      const TABS = [['profesores', 'PROFESORES', P.profesores], ['personal', P.personal_titulo || 'PERSONAL DEL COLEGIO', P.personal], ['familias', 'FAMILIAS', P.familias], ['alumnos', 'ALUMNOS', P.alumnos]].filter(t => t[2]);
+      CM.tab = TABS.length ? TABS[0][0] : 'personal';
       const sel = { c: new Map(CM.cuentas), s: new Map(CM.salones) };
       const fondo = document.createElement('div'); fondo.className = 'au-modal-fondo';
       const caja = document.createElement('div'); caja.className = 'au-modal'; caja.style.maxWidth = '720px';
@@ -8913,7 +8918,6 @@
       const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'intra-btn'; ok.textContent = '✔ Aceptar';
       const no = document.createElement('button'); no.type = 'button'; no.className = 'intra-btn sec'; no.textContent = 'Cancelar';
       pie.appendChild(ok); pie.appendChild(no); caja.appendChild(pie); fondo.appendChild(caja); document.body.appendChild(fondo);
-      const TABS = [['profesores', 'PROFESORES'], ['personal', 'PERSONAL DEL COLEGIO'], ['familias', 'FAMILIAS'], ['alumnos', 'ALUMNOS']];
       const items = () => {
         const q = buscar.value.trim().toLowerCase();
         if (CM.tab === 'familias') return CM.datos.salones.map(s => ({ id: s.id, nombre: s.nombre, extra: s.con_celular + ' de ' + s.alumnos + ' con celular', mapa: sel.s, v: { nombre: s.nombre } })).filter(i => !q || i.nombre.toLowerCase().includes(q));
@@ -8927,7 +8931,7 @@
         tools.style.display = alumnos ? 'none' : 'flex';
         if (alumnos) { const a = document.createElement('div'); a.className = 'cm-aviso'; a.textContent = 'Los alumnos todavía no tienen cuenta propia en el sistema, así que no se les puede enviar un mensaje directo. Por ahora usa la pestaña FAMILIAS: el comunicado llega a los apoderados por WhatsApp.'; cuerpo.appendChild(a); return; }
         const lista = items();
-        if (!lista.length) { const a = document.createElement('div'); a.className = 'cm-aviso'; a.textContent = 'No hay resultados.'; cuerpo.appendChild(a); }
+        if (!lista.length) { const a = document.createElement('div'); a.className = 'cm-aviso'; a.textContent = CM.tab === 'familias' && !buscar.value.trim() ? 'No tienes salones asignados.' : 'No hay resultados.'; cuerpo.appendChild(a); }
         lista.forEach(i => {
           const f = document.createElement('label'); f.className = 'cm-sel-fila';
           const c = document.createElement('input'); c.type = 'checkbox'; c.checked = i.mapa.has(i.id);
@@ -8964,9 +8968,9 @@
       cont.appendChild(caja);
     }
     async function cmEnviar() {
-      const err = document.getElementById('cm-err'), res = document.getElementById('cm-res'), btn = document.getElementById('cm-enviar');
+      const err = $cm('err'), res = $cm('res'), btn = $cm('enviar');
       err.textContent = ''; res.textContent = '';
-      const asunto = document.getElementById('cm-asunto').value.trim(), texto = document.getElementById('cm-texto').value.trim();
+      const asunto = $cm('asunto').value.trim(), texto = $cm('texto').value.trim();
       if (!CM.cuentas.size && !CM.salones.size) { err.textContent = 'Elige al menos un destinatario con 👥 Elegir.'; return; }
       if (!asunto) { err.textContent = 'Escribe el asunto.'; return; }
       if (!texto) { err.textContent = 'Escribe el mensaje.'; return; }
@@ -8979,11 +8983,11 @@
       ok.appendChild(l1);
       if (r.data.familias.length) cmListaWhatsApp(ok, r.data.familias, asunto, texto);
       res.appendChild(ok);
-      document.getElementById('cm-asunto').value = ''; document.getElementById('cm-texto').value = '';
+      $cm('asunto').value = ''; $cm('texto').value = '';
       CM.cuentas = new Map(); CM.salones = new Map(); cmPintarChips(); cmCargarEnviados();
     }
     async function cmCargarEnviados() {
-      const tb = document.getElementById('cm-lista'); if (!tb) return;
+      const tb = $cm('lista'); if (!tb) return;
       const r = await cmApi('GET', ''); tb.textContent = '';
       if (!r.ok || !r.data.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.style.cssText = 'text-align:center;color:var(--text3);padding:18px'; td.textContent = r.ok ? 'Aún no has enviado comunicados.' : (r.data.error || 'No se pudo cargar.'); tr.appendChild(td); tb.appendChild(tr); return; }
       r.data.forEach(c => {
@@ -9009,6 +9013,45 @@
       const cerrar = () => fondo.remove(); x.onclick = cerrar; fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) cerrar(); });
       let sal = []; try { sal = JSON.parse(c.salones_ids || '[]'); } catch (e) {}
       if (sal.length) { const r = await cmApi('GET', '/' + c.id + '/familias'); if (r.ok && r.data.length) cmListaWhatsApp(cu, r.data, c.asunto, c.texto); }
+    }
+    // ── Mensajería en los demás paneles (misma sección, inyectada) ──
+    const CM_PANELES = { 'auxiliar-page': 'cma-', 'psicologa-page': 'cmp-', 'instructor-page': 'cmi-' };
+    function cmPlantilla(p, sub) {
+      return '<div class="page-header"><div class="page-title">Mensajería</div><div class="page-subtitle">' + sub + '</div></div>'
+        + '<div class="table-card" style="padding:1.25rem;margin-bottom:1.25rem">'
+        + '<div class="cm-fila"><span class="cm-et">Para:</span><div class="cm-chips" id="' + p + 'chips"></div><button type="button" class="intra-btn" id="' + p + 'sel" onclick="cmElegir()" title="Elegir destinatarios">👥 Elegir</button></div>'
+        + '<div class="cm-fila"><span class="cm-et">Asunto:</span><input type="text" id="' + p + 'asunto" maxlength="150" class="cm-input" placeholder="Ej.: Reunión de padres de familia"></div>'
+        + '<div class="cm-fila cm-top"><span class="cm-et">Mensaje:</span><textarea id="' + p + 'texto" maxlength="1800" rows="7" class="cm-input" placeholder="Escribe el comunicado…"></textarea></div>'
+        + '<div class="intra-acciones"><button class="intra-btn" id="' + p + 'enviar" onclick="cmEnviar()">➤ Enviar</button> <button class="intra-btn sec" type="button" onclick="toggleMensajes()">💬 Abrir chat de mensajes</button> <span class="intra-err" id="' + p + 'err"></span></div>'
+        + '<div id="' + p + 'res"></div></div>'
+        + '<div class="table-card" style="overflow-x:auto"><div class="table-header"><h3>Enviados</h3></div><table><thead><tr><th>Fecha</th><th>Asunto</th><th>Para</th><th>Por</th><th></th></tr></thead><tbody id="' + p + 'lista"></tbody></table></div>';
+    }
+    function cmAbrirPanel(pageId, pref, el) {
+      document.querySelectorAll('#' + pageId + ' .section').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#' + pageId + ' .nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('section-' + pref + 'msg').classList.add('active');
+      el.classList.add('active');
+      CM.pref = pref; cargarMensajeria();
+    }
+    function cmPrepararPaneles() {
+      if (!usuario) return;
+      const r = usuario.rol;
+      const paginas = [];
+      if (r === 'tutor' || r === 'auxiliar') paginas.push('auxiliar-page');
+      if (r === 'psicologa' || r === 'auxiliar') paginas.push('psicologa-page');
+      if (r === 'instructor' || r === 'docente') paginas.push('instructor-page');
+      const sub = { tutor: 'Escribe a la dirección o avisa a las familias de tus salones (se envía por WhatsApp).', auxiliar: 'Escribe a la dirección o avisa a las familias (se envía por WhatsApp).', psicologa: 'Escribe a la dirección o cita a las familias (se envía por WhatsApp).' }[r] || 'Escribe a la dirección.';
+      paginas.forEach(pg => {
+        const page = document.getElementById(pg), pref = CM_PANELES[pg];
+        if (!page || document.getElementById('section-' + pref + 'msg')) return;
+        const sec = document.createElement('div'); sec.className = 'section'; sec.id = 'section-' + pref + 'msg'; sec.innerHTML = cmPlantilla(pref, sub);
+        page.querySelector('.main-content').appendChild(sec);
+        const foot = page.querySelector('.sidebar .sidebar-footer');
+        const tit = document.createElement('div'); tit.className = 'nav-section cm-keep'; tit.textContent = 'Comunicación';
+        const it = document.createElement('div'); it.className = 'nav-item cm-keep'; it.id = 'nav-' + pref + 'msg'; it.textContent = '✉️ Mensajería';
+        it.onclick = function () { cmAbrirPanel(pg, pref, it); };
+        foot.parentNode.insertBefore(tit, foot); foot.parentNode.insertBefore(it, foot);
+      });
     }
     async function cargarIntraDocs() {
       aplicarPermisosIntranet();
@@ -11439,6 +11482,15 @@ async function eliminarEvaluacionTutor(id) {
         d.appendChild(s); d.appendChild(sp); g.appendChild(d);
       });
       c.appendChild(g);
+      const cel = String(a.celular_apoderado || '').replace(/\D/g, '');
+      if (!PF.lectura && /^9\d{8}$/.test(cel)) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'intra-btn verde'; b.style.marginTop = '14px'; b.textContent = '📲 Citar al apoderado (WhatsApp)';
+        b.onclick = () => auModal('Citar al apoderado de ' + a.apellidos_nombres, [{ id: 'm', etiqueta: 'Mensaje', tipo: 'textarea', valor: 'Buenos días, le saluda la psicóloga del colegio Cervantes School. Quisiera conversar con usted sobre ' + a.apellidos_nombres + '. ¿Podría acercarse al colegio el día ____ a las ____? Quedo atenta a su respuesta. Gracias.', ayuda: 'Se abrirá WhatsApp con este mensaje listo para enviar. Completa el día y la hora antes.' }], 'Abrir WhatsApp', async (v) => {
+          const m = (v.m || '').trim(); if (!m) return 'Escribe el mensaje.';
+          window.open('https://wa.me/51' + cel + '?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); return '';
+        });
+        c.appendChild(b);
+      }
     }
     async function pfPintarRegistros(c, a, tipo) {
       const tp = PF_TIPOS[tipo];
@@ -15525,14 +15577,13 @@ async function guardarEvaluacionTutor() {
       document.getElementById('aux-user-info').textContent = usuario.nombre;
       const tag = page.querySelector('.role-tag');
       if (tag) tag.textContent = 'Panel Tutor';
-      const msgsFab = document.getElementById('msgs-fab');
-      if (msgsFab) msgsFab.style.display = 'none';
       const ptit = document.querySelector('#section-aux-examenes .page-title');
       if (ptit) ptit.textContent = 'Examen IV Bimestre - Comprensión Lectora';
       const psub = document.querySelector('#section-aux-examenes .page-subtitle');
       if (psub) psub.textContent = 'Digita lo que marcó cada alumno en su examen físico (A, B, C o D). El sistema lo compara con la clave y calcula el puntaje y el nivel. Abajo verás el resumen de tu salón.';
       let navExamen = null;
       page.querySelectorAll('.sidebar .nav-section, .sidebar .nav-item').forEach((el) => {
+        if (el.classList.contains('cm-keep')) return;
         const oc = el.getAttribute('onclick') || '';
         if (oc.includes("'aux-examenes'")) { navExamen = el; el.style.display = 'flex'; el.textContent = '🧮 Examen IV Bimestre'; }
         else el.style.display = 'none';

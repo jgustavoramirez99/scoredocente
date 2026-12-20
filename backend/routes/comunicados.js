@@ -12,9 +12,35 @@ const { registrarAuditoria } = require('../utils/auditoria');
 const GESTION = ['director', 'directora'];
 const GRUPOS = {
   profesores: ['instructor', 'docente', 'tutor'],
-  personal: ['director', 'directora', 'coordinador_general', 'auxiliar', 'psicologa']
+  personal: ['director', 'directora', 'coordinador_general', 'auxiliar', 'psicologa'],
+  direccion: ['director', 'directora', 'coordinador_general']
 };
-const gestion = (req, res, next) => GESTION.includes(req.usuario.rol) ? next() : res.status(403).json({ error: 'Sin permiso' });
+// Qué puede hacer cada rol:
+//  cuentas: 'todos' (profesores + personal) | 'direccion' (solo escribir a la dirección)
+//  salones: 'todos' | 'propios' (los salones asignados al tutor) | 'ninguno'
+const PERMISOS = {
+  director: { cuentas: 'todos', salones: 'todos', alumnos: true },
+  directora: { cuentas: 'todos', salones: 'todos', alumnos: true },
+  coordinador_general: { cuentas: 'todos', salones: 'todos', alumnos: true },
+  psicologa: { cuentas: 'direccion', salones: 'todos' },
+  auxiliar: { cuentas: 'direccion', salones: 'todos' },
+  tutor: { cuentas: 'direccion', salones: 'propios' },
+  instructor: { cuentas: 'direccion', salones: 'ninguno' },
+  docente: { cuentas: 'direccion', salones: 'ninguno' }
+};
+const permiso = (req, res, next) => {
+  const p = PERMISOS[req.usuario.rol];
+  if (!p) return res.status(403).json({ error: 'Sin permiso' });
+  req.perm = p; next();
+};
+const gestion = permiso;
+const esGestion = (u) => GESTION.includes(u.rol);
+async function salonesPermitidos(req) {
+  if (req.perm.salones === 'todos') return null;           // null = cualquiera
+  if (req.perm.salones === 'ninguno') return [];
+  const r = await db.query('SELECT salon_id FROM tutor_salones WHERE usuario_id = $1', [req.usuario.id]);
+  return r.rows.map(x => x.salon_id);
+}
 const txt = (v, max) => (v == null ? '' : String(v)).replace(/\u0000/g, '').trim().slice(0, max);
 const ids = (a) => Array.isArray(a) ? [...new Set(a.map(n => parseInt(n, 10)).filter(n => n > 0))].slice(0, 2000) : [];
 
@@ -39,14 +65,18 @@ async function familiasDeSalones(salonIds) {
 router.get('/destinatarios', verificarToken, gestion, async (req, res) => {
   try {
     const u = await db.query(`SELECT id, nombre, rol FROM usuarios WHERE activo = true AND id <> $1 ORDER BY nombre`, [req.usuario.id]);
-    const s = await db.query(
+    const permitidos = await salonesPermitidos(req);
+    const s = permitidos && !permitidos.length ? { rows: [] } : await db.query(
       `SELECT s.id, s.nombre, COUNT(a.id)::int AS alumnos,
               COUNT(a.id) FILTER (WHERE a.celular_apoderado ~ '^[[:space:]]*9[0-9]{8}[[:space:]]*$')::int AS con_celular
        FROM salones s LEFT JOIN alumnos a ON a.salon_id = s.id AND a.activo = true
-       GROUP BY s.id, s.nombre, s.orden ORDER BY s.orden`);
+       ${permitidos ? 'WHERE s.id = ANY($1::int[])' : ''}
+       GROUP BY s.id, s.nombre, s.orden ORDER BY s.orden`, permitidos ? [permitidos] : []);
+    const todos = req.perm.cuentas === 'todos';
     res.json({
-      profesores: u.rows.filter(x => GRUPOS.profesores.includes(x.rol)),
-      personal: u.rows.filter(x => GRUPOS.personal.includes(x.rol)),
+      perm: { profesores: todos, personal: true, personal_titulo: todos ? 'PERSONAL DEL COLEGIO' : 'DIRECCIÓN', familias: req.perm.salones !== 'ninguno', alumnos: !!req.perm.alumnos },
+      profesores: todos ? u.rows.filter(x => GRUPOS.profesores.includes(x.rol)) : [],
+      personal: u.rows.filter(x => (todos ? GRUPOS.personal : GRUPOS.direccion).includes(x.rol)),
       salones: s.rows
     });
   } catch (err) { console.error(err); res.status(500).json({ error: 'No se pudieron cargar los destinatarios' }); }
@@ -62,9 +92,13 @@ router.post('/', verificarToken, gestion, async (req, res) => {
   const salonIds = ids(req.body.salones_ids);
   if (!cuentasPedidas.length && !salonIds.length) return res.status(400).json({ error: 'Elige al menos un destinatario' });
   try {
+    const permitidos = await salonesPermitidos(req);
+    if (salonIds.length && permitidos && !salonIds.every(i => permitidos.includes(i))) return res.status(403).json({ error: 'No puedes escribir a las familias de ese salón' });
     let cuentas = [];
     if (cuentasPedidas.length) {
-      const r = await db.query(`SELECT id, nombre FROM usuarios WHERE activo = true AND id <> $1 AND id = ANY($2::int[])`, [req.usuario.id, cuentasPedidas]);
+      const roles = req.perm.cuentas === 'todos' ? GRUPOS.profesores.concat(GRUPOS.personal) : GRUPOS.direccion;
+      const r = await db.query(`SELECT id, nombre FROM usuarios WHERE activo = true AND id <> $1 AND id = ANY($2::int[]) AND rol = ANY($3::text[])`, [req.usuario.id, cuentasPedidas, roles]);
+      if (r.rows.length !== cuentasPedidas.filter(i => i !== req.usuario.id).length) return res.status(403).json({ error: 'No puedes escribir a alguno de esos destinatarios' });
       cuentas = r.rows;
     }
     const familias = await familiasDeSalones(salonIds);
@@ -92,7 +126,8 @@ router.get('/', verificarToken, gestion, async (req, res) => {
   try {
     const r = await db.query(
       `SELECT id, asunto, texto, remitente_nombre, destino, n_cuentas, salones_ids, creado_en
-       FROM intranet_comunicados WHERE activo = true ORDER BY creado_en DESC, id DESC LIMIT 100`);
+       FROM intranet_comunicados WHERE activo = true ${esGestion(req.usuario) ? '' : 'AND remitente_id = $1'}
+       ORDER BY creado_en DESC, id DESC LIMIT 100`, esGestion(req.usuario) ? [] : [req.usuario.id]);
     res.json(r.rows);
   } catch (err) { console.error(err); res.status(500).json({ error: 'No se pudo cargar el historial' }); }
 });
@@ -101,7 +136,7 @@ router.get('/', verificarToken, gestion, async (req, res) => {
 router.get('/:id/familias', verificarToken, gestion, async (req, res) => {
   const id = parseInt(req.params.id, 10); if (!id) return res.status(400).json({ error: 'Inválido' });
   try {
-    const r = await db.query(`SELECT salones_ids FROM intranet_comunicados WHERE id = $1 AND activo = true`, [id]);
+    const r = await db.query(`SELECT salones_ids FROM intranet_comunicados WHERE id = $1 AND activo = true ${esGestion(req.usuario) ? '' : 'AND remitente_id = $2'}`, esGestion(req.usuario) ? [id] : [id, req.usuario.id]);
     if (!r.rows.length) return res.status(404).json({ error: 'No existe' });
     let s = []; try { s = ids(JSON.parse(r.rows[0].salones_ids || '[]')); } catch (e) {}
     res.json(await familiasDeSalones(s));
@@ -111,7 +146,7 @@ router.get('/:id/familias', verificarToken, gestion, async (req, res) => {
 router.delete('/:id', verificarToken, gestion, async (req, res) => {
   const id = parseInt(req.params.id, 10); if (!id) return res.status(400).json({ error: 'Inválido' });
   try {
-    const r = await db.query(`UPDATE intranet_comunicados SET activo = false WHERE id = $1 AND activo = true RETURNING asunto`, [id]);
+    const r = await db.query(`UPDATE intranet_comunicados SET activo = false WHERE id = $1 AND activo = true ${esGestion(req.usuario) ? '' : 'AND remitente_id = $2'} RETURNING asunto`, esGestion(req.usuario) ? [id] : [id, req.usuario.id]);
     if (!r.rows.length) return res.status(404).json({ error: 'No existe' });
     registrarAuditoria({ tabla: 'intranet_comunicados', registro_id: id, accion: 'ELIMINAR', usuario: req.usuario, descripcion: 'Se quitó del historial «' + r.rows[0].asunto + '»' });
     res.json({ ok: true });
