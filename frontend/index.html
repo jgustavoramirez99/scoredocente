@@ -523,6 +523,49 @@
     .tb-btn:hover { background: #eef1f8; }
     .tb-resumen { height: 38px; padding: 0 14px; margin-left: 6px; border-radius: 10px; border: 1px solid #d6dcee; background: #fff; color: #34457a; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; white-space: nowrap; }
     .tb-resumen:hover { background: #eef1f8; }
+        .cn-cfg { width: min(1180px, 96vw) !important; max-width: none !important; }
+    .cn-cfg-top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px 14px; align-items: center; padding: 10px 12px; }
+    .cn-cfg-g { background: #34457a; color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-weight: 700; cursor: pointer; grid-row: 1 / span 2; grid-column: 3; }
+    .cn-cfg-msg { padding: 0 12px; font-weight: 600; font-size: 13px; min-height: 4px; }
+    .cn-cfg-tool { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: #e4eefb; border-top: 1px solid #c3d4ee; border-bottom: 1px solid #c3d4ee; } .cn-cfg-nota { font-size: 12px; color: #556; }
+    .cn-cfg-tab { max-height: 52vh; overflow: auto; margin: 0 12px 12px; }
+    .cn-cfg-t { border-collapse: collapse; width: 100%; font-size: 13px; color: #111; } .cn-cfg-t th { background: #f4f6fb; text-align: left; padding: 4px 6px; font-weight: 600; text-transform: none; letter-spacing: 0; color: #222; position: sticky; top: 0; border: 1px solid #d6dbe6; }
+    .cn-cfg-t td { border: 1px solid #d6dbe6; padding: 1px 3px; } .cn-cfg-raiz { background: #f2e8a6; } .cn-cfg-hijo { background: #e3f6fc; } .cn-cfg-off { opacity: .5; }
+    .cn-cfg-ind { padding-left: 26px !important; } .cn-cfg-tg { cursor: pointer; display: inline-block; width: 16px; user-select: none; }
+    .cn-cfg-i { width: 100%; border: none; background: transparent; padding: 4px 5px; font-size: 13px; color: #111; box-sizing: border-box; } .cn-cfg-i:focus { background: #fff; outline: 2px solid #2f6fd0; } .cn-cfg-i[readonly] { color: #555; }
+    .cn-cfg-t td:nth-child(2) { width: 62px; } .cn-cfg-t td:nth-child(4) { width: 62px; } .cn-cfg-t td:nth-child(5) { width: 120px; } .cn-cfg-t td:nth-child(n+6) { width: 34px; text-align: center; }
+    .cn-cfg-b { border: none; background: transparent; cursor: pointer; font-size: 17px; }
+    @media (max-width: 900px) { .cn-cfg-top { grid-template-columns: 1fr; } .cn-cfg-g { grid-row: auto; grid-column: auto; } }
+.cn-card { padding: 12px; }
+    .cn-fil { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)) 100px; gap: 8px 14px; align-items: center; }
+    .cn-f { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-weight: 600; font-size: 13.5px; }
+    .cn-f select, .cn-f input { padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13.5px; width: 100%; box-sizing: border-box; min-width: 0; }
+    .cn-chk { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+    .cn-foto { grid-column: 4; grid-row: 1 / span 2; width: 84px; height: 100px; border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; background: var(--surface2); }
+    .cn-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .cn-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 12px 0 6px; padding: 6px; background: #e4eefb; border: 1px solid #c3d4ee; border-radius: 6px; }
+    .cn-ib { border: 1px solid #b8c7e0; background: #fff; border-radius: 6px; padding: 4px 9px; font-size: 17px; cursor: pointer; line-height: 1.2; }
+    .cn-ib:disabled { opacity: .4; cursor: default; } .cn-sucio { background: #fff3b0; border-color: #d9a400; }
+    .cn-msg { margin-left: 8px; font-weight: 600; font-size: 13px; }
+    .cn-aviso { background: #fff4d6; border: 1px solid #e6c46a; color: #6b4e00; padding: 7px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+    .cn-grid { overflow: auto; max-height: 60vh; border: 1px solid #c3d4ee; border-radius: 4px; background: #fff; }
+    .cn-vacio { padding: 28px; text-align: center; color: var(--text2, #667); }
+    .cn-t { border-collapse: collapse; font-size: 13px; color: #111; }
+    .cn-t th, .cn-t td { border: 1px solid #d6dbe6; padding: 0; text-align: center; height: 26px; }
+    .cn-t thead th { background: #f4f6fb; position: sticky; top: 0; z-index: 2; text-transform: none; font-weight: 600; letter-spacing: 0; color: #222; padding: 2px 6px; }
+    .cn-t thead tr:nth-child(2) th { top: 26px; }
+    .cn-t th.cn-gh { background: #efe6a6; } .cn-t th.cn-ch { background: #fff; min-width: 42px; } .cn-t th.cn-py { background: #efe6a6; }
+    .cn-t td.cn-n { width: 34px; background: #f4f6fb; } .cn-t td.cn-nom { text-align: left; padding: 0 8px; white-space: nowrap; min-width: 220px; cursor: pointer; background: #fff; position: sticky; left: 34px; z-index: 1; }
+    .cn-t th.cn-n { position: sticky; left: 0; z-index: 3; } .cn-t th.cn-nom { position: sticky; left: 34px; z-index: 3; } .cn-t td.cn-n { position: sticky; left: 0; z-index: 1; }
+    .cn-t td.cn-pg { width: 48px; background: #f4f6fb; font-weight: 700; } .cn-t td.cn-py { background: #f2e8a6; font-weight: 700; min-width: 42px; }
+    .cn-t td.cn-c { background: #e3f6fc; min-width: 42px; }
+    .cn-in { width: 100%; height: 100%; min-width: 40px; box-sizing: border-box; border: none; background: transparent; text-align: center; font-weight: 700; font-size: 13.5px; padding: 3px 0; text-transform: uppercase; outline: none; }
+    .cn-in:focus { background: #fff; box-shadow: inset 0 0 0 2px #2f6fd0; }
+    .cn-c-azul { color: #0a2fd6; } .cn-c-rojo { color: #d41212; } .cn-in:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+    .cn-t tr.cn-ret td.cn-nom { color: #888; text-decoration: line-through; }
+    .cn-pie { display: flex; align-items: center; gap: 8px; margin-top: 8px; justify-content: flex-end; font-size: 13px; }
+    .cn-pb { width: 220px; background: #dfe8f7; border-radius: 3px; overflow: hidden; } .cn-pi { background: #3a7bd5; color: #fff; font-weight: 700; text-align: center; padding: 2px 0; min-width: 40px; }
+    @media (max-width: 900px) { .cn-fil { grid-template-columns: 1fr 1fr; } .cn-foto { grid-column: 2; grid-row: auto; } .cn-f { grid-template-columns: 1fr; } .cn-grid { max-height: 70vh; } }
     @media (max-width: 700px) { .tb-resumen span { display: none; } .tb-resumen { padding: 0 10px; } }
     .tb-sp { flex: 1; }
     .tb-chip {
@@ -3434,6 +3477,11 @@
           <div class="nav-item" onclick="showSection('historial', this)">🗂️ Historial</div>
       </div>
 
+      <div class="nav-modulo" data-modulo="colegio">
+        <div class="nav-section">Colegio</div>
+          <div class="nav-item" id="nav-col-notas" onclick="showSection('col-notas', this)">📝 Registro de notas</div>
+      </div>
+
       <div class="nav-modulo" data-modulo="alumnos">
         <div class="nav-section">Alumnos</div>
           <div class="nav-item" onclick="showSection('talla-peso-dir', this)">📏 Talla y Peso</div>
@@ -4064,6 +4112,7 @@
       <div class="section" id="section-tes-cons"></div>
       <div class="section" id="section-tes-envio"></div>
       <div class="section" id="section-tes-adj"></div>
+      <div class="section" id="section-col-notas"></div>
       <div class="section" id="section-tes-man-alumnos"></div>
       <div class="section" id="section-tes-man-personal"></div>
 
@@ -4735,6 +4784,7 @@
       <div class="nav-item active" onclick="showSectionAux('aux-asistencia', this)">🗓 Asistencia de hoy</div>
       <div class="nav-item" onclick="showSectionAux('aux-resumen', this)">📊 Resumen por salón</div>
       <div class="nav-item" id="nav-aux-reportes" style="display:none" onclick="showSectionAux('aux-reportes', this)">📄 Reportes</div>
+      <div class="nav-item" id="nav-aux-notas" style="display:none" onclick="showSectionAux('aux-notas', this)">📝 Registro de notas</div>
       <div class="nav-section">Evaluaciones</div>
       <div class="nav-item" onclick="showSectionAux('aux-censal', this)">📝 Evaluación Censal</div>
       <div class="nav-item" onclick="showSectionAux('aux-examenes', this)">🧮 Exámenes Diagnósticos</div>
@@ -5012,6 +5062,8 @@
           </div>
         </div>
       </div>
+
+      <div class="section" id="section-aux-notas"></div>
 
       <div class="section" id="section-aux-examenes">
         <div class="page-header">
@@ -9573,6 +9625,7 @@
     // ════════════ Selector de módulos del menú del Gerente (estilo Cubicol) ════════════
     const MODULOS_DIR = [
       { id: 'intranet', titulo: 'Intranet', icono: '🏠' },
+      { id: 'colegio', titulo: 'Colegio', icono: '🏫' },
       { id: 'evaluacion', titulo: 'Evaluación', icono: '📋' },
       { id: 'examenes', titulo: 'Exámenes', icono: '🗓' },
       { id: 'reportes', titulo: 'Reportes', icono: '📈' },
@@ -9889,6 +9942,7 @@
       if (id === 'tes-cons') iniciarTzCons();
       if (id === 'tes-envio') iniciarTzEnvio();
       if (id === 'tes-adj') iniciarTzAdj();
+      if (id === 'col-notas') iniciarCnDir();
       if (id === 'tes-man-alumnos') iniciarMnAlumnos();
       if (id === 'tes-man-personal') iniciarMnPersonal();
       if (id === 'intra-pub') cargarIntraPub();
@@ -10574,6 +10628,7 @@
       el.classList.add('active');
       laura_chispitasNav(el);
       if (id === 'aux-resumen') cargarResumenSemanalAuxiliar();
+      if (id === 'aux-notas') iniciarCnAux();
       if (id === 'aux-censal') cargarSalonesCensalAuxiliar();
       if (id === 'aux-examenes') cargarSelectsExamenes();
       if (id === 'aux-reportes') inicializarReporteAuxiliar();
@@ -12516,6 +12571,185 @@ async function eliminarEvaluacionTutor(id) {
       if (!MN.pe.sel) { mnMsg('pe', 'Elige un empleado de la lista', true); return; }
       const v = (k) => $mn('pe-' + k).value; tzPdf('Ficha del empleado ' + v('codigo'), [$mn('pe-cab').textContent], ['Dato', 'Valor'], [['Estado', v('estado')], ['Sexo', v('sexo')], [v('doc'), v('dni')], ['R.U.C.', v('ruc')], ['Fecha de nacimiento', tsFechaCorta(v('fnac')) + ' (' + v('edad') + ')'], ['Fecha de ingreso', tsFechaCorta(v('fing'))], ['Fecha de salida', tsFechaCorta(v('fsal'))], ['Área / Cargo', v('area') + ' / ' + v('cargo')], ['Celular', v('cpais') + ' ' + v('cel')], ['Email de trabajo', v('email')], ['Perfil de sistema', v('perfil')]], [], 'Empleado_' + v('codigo') + '.pdf');
     }
+
+    // ── Colegio · Registro de notas (matriz estilo Cubicol): Gerente/Directora/Coordinación y tutores ──
+    const CN = {}; const CN_VEN = ['A', 'B', 'C', 'AD']; const CN_NUM = { AD: 4, A: 3, B: 2, C: 1 };
+    const cnLetra = (n) => n == null ? '' : n >= 3.5 ? 'AD' : n >= 2.5 ? 'A' : n >= 1.5 ? 'B' : 'C';
+    const cnProm = (vs) => { let s = 0, w = 0; vs.forEach(x => { const v = Array.isArray(x) ? x[0] : x, pe = Array.isArray(x) ? x[1] : 1; if (CN_NUM[v]) { s += CN_NUM[v] * pe; w += pe; } }); return w ? s / w : null; };
+    // estructura visible (sin lo oculto con el ojito)
+    const cnEst = (d) => ({ grupos: d.estructura.grupos.filter(g => g.visible !== false).map(g => Object.assign({}, g, { cols: g.cols.filter(c => c.visible !== false) })).filter(g => g.cols.length).sort((a, b) => a.orden - b.orden), transversales: d.estructura.transversales.filter(t => t.visible !== false).sort((a, b) => a.orden - b.orden) });
+    async function cnApi(m, r, b) {
+      try { const res = await fetch('/api/colegio' + r, { method: m, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: b !== undefined ? JSON.stringify(b) : undefined }); return { ok: res.ok, data: await res.json().catch(() => ({})) }; }
+      catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const $cn = (p, id) => document.getElementById('cn-' + p + '-' + id);
+    function cnMsg(p, t, error) { const m = $cn(p, 'msg'); if (!m) return; m.textContent = t || ''; m.style.color = error ? '#c0392b' : '#1e8a4c'; }
+    function cnSel(p, id) { const s = document.createElement('select'); s.id = 'cn-' + p + '-' + id; return s; }
+    function cnCampo(etq, el) { const l = te('label', 'cn-f'); l.appendChild(te('span', '', etq)); l.appendChild(el); return l; }
+    async function iniciarCn(p, secId) {
+      const sec = document.getElementById(secId); const S = CN[p] = CN[p] || { cambios: {}, datos: null, fotos: {}, cfg: null };
+      if (!sec.dataset.built) {
+        sec.textContent = ''; sec.appendChild(te('div', 'ts-bar', '📝 REGISTRO DE NOTAS'));
+        const card = te('div', 'table-card cn-card'); const fil = te('div', 'cn-fil');
+        const sS = cnSel(p, 'salon'), sC = cnSel(p, 'curso'), sP = cnSel(p, 'periodo');
+        const prof = document.createElement('input'); prof.id = 'cn-' + p + '-prof'; prof.readOnly = true;
+        fil.appendChild(cnCampo('Salón', sS)); fil.appendChild(cnCampo('Curso', sC)); fil.appendChild(cnCampo('Periodo', sP)); fil.appendChild(cnCampo('Profesor', prof));
+        const cr = te('label', 'cn-chk'); const ck = document.createElement('input'); ck.type = 'checkbox'; ck.id = 'cn-' + p + '-ret'; cr.appendChild(te('span', '', 'Mostrar Ret.')); cr.appendChild(ck); fil.appendChild(cr);
+        const ct = te('label', 'cn-chk'); const ck2 = document.createElement('input'); ck2.type = 'checkbox'; ck2.disabled = true; ck2.title = 'Aún no hay traslados registrados'; ct.appendChild(te('span', '', 'Mostrar Trasl.')); ct.appendChild(ck2); fil.appendChild(ct);
+        const fo = te('div', 'cn-foto'); const im = document.createElement('img'); im.id = 'cn-' + p + '-foto'; im.src = PF_SILUETA; im.alt = 'Foto del alumno'; fo.appendChild(im); fil.appendChild(fo);
+        card.appendChild(fil);
+        const bar = te('div', 'cn-bar'); bar.id = 'cn-' + p + '-bar'; [['💾', 'Guardar notas', () => cnGuardar(p), 'guardar'], ['🔒', 'Bloquear periodo', () => cnBloquear(p), 'bloq'], ['🗂', 'Configurar evaluaciones', () => cnConfig(p), 'cols'], ['📄', 'Descargar PDF', () => cnPdf(p), 'pdf'], ['📊', 'Descargar Excel', () => cnExcel(p), 'xls']].forEach(([i, t, f, id]) => { const b = te('button', 'cn-ib', i); b.type = 'button'; b.title = t; b.id = 'cn-' + p + '-b-' + id; b.onclick = f; bar.appendChild(b); });
+        const m = te('span', 'cn-msg'); m.id = 'cn-' + p + '-msg'; bar.appendChild(m); card.appendChild(bar);
+        const av = te('div', 'cn-aviso'); av.id = 'cn-' + p + '-aviso'; av.style.display = 'none'; card.appendChild(av);
+        const gr = te('div', 'cn-grid'); gr.id = 'cn-' + p + '-grid'; gr.appendChild(te('div', 'cn-vacio', 'Elige salón, curso y periodo para ver el registro.')); card.appendChild(gr);
+        const pie = te('div', 'cn-pie'); pie.appendChild(te('span', '', 'Avance al:')); const pb = te('div', 'cn-pb'); const pi = te('div', 'cn-pi', '0.00%'); pi.id = 'cn-' + p + '-av'; pb.appendChild(pi); pie.appendChild(pb); card.appendChild(pie);
+        sec.appendChild(card); sec.dataset.built = '1';
+        sS.onchange = () => { if (!cnLibre(p)) { sS.value = S.salon; return; } cnLlenarCursos(p); cnCargar(p); };
+        [sC, sP, ck].forEach(e => { e.onchange = () => { if (!cnLibre(p)) { if (e === sC) sC.value = S.curso; else if (e === sP) sP.value = S.periodo; else ck.checked = !ck.checked; return; } cnCargar(p); }; });
+      }
+      const r = await cnApi('GET', '/config'); if (!r.ok) { cnMsg(p, r.data.error || 'No se pudo cargar', true); return; } S.cfg = r.data;
+      const sS = $cn(p, 'salon'), sP = $cn(p, 'periodo'); const prev = sS.value;
+      tzLlenar(sS, S.cfg.salones.map(s => [s.id, s.nombre])); if (prev && S.cfg.salones.some(s => String(s.id) === prev)) sS.value = prev;
+      tzLlenar(sP, [[1, 'Primer Bimestre'], [2, 'Segundo Bimestre'], [3, 'Tercer Bimestre'], [4, 'Cuarto Bimestre']]); if (!S.periodo) sP.value = S.cfg.periodo_actual;
+      cnLlenarCursos(p); $cn(p, 'b-bloq').style.display = S.cfg.es_gerente ? '' : 'none'; $cn(p, 'b-cols').style.display = S.cfg.es_gerente ? '' : 'none'; $cn(p, 'b-guardar').style.display = S.cfg.puede_escribir ? '' : 'none';
+      await cnCargar(p);
+    }
+    function cnLibre(p) { if (Object.keys(CN[p].cambios).length && !confirm('Tienes notas sin guardar. Si sigues, se perderán. ¿Continuar?')) return false; CN[p].cambios = {}; return true; }
+    function cnLlenarCursos(p) {
+      const S = CN[p], sal = S.cfg.salones.find(s => String(s.id) === $cn(p, 'salon').value), sC = $cn(p, 'curso'), prev = sC.value;
+      const cs = S.cfg.cursos.filter(c => !sal || c.niveles.includes(sal.nivel)); tzLlenar(sC, cs.map(c => [c.id, c.nombre])); if (prev && cs.some(c => String(c.id) === prev)) sC.value = prev;
+    }
+    async function cnCargar(p) {
+      const S = CN[p], salon = $cn(p, 'salon').value, curso = $cn(p, 'curso').value, per = $cn(p, 'periodo').value; S.salon = salon; S.curso = curso; S.periodo = per; cnMsg(p, '');
+      if (!salon || !curso) { S.datos = null; $cn(p, 'grid').textContent = ''; $cn(p, 'grid').appendChild(te('div', 'cn-vacio', 'No hay salones o cursos disponibles para ti.')); return; }
+      const r = await cnApi('GET', '/registro?salon_id=' + salon + '&curso_id=' + curso + '&periodo=' + per + '&retirados=' + ($cn(p, 'ret').checked ? '1' : '0'));
+      if (!r.ok) { S.datos = null; $cn(p, 'grid').textContent = ''; $cn(p, 'grid').appendChild(te('div', 'cn-vacio', r.data.error || 'No se pudo cargar')); return; }
+      S.datos = r.data; S.cambios = {}; $cn(p, 'prof').value = r.data.profesor || ''; $cn(p, 'foto').src = PF_SILUETA; cnPintar(p);
+    }
+    function cnValor(S, a, k) { const c = S.cambios[a + '|' + k]; if (c !== undefined) return c; return ((S.datos.notas[a] || {})[k]) || ''; }
+    function cnPintar(p) {
+      const S = CN[p], d = S.datos, est = cnEst(d), gr = $cn(p, 'grid'); gr.textContent = '';
+      const t = document.createElement('table'); t.className = 'cn-t'; const th = document.createElement('thead'), r1 = document.createElement('tr'), r2 = document.createElement('tr');
+      const h = (tx, cls, o) => { const e = te('th', cls || '', tx); if (o) Object.keys(o).forEach(k => { e[k] = o[k]; }); return e; };
+      r1.appendChild(h('N°', 'cn-n', { rowSpan: 2 })); r1.appendChild(h('Nombre completo', 'cn-nom', { rowSpan: 2 })); r1.appendChild(h('Prom.', 'cn-pg', { rowSpan: 2 }));
+      est.grupos.forEach(g => { const gh = h(g.abrev, 'cn-gh', { colSpan: g.cols.length + 1 }); gh.title = g.descripcion || g.nombre; r1.appendChild(gh); g.cols.forEach(c => { const ch = h(c.abrev, 'cn-ch'); ch.title = c.descripcion || c.nombre; r2.appendChild(ch); }); r2.appendChild(h('Prom', 'cn-ch cn-py')); });
+      est.transversales.forEach(x => { const th2 = h(x.abrev, 'cn-gh cn-tr', { rowSpan: 2 }); th2.title = x.descripcion || x.nombre; r1.appendChild(th2); });
+      th.appendChild(r1); th.appendChild(r2); t.appendChild(th); const tb = document.createElement('tbody'); const editar = d.puede_editar;
+      d.alumnos.forEach((a, i) => {
+        const tr = document.createElement('tr'); tr.dataset.a = a.id; if (!a.activo) tr.className = 'cn-ret';
+        tr.appendChild(te('td', 'cn-n', String(i + 1))); const nm = te('td', 'cn-nom', a.nombre); nm.onclick = () => cnFoto(p, a); tr.appendChild(nm); const pg = te('td', 'cn-pg'); pg.dataset.role = 'pg'; tr.appendChild(pg);
+        const celda = (k, cls) => { const td = document.createElement('td'); td.className = cls; const inp = document.createElement('input'); inp.className = 'cn-in'; inp.maxLength = 2; inp.dataset.k = k; inp.dataset.a = a.id; inp.autocomplete = 'off'; inp.value = cnValor(S, a.id, k); inp.disabled = !editar || !a.activo; cnColor(inp); inp.oninput = () => cnEntrada(p, inp); inp.onkeydown = (e) => cnTecla(e, inp); inp.onfocus = () => cnFoto(p, a); td.appendChild(inp); return td; };
+        est.grupos.forEach(g => { g.cols.forEach(c => tr.appendChild(celda(g.abrev + '|' + c.abrev, 'cn-c'))); const py = te('td', 'cn-py'); py.dataset.role = 'py'; py.dataset.g = g.abrev; tr.appendChild(py); });
+        est.transversales.forEach(x => tr.appendChild(celda('T|' + x.abrev, 'cn-c cn-tc')));
+        cnRecalc(tr, est); tb.appendChild(tr);
+      });
+      t.appendChild(tb); gr.appendChild(t); if (!d.alumnos.length) gr.appendChild(te('div', 'cn-vacio', 'Este salón no tiene alumnos.'));
+      const av = $cn(p, 'aviso'); av.style.display = d.bloqueado ? '' : 'none'; av.textContent = d.bloqueado ? (d.puede_editar ? '🔒 Este periodo está bloqueado para los tutores; tú (Gerente) sí puedes editarlo.' : '🔒 Este periodo está bloqueado: ya no se pueden cambiar las notas. Pide al Gerente que lo desbloquee.') : (!d.puede_editar ? '👁 Solo puedes ver las notas de este salón.' : '');
+      if (!d.bloqueado && !d.puede_editar) av.style.display = '';
+      $cn(p, 'b-guardar').disabled = !d.puede_editar; $cn(p, 'b-bloq').textContent = d.bloqueado ? '🔓' : '🔒'; $cn(p, 'b-bloq').title = d.bloqueado ? 'Desbloquear periodo' : 'Bloquear periodo'; cnAvance(p);
+    }
+    function cnColor(inp) { inp.classList.toggle('cn-c-rojo', inp.value === 'C'); inp.classList.toggle('cn-c-azul', inp.value !== 'C'); }
+    function cnRecalc(tr, est) {
+      const ins = Array.from(tr.querySelectorAll('input.cn-in')), grupos = [];
+      est.grupos.forEach(g => { const vs = g.cols.map(c => { const i = ins.find(x => x.dataset.k === g.abrev + '|' + c.abrev); return [i ? i.value : '', c.peso || 1]; }); const l = cnLetra(cnProm(vs)); const td = tr.querySelector('td[data-role=py][data-g="' + g.abrev + '"]'); td.textContent = l; td.className = 'cn-py' + (l === 'C' ? ' cn-c-rojo' : ' cn-c-azul'); grupos.push([l, g.peso || 1]); });
+      const pg = tr.querySelector('td[data-role=pg]'), l = cnLetra(cnProm(grupos)); pg.textContent = l; pg.className = 'cn-pg' + (l === 'C' ? ' cn-c-rojo' : ' cn-c-azul');
+    }
+    function cnEntrada(p, inp) {
+      let v = inp.value.toUpperCase().replace(/\s/g, ''); if (!CN_VEN.includes(v)) { const l = v.slice(-1); v = (l === 'A' || l === 'B' || l === 'C') ? l : (v === 'D' || v === '' ? '' : ''); }
+      if (v === 'D') v = ''; inp.value = v; cnColor(inp); const S = CN[p]; const antes = ((S.datos.notas[inp.dataset.a] || {})[inp.dataset.k]) || ''; const clave = inp.dataset.a + '|' + inp.dataset.k;
+      if (v === antes) delete S.cambios[clave]; else S.cambios[clave] = v; cnRecalc(inp.closest('tr'), cnEst(S.datos)); cnAvance(p); const b = $cn(p, 'b-guardar'); b.classList.toggle('cn-sucio', Object.keys(S.cambios).length > 0);
+    }
+    function cnTecla(e, inp) {
+      const tr = inp.closest('tr'), ins = Array.from(tr.querySelectorAll('input.cn-in:not(:disabled)')), i = ins.indexOf(inp); let dest = null;
+      if (e.key === 'Enter' || e.key === 'ArrowDown') { const n = tr.nextElementSibling; if (n) { const l = Array.from(n.querySelectorAll('input.cn-in:not(:disabled)')); dest = l[i]; } e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { const n = tr.previousElementSibling; if (n) { const l = Array.from(n.querySelectorAll('input.cn-in:not(:disabled)')); dest = l[i]; } e.preventDefault(); }
+      else if (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length) { dest = ins[i + 1]; e.preventDefault(); } else if (e.key === 'ArrowLeft' && inp.selectionStart === 0) { dest = ins[i - 1]; e.preventDefault(); }
+      if (dest) { dest.focus(); dest.select(); }
+    }
+    function cnAvance(p) { const g = $cn(p, 'grid'), ins = Array.from(g.querySelectorAll('input.cn-in')).filter(i => !i.closest('tr').classList.contains('cn-ret')); const ll = ins.filter(i => i.value).length; $cn(p, 'av').textContent = (ins.length ? ll * 100 / ins.length : 0).toFixed(2) + '%'; $cn(p, 'av').style.width = Math.max(8, ins.length ? ll * 100 / ins.length : 0) + '%'; }
+    async function cnFoto(p, a) {
+      const S = CN[p], im = $cn(p, 'foto'); if (!a.tiene_foto) { im.src = PF_SILUETA; return; } if (S.fotos[a.id]) { im.src = S.fotos[a.id]; return; }
+      const r = await cnApi('GET', '/foto/' + a.id); if (r.ok && r.data.foto) { S.fotos[a.id] = r.data.foto; im.src = r.data.foto; } else im.src = PF_SILUETA;
+    }
+    async function cnGuardar(p) {
+      const S = CN[p], cs = Object.keys(S.cambios).map(k => { const [a, ...r] = k.split('|'); return { alumno_id: Number(a), clave: r.join('|'), valor: S.cambios[k] }; });
+      if (!cs.length) { cnMsg(p, 'No hay cambios nuevos que guardar.'); return; }
+      const r = await cnApi('PUT', '/notas', { salon_id: Number(S.salon), curso_id: Number(S.curso), periodo: Number(S.periodo), cambios: cs }); if (!r.ok) { cnMsg(p, r.data.error || 'No se pudo guardar', true); return; }
+      cs.forEach(c => { const n = S.datos.notas[c.alumno_id] = S.datos.notas[c.alumno_id] || {}; if (c.valor) n[c.clave] = c.valor; else delete n[c.clave]; }); S.cambios = {}; $cn(p, 'b-guardar').classList.remove('cn-sucio'); cnMsg(p, '✔ Guardado (' + cs.length + ' nota' + (cs.length === 1 ? '' : 's') + ').');
+    }
+    async function cnBloquear(p) {
+      const S = CN[p]; if (!S.datos) return; if (!cnLibre(p)) return; const nuevo = !S.datos.bloqueado;
+      if (!confirm(nuevo ? '¿Bloquear este periodo? Los tutores ya no podrán cambiar las notas.' : '¿Desbloquear este periodo para que los tutores puedan editar?')) return;
+      const r = await cnApi('PUT', '/bloqueo', { salon_id: Number(S.salon), curso_id: Number(S.curso), periodo: Number(S.periodo), bloqueado: nuevo }); if (!r.ok) { cnMsg(p, r.data.error || 'No se pudo cambiar', true); return; } await cnCargar(p); cnMsg(p, nuevo ? 'Periodo bloqueado.' : 'Periodo desbloqueado.');
+    }
+    // Panel "Configurar evaluaciones" (árbol de competencias y capacidades) — solo el Gerente
+    function cnConfig(p) {
+      const S = CN[p]; if (!S.datos) return; if (!cnLibre(p)) return;
+      const d = S.datos, E = d.estructura;
+      // filas: competencias (con o sin capacidades) en un solo árbol
+      const R = []; E.grupos.forEach(g => R.push({ abrev: g.abrev, nombre: g.nombre, descripcion: g.descripcion || '', peso: g.peso || 1, orden: g.orden, visible: g.visible !== false, nuevo: false, abierto: true, hijos: g.cols.map(c => ({ abrev: c.abrev, nombre: c.nombre, descripcion: c.descripcion || '', peso: c.peso || 1, visible: c.visible !== false, nuevo: false })) }));
+      E.transversales.forEach(t => R.push({ abrev: t.abrev, nombre: t.nombre, descripcion: t.descripcion || '', peso: t.peso || 1, orden: t.orden, visible: t.visible !== false, nuevo: false, abierto: true, hijos: [] }));
+      const fondo = te('div', 'au-modal-fondo'), caja = te('div', 'au-modal cn-cfg'); const cab = te('div', 'au-modal-cab'); cab.appendChild(te('span', '', 'Configurar evaluaciones')); const x = te('button', 'au-modal-x', '×'); x.type = 'button'; x.onclick = () => fondo.remove(); cab.appendChild(x); caja.appendChild(cab);
+      const cu = $cn(p, 'curso').selectedOptions[0].textContent, sa = $cn(p, 'salon').selectedOptions[0].textContent, pe = $cn(p, 'periodo').selectedOptions[0].textContent;
+      const top = te('div', 'cn-cfg-top'); [['Salón', sa], ['Curso', cu], ['Periodo', pe]].forEach(([e, v]) => { const l = te('label', 'cn-f'); l.appendChild(te('span', '', e)); const i = document.createElement('input'); i.readOnly = true; i.value = v; l.appendChild(i); top.appendChild(l); });
+      const gb = te('button', 'cn-cfg-g', '💾 Guardar'); gb.type = 'button'; top.appendChild(gb); caja.appendChild(top);
+      const msg = te('div', 'cn-cfg-msg'); caja.appendChild(msg);
+      const tool = te('div', 'cn-cfg-tool'); const add = te('button', 'cn-ib', '⊕'); add.type = 'button'; add.title = 'Agregar competencia'; tool.appendChild(add); tool.appendChild(te('span', 'cn-cfg-nota', 'Se aplica a todos los salones de ' + d.nivel + ' y a todos los bimestres de ' + cu + '. Lo que no tiene capacidades es una competencia transversal.')); caja.appendChild(tool);
+      const cont = te('div', 'cn-cfg-tab'); caja.appendChild(cont);
+      const inp = (v, cb, o) => { const i = document.createElement('input'); i.value = v; i.className = 'cn-cfg-i'; if (o && o.ro) i.readOnly = true; if (o && o.num) { i.type = 'number'; i.step = o.step || 1; i.min = o.min || 0; } if (o && o.max) i.maxLength = o.max; i.oninput = () => cb(i.value); return i; };
+      const nuevaAbrev = (pref, usados) => { let n = 1; while (usados.includes(pref + n)) n++; return pref + n; };
+      function pintar() {
+        cont.textContent = ''; const t = document.createElement('table'); t.className = 'cn-cfg-t'; const th = document.createElement('thead'); const trh = document.createElement('tr'); ['Competencia', 'Orden', 'Descripción', 'Peso', 'Abreviatura', '', '', ''].forEach(c => trh.appendChild(te('th', '', c))); th.appendChild(trh); t.appendChild(th);
+        const tb = document.createElement('tbody'); R.slice().sort((a, b) => a.orden - b.orden).forEach((r, ri) => {
+          const fila = (o, hijo, padre) => {
+            const tr = document.createElement('tr'); tr.className = hijo ? 'cn-cfg-hijo' : 'cn-cfg-raiz' + (o.visible ? '' : ' cn-cfg-off'); if (hijo && !o.visible) tr.className += ' cn-cfg-off';
+            const c1 = document.createElement('td'); c1.className = hijo ? 'cn-cfg-ind' : ''; if (!hijo) { const tg = te('span', 'cn-cfg-tg', r.hijos.length ? (r.abierto ? '▾' : '▸') : '·'); tg.onclick = () => { r.abierto = !r.abierto; pintar(); }; c1.appendChild(tg); } c1.appendChild(inp(o.nombre, v => { o.nombre = v; }, { max: 40 })); tr.appendChild(c1);
+            const c2 = document.createElement('td'); if (!hijo) c2.appendChild(inp(o.orden, v => { o.orden = parseInt(v, 10) || 1; }, { num: true, min: 1 })); tr.appendChild(c2);
+            const c3 = document.createElement('td'); c3.appendChild(inp(o.descripcion, v => { o.descripcion = v; }, { max: 300 })); tr.appendChild(c3);
+            const c4 = document.createElement('td'); c4.appendChild(inp(o.peso, v => { o.peso = Number(v) || 1; }, { num: true, step: 0.5, min: 0.5 })); tr.appendChild(c4);
+            const c5 = document.createElement('td'); c5.appendChild(inp(o.abrev, v => { o.abrev = v.replace(/[|\s]/g, '').slice(0, 14); }, { ro: !o.nuevo, max: 14 })); if (!o.nuevo) c5.title = 'La abreviatura de una columna existente no se cambia para no perder sus notas'; tr.appendChild(c5);
+            const b = (txt, tit, fn) => { const td = document.createElement('td'); const bt = te('button', 'cn-cfg-b', txt); bt.type = 'button'; bt.title = tit; bt.onclick = fn; td.appendChild(bt); return td; };
+            tr.appendChild(b('⊕', hijo ? 'Agregar otra capacidad' : 'Agregar capacidad', () => { const usados = r.hijos.map(h => h.abrev); const n = nuevaAbrev('Cap', usados); r.hijos.push({ abrev: n, nombre: 'Cap ' + n.slice(3), descripcion: '', peso: 1, visible: true, nuevo: true }); r.abierto = true; pintar(); }));
+            tr.appendChild(b('⊖', 'Quitar', () => { if (!confirm('¿Quitar "' + o.nombre + '"? Si ya tiene notas, el sistema no lo permitirá (ocúltala con el ojito).')) return; if (hijo) r.hijos.splice(r.hijos.indexOf(o), 1); else R.splice(R.indexOf(o), 1); pintar(); }));
+            tr.appendChild(b(o.visible ? '👁' : '🚫', o.visible ? 'Ocultar en el registro' : 'Mostrar en el registro', () => { o.visible = !o.visible; pintar(); }));
+            return tr;
+          };
+          tb.appendChild(fila(r, false)); if (r.abierto) r.hijos.forEach(h => tb.appendChild(fila(h, true, r)));
+        });
+        t.appendChild(tb); cont.appendChild(t);
+      }
+      add.onclick = () => { const usados = R.map(r => r.abrev), n = nuevaAbrev('Compt', usados); R.push({ abrev: n, nombre: 'Compt ' + n.slice(5), descripcion: '', peso: 1, orden: Math.max(0, ...R.map(r => r.orden)) + 1, visible: true, nuevo: true, abierto: true, hijos: [] }); pintar(); };
+      gb.onclick = async () => {
+        const grupos = R.filter(r => r.hijos.length).map(r => ({ abrev: r.abrev, nombre: r.nombre, descripcion: r.descripcion, peso: r.peso, orden: r.orden, visible: r.visible, cols: r.hijos.map(h => ({ abrev: h.abrev, nombre: h.nombre, descripcion: h.descripcion, peso: h.peso, visible: h.visible })) }));
+        const trans = R.filter(r => !r.hijos.length).map(r => ({ abrev: r.abrev, nombre: r.nombre, descripcion: r.descripcion, peso: r.peso, orden: r.orden, visible: r.visible }));
+        if (!grupos.length) { msg.textContent = 'Debe haber al menos una competencia con capacidades.'; msg.style.color = '#c0392b'; return; }
+        const r = await cnApi('PUT', '/estructura', { curso_id: Number(S.curso), nivel: d.nivel, estructura: { grupos, transversales: trans } }); if (!r.ok) { msg.textContent = r.data.error || 'No se pudo guardar'; msg.style.color = '#c0392b'; return; }
+        fondo.remove(); await cnCargar(p); cnMsg(p, '✔ Evaluaciones configuradas.');
+      };
+      fondo.appendChild(caja); document.body.appendChild(fondo); pintar();
+    }
+    function cnMatriz(p) {
+      const S = CN[p], d = S.datos, est = cnEst(d), a1 = ['N°', 'Nombre completo', 'Prom.'], a2 = ['', '', ''], filas = [];
+      est.grupos.forEach(g => { g.cols.forEach((c, i) => { a1.push(i === 0 ? g.abrev : ''); a2.push(c.abrev); }); a1.push(''); a2.push('Prom'); }); est.transversales.forEach(x => { a1.push(x.abrev); a2.push(''); });
+      d.alumnos.forEach((a, i) => { const f = [i + 1, a.nombre]; const pgs = []; const cuerpo = []; est.grupos.forEach(g => { const vs = g.cols.map(c => cnValor(S, a.id, g.abrev + '|' + c.abrev)); vs.forEach(v => cuerpo.push(v)); const l = cnLetra(cnProm(g.cols.map((c, k) => [vs[k], c.peso || 1]))); cuerpo.push(l); pgs.push([l, g.peso || 1]); }); est.transversales.forEach(x => cuerpo.push(cnValor(S, a.id, 'T|' + x.abrev))); f.push(cnLetra(cnProm(pgs))); filas.push(f.concat(cuerpo)); });
+      return { a1, a2, filas };
+    }
+    function cnTitulo(p) { const S = CN[p], d = S.datos; return ['Registro de notas — ' + d.curso, d.salon + ' · ' + $cn(p, 'periodo').selectedOptions[0].textContent + (d.profesor ? ' · Profesor: ' + d.profesor : '')]; }
+    function cnPdf(p) {
+      const S = CN[p]; if (!S.datos) return; if (!window.jspdf) { alert('No se pudo cargar el generador de PDF. Revisa tu conexión a internet.'); return; }
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ format: 'a4', orientation: 'landscape' }), m = cnMatriz(p), tt = cnTitulo(p), est = cnEst(S.datos);
+      doc.setFontSize(14); doc.text('CERVANTES SCHOOL', 14, 14); doc.setFontSize(11); doc.text(tt[0], 14, 21); doc.setFontSize(9); doc.text(tt[1], 14, 27);
+      const h1 = [{ content: 'N°', rowSpan: 2 }, { content: 'Nombre completo', rowSpan: 2 }, { content: 'Prom.', rowSpan: 2 }]; est.grupos.forEach(g => h1.push({ content: g.abrev, colSpan: g.cols.length + 1, styles: { halign: 'center' } })); est.transversales.forEach(x => h1.push({ content: x.abrev, rowSpan: 2 }));
+      const h2 = []; est.grupos.forEach(g => { g.cols.forEach(c => h2.push(c.abrev)); h2.push('Prom'); });
+      doc.autoTable({ startY: 31, head: [h1, h2], body: m.filas, styles: { fontSize: 7, cellPadding: 1, halign: 'center' }, columnStyles: { 1: { halign: 'left', cellWidth: 55 } }, headStyles: { fillColor: [52, 69, 122] } });
+      doc.save('Notas_' + S.datos.salon.replace(/\s+/g, '_') + '_' + S.datos.curso.replace(/\s+/g, '_') + '_B' + S.periodo + '.pdf');
+    }
+    function cnExcel(p) {
+      const S = CN[p]; if (!S.datos) return; if (!window.XLSX) { alert('No se pudo cargar el generador de Excel. Revisa tu conexión a internet.'); return; }
+      const m = cnMatriz(p), tt = cnTitulo(p), ws = XLSX.utils.aoa_to_sheet([[tt[0]], [tt[1]], [], m.a1, m.a2].concat(m.filas)), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Notas'); XLSX.writeFile(wb, 'Notas_' + S.datos.salon.replace(/\s+/g, '_') + '_' + S.datos.curso.replace(/\s+/g, '_') + '_B' + S.periodo + '.xlsx');
+    }
+    const iniciarCnDir = () => iniciarCn('dir', 'section-col-notas');
+    const iniciarCnAux = () => iniciarCn('aux', 'section-aux-notas');
 
     // ── Fichas de alumnos (estilo Cubicol): Psicología y Médico ──
     async function fcApi(metodo, ruta, cuerpo) {
@@ -17052,6 +17286,7 @@ async function guardarEvaluacionTutor() {
         if (el.classList.contains('cm-keep')) return;
         const oc = el.getAttribute('onclick') || '';
         if (oc.includes("'aux-examenes'")) { navExamen = el; el.style.display = 'flex'; el.textContent = '🧮 Examen IV Bimestre'; }
+        else if (oc.includes("'aux-notas'")) { el.style.display = 'flex'; }
         else el.style.display = 'none';
       });
       if (navExamen) showSectionAux('aux-examenes', navExamen);

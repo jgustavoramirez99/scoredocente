@@ -585,6 +585,17 @@ pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS ap_paterno VARCHAR(80)'
   perfil VARCHAR(40), foto TEXT, creado_por VARCHAR(120), creado_en TIMESTAMP DEFAULT NOW(), actualizado_en TIMESTAMP DEFAULT NOW())`))
 .catch(err => console.error('⚠️  No se pudieron verificar las tablas de Mantenimiento:', err.message));
 
+// Colegio → Registro de notas (matriz estilo Cubicol)
+pool.query(`CREATE TABLE IF NOT EXISTS cn_estructuras (
+  curso_id INTEGER NOT NULL REFERENCES intranet_cursos(id) ON DELETE CASCADE, nivel VARCHAR(12) NOT NULL, estructura JSONB NOT NULL, PRIMARY KEY (curso_id, nivel))`)
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS cn_notas (
+  alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE, curso_id INTEGER NOT NULL REFERENCES intranet_cursos(id) ON DELETE CASCADE,
+  periodo INTEGER NOT NULL, clave VARCHAR(40) NOT NULL, valor VARCHAR(2) NOT NULL, usuario_id INTEGER, actualizado_en TIMESTAMP DEFAULT NOW(),
+  PRIMARY KEY (alumno_id, curso_id, periodo, clave))`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS cn_bloqueos (
+  salon_id INTEGER NOT NULL REFERENCES salones(id) ON DELETE CASCADE, curso_id INTEGER NOT NULL REFERENCES intranet_cursos(id) ON DELETE CASCADE, periodo INTEGER NOT NULL, PRIMARY KEY (salon_id, curso_id, periodo))`))
+.catch(err => console.error('⚠️  No se pudieron verificar las tablas de notas (Colegio):', err.message));
+
 // Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
 pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
   id SERIAL PRIMARY KEY,
