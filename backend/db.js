@@ -486,6 +486,41 @@ pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS codigo VARCHAR(30)')
   .then(() => console.log('✅ Tablas de fichas de alumnos verificadas'))
   .catch(err => console.error('⚠️  Fichas de alumnos:', err.message));
 
+// Tesorería (Registro de pagos al estilo Cubicol): talonarios, conceptos, deuda por alumno
+// (provisión), pagos y su detalle. Todo idempotente.
+pool.query(`CREATE TABLE IF NOT EXISTS tes_talonarios (
+  id SERIAL PRIMARY KEY, nombre VARCHAR(80) NOT NULL, serie VARCHAR(10) NOT NULL DEFAULT '001',
+  correlativo INTEGER NOT NULL DEFAULT 0, activo BOOLEAN NOT NULL DEFAULT true,
+  creado_en TIMESTAMPTZ DEFAULT NOW())`)
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_conceptos (
+  id SERIAL PRIMARY KEY, nombre VARCHAR(120) NOT NULL, monto NUMERIC(10,2) NOT NULL DEFAULT 0,
+  activo BOOLEAN NOT NULL DEFAULT true, creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_provision (
+  id SERIAL PRIMARY KEY, alumno_id INTEGER NOT NULL, anio INTEGER NOT NULL, mes INTEGER NOT NULL DEFAULT 0,
+  concepto VARCHAR(120) NOT NULL, fec_vcto DATE, prorroga_dias INTEGER NOT NULL DEFAULT 0,
+  monto NUMERIC(10,2) NOT NULL DEFAULT 0, beca NUMERIC(10,2) NOT NULL DEFAULT 0,
+  exo_dscto NUMERIC(10,2) NOT NULL DEFAULT 0, dscto_anticipado NUMERIC(10,2) NOT NULL DEFAULT 0,
+  mora NUMERIC(10,2) NOT NULL DEFAULT 0, pagado NUMERIC(10,2) NOT NULL DEFAULT 0,
+  activo BOOLEAN NOT NULL DEFAULT true, creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_tes_prov_alumno ON tes_provision(alumno_id, anio, mes)'))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_pagos (
+  id SERIAL PRIMARY KEY, talonario_id INTEGER, serie VARCHAR(10), numero INTEGER, alumno_id INTEGER NOT NULL,
+  pagador VARCHAR(20) DEFAULT 'ALUMNO', fec_emision DATE NOT NULL, fec_pago DATE NOT NULL,
+  origen VARCHAR(30) DEFAULT 'Caja', responsable VARCHAR(120), solo_emitir BOOLEAN NOT NULL DEFAULT false,
+  transferencia_gratuita BOOLEAN NOT NULL DEFAULT false, comentario TEXT, total NUMERIC(10,2) NOT NULL DEFAULT 0,
+  efectivo NUMERIC(10,2) NOT NULL DEFAULT 0, vuelto NUMERIC(10,2) NOT NULL DEFAULT 0,
+  anulado BOOLEAN NOT NULL DEFAULT false, anulado_por VARCHAR(120), anulado_en TIMESTAMPTZ,
+  creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_pago_items (
+  id SERIAL PRIMARY KEY, pago_id INTEGER NOT NULL, provision_id INTEGER, anio INTEGER, mes INTEGER,
+  concepto VARCHAR(120) NOT NULL, monto_unit NUMERIC(10,2) NOT NULL DEFAULT 0, cantidad INTEGER NOT NULL DEFAULT 1,
+  monto NUMERIC(10,2) NOT NULL DEFAULT 0, descuento NUMERIC(10,2) NOT NULL DEFAULT 0,
+  mora NUMERIC(10,2) NOT NULL DEFAULT 0, total NUMERIC(10,2) NOT NULL DEFAULT 0, igv NUMERIC(10,2) NOT NULL DEFAULT 0)`))
+.then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_tes_pagos_alumno ON tes_pagos(alumno_id, fec_pago)'))
+.then(() => pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_tes_pagos_numero ON tes_pagos(serie, numero) WHERE numero IS NOT NULL AND anulado = false'))
+.then(() => console.log('✅ Tablas de Tesorería verificadas'))
+.catch(err => console.error('⚠️  No se pudieron verificar las tablas de Tesorería:', err.message));
+
 // Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
 pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
   id SERIAL PRIMARY KEY,

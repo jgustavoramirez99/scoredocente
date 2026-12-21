@@ -2681,6 +2681,45 @@
     .fc-inline select, .fc-barra input[type=date] { padding: 7px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); }
     .intra-btn.azul { background: #1f6fb2; }
     @media (max-width: 900px) { .pf-grid { grid-template-columns: 1fr; } .fc-grid3 { grid-template-columns: 1fr; } .fc-grid { grid-template-columns: 1fr; } .fc-foto { width: 150px; } }
+    .ts-bar { background: #34457a; color: #fff; padding: 11px 16px; border-radius: 6px 6px 0 0; font-size: 13px; letter-spacing: .4px; margin-bottom: 0; }
+    .ts-form, .ts-det, .ts-tabs-c { margin-top: 12px; padding: 14px 16px; }
+    .ts-form { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+    .ts-form-g { display: grid; grid-template-columns: minmax(300px, 1.4fr) minmax(220px, .9fr) minmax(200px, .7fr); gap: 16px 24px; align-items: start; }
+    .ts-cols { display: flex; flex-direction: column; gap: 8px; }
+    .ts-f { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; font-size: 13.5px; }
+    .ts-f > span { text-align: right; font-weight: 600; color: var(--text); }
+    .ts-f input, .ts-f select, .ts-in select, .ts-in input { padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13.5px; font-family: inherit; min-width: 0; width: 100%; box-sizing: border-box; }
+    .ts-in { display: flex; gap: 6px; position: relative; }
+    .ts-nombre { position: relative; }
+    .ts-ico { background: #1f6fb2; color: #fff; border: none; border-radius: 6px; width: 38px; cursor: pointer; font-size: 16px; }
+    .ts-res { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; background: var(--surface); border: 1px solid var(--border2); border-radius: 6px; max-height: 260px; overflow: auto; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .ts-res-i, .ts-res-v { padding: 9px 12px; font-size: 13.5px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .ts-res-i:hover { background: #4a8bd0; color: #fff; }
+    .ts-res-v { cursor: default; color: var(--text3); }
+    .ts-fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ts-fechas .ts-f { grid-template-columns: 1fr; gap: 3px; }
+    .ts-fechas .ts-f > span { text-align: left; }
+    .ts-nro { display: flex; gap: 8px; align-items: center; }
+    .ts-nro input { padding: 18px 8px; text-align: center; font-size: 15px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); width: 100%; min-width: 0; box-sizing: border-box; }
+    .ts-nro input:not([readonly]) { background: #fff7d6; color: #000; }
+    .ts-checks { display: flex; flex-direction: column; gap: 14px; font-size: 13.5px; }
+    .ts-checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    .ts-checks select { padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); margin-top: 8px; }
+    .ts-info { margin-top: 12px; font-size: 13.5px; color: var(--text2); min-height: 18px; }
+    .ts-det-h, .ts-prov-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 17px; color: var(--text2); margin-bottom: 8px; }
+    .ts-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .intra-btn.amarillo { background: #f0c36a; color: #fff; } .intra-btn.oscuro { background: #34457a; } .intra-btn.rojo { background: #e0524f; }
+    .ts-tabla input.ts-n { width: 84px; padding: 5px 6px; text-align: right; } .ts-tabla input.ts-n-s { width: 56px; }
+    .ts-tabla tfoot td { font-weight: 700; text-align: right; background: var(--surface2); } .ts-tabla .ts-tot { text-align: right; }
+    .ts-tabla td { text-align: center; }
+    .ts-pie { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 12px; align-items: flex-end; }
+    .ts-coment { flex: 1; min-width: 260px; grid-template-columns: 90px 1fr; }
+    .ts-efec { display: flex; gap: 28px; align-items: center; font-weight: 600; font-size: 14px; }
+    .ts-efec input { width: 110px; padding: 7px 8px; text-align: right; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); margin-left: 6px; }
+    .ts-msg { margin-top: 10px; font-size: 13.5px; min-height: 16px; }
+    .ts-tabs-c { padding: 0 0 12px; } .ts-tabs-c .pf-tabs { padding: 0 12px; } .ts-panel { padding: 12px 16px 0; }
+    .ts-est { padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; } .ts-est.ok { background: #d5f2e1; color: #17703e; } .ts-est.mal { background: #fbd9d7; color: #b42318; } .ts-est.med { background: #fdecc8; color: #8a5a00; }
+    @media (max-width: 1000px) { .ts-form-g { grid-template-columns: 1fr; } .ts-f { grid-template-columns: 1fr; } .ts-f > span { text-align: left; } }
     .pf-ficha { padding: 0; min-width: 0; }
     .pf-cab { padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--text); text-transform: uppercase; font-size: 14px; overflow-wrap: anywhere; }
     .pf-tabs { display: flex; gap: 2px; flex-wrap: wrap; padding: 10px 14px 0; border-bottom: 1px solid var(--border); }
@@ -3380,6 +3419,11 @@
           <div class="nav-item" id="nav-med-dir" onclick="showSection('med-dir', this)">🩺 Fichas médicas</div>
       </div>
 
+      <div class="nav-modulo" data-modulo="tesoreria">
+        <div class="nav-section">Tesorería</div>
+          <div class="nav-item" id="nav-tes-pagos" onclick="showSection('tes-pagos', this)">💵 Registro de pagos</div>
+      </div>
+
       <div class="nav-modulo" data-modulo="seguridad">
         <div class="nav-section">Seguridad</div>
           <div class="nav-item" onclick="showSection('usuarios', this)">👥 Usuarios</div>
@@ -3972,6 +4016,7 @@
 
       <div class="section" id="section-psico-fichas-dir"></div>
       <div class="section" id="section-med-dir"></div>
+      <div class="section" id="section-tes-pagos"></div>
 
       <div class="section" id="section-actividad">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
@@ -8496,6 +8541,8 @@
     if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
     const navPsF = document.getElementById('nav-psico-fichas-dir');
     if (navPsF && !['director', 'directora'].includes(usuario.rol)) navPsF.style.display = 'none';
+    const navTes = document.getElementById('nav-tes-pagos');
+    if (navTes && !['director', 'directora'].includes(usuario.rol)) navTes.style.display = 'none';
     const navMed = document.getElementById('nav-med-dir');
     if (navMed && !['director', 'directora'].includes(usuario.rol)) navMed.style.display = 'none';
     iniciarSelectorModulos();
@@ -9481,6 +9528,7 @@
       { id: 'alumnos', titulo: 'Alumnos', icono: '🧒' },
       { id: 'psicologia', titulo: 'Psicología', icono: '🧠' },
       { id: 'medico', titulo: 'Médico', icono: '🩺' },
+      { id: 'tesoreria', titulo: 'Tesorería', icono: '💰' },
       { id: 'seguridad', titulo: 'Seguridad', icono: '🔒' }
     ];
     function claveModuloGuardado() { return 'modulo_menu_' + (usuario && usuario.id ? usuario.id : ''); }
@@ -9781,6 +9829,7 @@
       if (id === 'intranet') cargarIntranetInicio();
       if (id === 'psico-fichas-dir') iniciarFichasPsico('dpf-', true);
       if (id === 'med-dir') iniciarFichasPsico('dmd-', true);
+      if (id === 'tes-pagos') iniciarTesoreria();
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
@@ -11445,6 +11494,317 @@ async function eliminarEvaluacionTutor(id) {
           iz.appendChild(t); iz.appendChild(s); f.appendChild(iz); rc.appendChild(f);
         });
       } catch (e) { console.error('Inicio de psicología:', e); }
+    }
+
+    // ── Tesorería · Registro de pagos (estilo Cubicol) ──
+    const TS = { cfg: null, alumno: null, det: [], prov: [], tab: 'pendientes', sel: new Set(), t: null };
+    async function tsApi(metodo, ruta, cuerpo) {
+      try {
+        const res = await fetch('/api/tesoreria' + ruta, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const tsM = (n) => (Number(n) || 0).toFixed(2);
+    const TS_MESES = ['—', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const $ts = (id) => document.getElementById('ts-' + id);
+    const tsHoy = () => icIso(new Date());
+    const tsFechaCorta = (f) => { const s = String(f || '').slice(0, 10); return s ? s.split('-').reverse().join('/') : ''; };
+    function tsVacio(el, txt) { el.textContent = ''; const d = document.createElement('div'); d.className = 'fc-vacio'; d.textContent = txt; el.appendChild(d); }
+    function tsMsg(txt, error, extra) {
+      const m = $ts('msg'); m.textContent = ''; if (!txt) return;
+      const s = document.createElement('span'); s.textContent = txt; s.style.color = error ? '#c0392b' : '#1e8a4c'; s.style.fontWeight = '600'; m.appendChild(s);
+      if (extra) m.appendChild(extra);
+    }
+    async function iniciarTesoreria() {
+      const sec = document.getElementById('section-tes-pagos');
+      if (!sec.dataset.built) {
+        sec.innerHTML =
+          '<div class="ts-bar">💵 REGISTRO DE PAGOS</div>'
+          + '<div class="table-card ts-form"><div class="ts-form-g">'
+          + '<div class="ts-cols">'
+          + '<label class="ts-f"><span>Talonario</span><div class="ts-in"><select id="ts-tal" onchange="tsTalonario()"></select><button type="button" class="ts-ico" id="ts-tal-nuevo" title="Nuevo talonario" onclick="tsNuevoTalonario()">＋</button></div></label>'
+          + '<label class="ts-f"><span>Nombre</span><div class="ts-in ts-nombre"><input type="text" id="ts-buscar" placeholder="Escribe el apellido o nombre del alumno…" autocomplete="off" maxlength="60" oninput="tsBuscarDebounce()"><div id="ts-res" class="ts-res" style="display:none"></div></div></label>'
+          + '<div class="ts-fechas"><label class="ts-f"><span>Fec. Emisión</span><input type="date" id="ts-emision"></label><label class="ts-f"><span>Fec. Pago</span><input type="date" id="ts-pago"></label></div>'
+          + '<label class="ts-f"><span>Origen</span><div class="ts-in"><select id="ts-origen"></select></div></label>'
+          + '<label class="ts-f"><span>Responsable</span><div class="ts-in"><select id="ts-resp"></select></div></label>'
+          + '</div>'
+          + '<div class="ts-nro"><input type="text" id="ts-serie" readonly><span>–</span><input type="text" id="ts-numero" readonly></div>'
+          + '<div class="ts-checks"><label><input type="checkbox" id="ts-editnro" onchange="tsEditarNro()"> Editar Nro.Pago</label><label><input type="checkbox" id="ts-solo"> Sólo Emitir</label><label><input type="checkbox" id="ts-gratis"> Transferencia Gratuita</label><select id="ts-pagador"></select></div>'
+          + '</div><div id="ts-alumno-info" class="ts-info"></div></div>'
+          + '<div class="table-card ts-det"><div class="ts-det-h"><span>Detalle</span><div class="ts-btns"><button type="button" class="intra-btn chico azul" id="ts-b-item" onclick="tsAgregarItem()">⊕ Agregar Item</button><button type="button" class="intra-btn chico verde" id="ts-b-grabar" onclick="tsGrabar()">💾 Grabar Pago</button></div></div>'
+          + '<div class="fc-tabla-w"><table class="fc-tabla ts-tabla"><thead><tr><th>Item</th><th>Año</th><th>Mes</th><th>Concepto</th><th>Monto Unit.</th><th>Cant.</th><th>Monto</th><th>Descuento</th><th>Mora</th><th>Total Pago</th><th>IGV</th><th></th></tr></thead><tbody id="ts-det-body"></tbody><tfoot><tr><td colspan="6"></td><td class="ts-tot" colspan="1">Totales</td><td id="ts-t-desc">0.00</td><td id="ts-t-mora">0.00</td><td id="ts-t-total">0.00</td><td>0.00</td><td></td></tr></tfoot></table></div>'
+          + '<div class="ts-pie"><label class="ts-f ts-coment"><span>Comentario:</span><input type="text" id="ts-coment" maxlength="500"></label>'
+          + '<div class="ts-efec"><label>Pago en Efectivo: <input type="number" id="ts-efectivo" min="0" step="0.01" value="0.00" oninput="tsCalcular()"></label><div>Vuelto: <b id="ts-vuelto">0.00</b></div></div></div>'
+          + '<div id="ts-msg" class="ts-msg"></div></div>'
+          + '<div class="table-card ts-tabs-c"><div class="pf-tabs ts-tabs"><button type="button" class="pf-tab act" data-t="pendientes" onclick="tsTab(\'pendientes\')">Cobros Pendientes</button><button type="button" class="pf-tab" data-t="pagos" onclick="tsTab(\'pagos\')">Pagos Realizados</button><button type="button" class="pf-tab" data-t="estado" onclick="tsTab(\'estado\')">Estado de cobros</button></div><div id="ts-panel" class="ts-panel"></div></div>';
+        sec.dataset.built = '1';
+      }
+      const r = await tsApi('GET', '/config');
+      if (!r.ok) { tsMsg(r.data.error || 'No se pudo cargar Tesorería', true); return; }
+      TS.cfg = r.data;
+      const llenar = (id, vals, sel) => { const e = $ts(id); e.textContent = ''; vals.forEach(v => { const o = document.createElement('option'); o.value = v.v; o.textContent = v.t; e.appendChild(o); }); if (sel != null) e.value = sel; };
+      llenar('tal', TS.cfg.talonarios.map(t => ({ v: t.id, t: t.nombre })));
+      llenar('origen', TS.cfg.origenes.map(o => ({ v: o, t: o })), 'Caja');
+      llenar('pagador', TS.cfg.pagadores.map(o => ({ v: o, t: o })), 'ALUMNO');
+      const resp = TS.cfg.responsables.slice(); if (!resp.includes(usuario.nombre)) resp.unshift(usuario.nombre);
+      llenar('resp', [{ v: '', t: 'Seleccionar' }].concat(resp.map(o => ({ v: o, t: o }))), usuario.nombre);
+      if (!$ts('emision').value) { $ts('emision').value = tsHoy(); $ts('pago').value = tsHoy(); }
+      const w = TS.cfg.puede_escribir;
+      ['b-item', 'b-grabar', 'tal-nuevo'].forEach(i => { $ts(i).style.display = w ? '' : 'none'; });
+      tsTalonario(); tsPintarDetalle(); tsTab(TS.tab);
+    }
+    function tsTalonario() {
+      const id = Number($ts('tal').value), t = TS.cfg.talonarios.find(x => x.id === id);
+      $ts('serie').value = t ? t.serie : ''; $ts('numero').value = t ? String(t.correlativo + 1).padStart(8, '0') : '';
+    }
+    function tsEditarNro() { $ts('numero').readOnly = !$ts('editnro').checked; if (!$ts('editnro').checked) tsTalonario(); }
+    function tsNuevoTalonario() {
+      auModal('Nuevo talonario', [
+        { id: 'nombre', etiqueta: 'Nombre', tipo: 'text', valor: 'Recibos de caja' },
+        { id: 'serie', etiqueta: 'Serie', tipo: 'text', valor: '001', mitad: true },
+        { id: 'correlativo', etiqueta: 'Último número usado', tipo: 'text', valor: '0', mitad: true, ayuda: 'El siguiente pago será el número siguiente a este.' }
+      ], 'Crear', async (v) => {
+        const r = await tsApi('POST', '/talonarios', v); if (!r.ok) return r.data.error || 'No se pudo crear';
+        await iniciarTesoreria(); $ts('tal').value = r.data.id; tsTalonario(); return null;
+      });
+    }
+    // ── Buscar alumno
+    function tsBuscarDebounce() { clearTimeout(TS.t); TS.t = setTimeout(tsBuscar, 280); }
+    async function tsBuscar() {
+      const q = $ts('buscar').value.trim(), box = $ts('res');
+      if (q.length < 2) { box.style.display = 'none'; return; }
+      const r = await tsApi('GET', '/alumnos?buscar=' + encodeURIComponent(q));
+      box.textContent = ''; box.style.display = '';
+      if (!r.ok || !r.data.length) { const d = document.createElement('div'); d.className = 'ts-res-v'; d.textContent = r.ok ? 'Sin resultados' : (r.data.error || 'Error'); box.appendChild(d); return; }
+      r.data.forEach(a => {
+        const d = document.createElement('div'); d.className = 'ts-res-i';
+        d.textContent = a.apellidos_nombres + (a.salon ? ' — ' + a.salon : '') + (a.activo ? '' : ' (retirado)');
+        d.onclick = () => { box.style.display = 'none'; tsElegirAlumno(a); };
+        box.appendChild(d);
+      });
+    }
+    async function tsElegirAlumno(a) {
+      TS.alumno = a; TS.det = []; TS.sel = new Set();
+      $ts('buscar').value = a.apellidos_nombres;
+      const i = $ts('alumno-info'); i.textContent = '';
+      const b = document.createElement('b'); b.textContent = a.apellidos_nombres; i.appendChild(b); i.appendChild(document.createTextNode(' · ' + (a.salon || 'Sin salón') + (a.codigo ? ' · Código ' + a.codigo : '')));
+      tsPintarDetalle(); tsMsg('');
+      await tsTab(TS.tab);
+    }
+    // ── Detalle del pago
+    function tsPintarDetalle() {
+      const tb = $ts('det-body'); tb.textContent = '';
+      if (!TS.det.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 12; td.className = 'fc-vacio'; td.textContent = 'No data to display'; tr.appendChild(td); tb.appendChild(tr); }
+      TS.det.forEach((d, idx) => {
+        const tr = document.createElement('tr');
+        const cel = (v) => { const td = document.createElement('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : v; tr.appendChild(td); return td; };
+        cel(idx + 1); cel(d.anio || ''); cel(d.mes ? TS_MESES[d.mes] : ''); cel(d.concepto);
+        const monto = Math.round(d.monto_unit * d.cantidad * 100) / 100;
+        if (d.provision_id) cel(tsM(d.monto_unit)); else { const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.step = '0.01'; i.value = d.monto_unit; i.className = 'ts-n'; i.oninput = () => { d.monto_unit = Number(i.value) || 0; tsCalcular(); }; cel(i); }
+        if (d.provision_id) cel(d.cantidad); else { const i = document.createElement('input'); i.type = 'number'; i.min = '1'; i.step = '1'; i.value = d.cantidad; i.className = 'ts-n ts-n-s'; i.oninput = () => { d.cantidad = Math.max(1, parseInt(i.value, 10) || 1); tsCalcular(); }; cel(i); }
+        cel(tsM(monto));
+        const di = document.createElement('input'); di.type = 'number'; di.min = '0'; di.step = '0.01'; di.value = d.descuento; di.className = 'ts-n'; di.oninput = () => { d.descuento = Math.max(0, Number(di.value) || 0); tsCalcular(); }; cel(di);
+        const mi = document.createElement('input'); mi.type = 'number'; mi.min = '0'; mi.step = '0.01'; mi.value = d.mora; mi.className = 'ts-n'; mi.oninput = () => { d.mora = Math.max(0, Number(mi.value) || 0); tsCalcular(); }; cel(mi);
+        const tt = cel(tsM(monto - d.descuento + d.mora)); tt.className = 'ts-tt'; tt.dataset.i = idx;
+        cel('0.00');
+        const x = fcBtn('✕', 'chico peli', () => { if (d.provision_id) TS.sel.delete(d.provision_id); TS.det.splice(idx, 1); tsPintarDetalle(); if (TS.tab === 'pendientes') tsPintarProvision(); });
+        cel(x);
+        tb.appendChild(tr);
+      });
+      tsCalcular();
+    }
+    function tsTotal() { return Math.round(TS.det.reduce((s, d) => s + d.monto_unit * d.cantidad - d.descuento + d.mora, 0) * 100) / 100; }
+    function tsCalcular() {
+      const tt = document.querySelectorAll('#ts-det-body .ts-tt');
+      TS.det.forEach((d, i) => { if (tt[i]) tt[i].textContent = tsM(d.monto_unit * d.cantidad - d.descuento + d.mora); });
+      $ts('t-desc').textContent = tsM(TS.det.reduce((s, d) => s + d.descuento, 0));
+      $ts('t-mora').textContent = tsM(TS.det.reduce((s, d) => s + d.mora, 0));
+      const total = tsTotal(); $ts('t-total').textContent = tsM(total);
+      const ef = Number($ts('efectivo').value) || 0; $ts('vuelto').textContent = tsM(Math.max(0, ef - total));
+    }
+    function tsAgregarItem() {
+      if (!TS.alumno) { tsMsg('Primero elige un alumno.', true); return; }
+      const conc = TS.cfg.conceptos;
+      const campos = [];
+      if (conc.length) campos.push({ id: 'cid', etiqueta: 'Concepto guardado (opcional)', tipo: 'select', opciones: [{ v: '', t: '— Escribir otro —' }].concat(conc.map(c => ({ v: String(c.id), t: c.nombre + ' (S/ ' + tsM(c.monto) + ')' }))) });
+      campos.push({ id: 'concepto', etiqueta: 'Concepto', tipo: 'text' }, { id: 'monto', etiqueta: 'Monto (S/)', tipo: 'text', mitad: true }, { id: 'cantidad', etiqueta: 'Cantidad', tipo: 'text', valor: '1', mitad: true });
+      auModal('Agregar ítem al detalle', campos, 'Agregar', async (v) => {
+        const c = conc.find(x => String(x.id) === v.cid);
+        const concepto = (v.concepto || (c ? c.nombre : '')).trim(), monto = Number(String(v.monto || (c ? c.monto : '')).replace(',', '.')), cant = parseInt(v.cantidad, 10) || 1;
+        if (!concepto) return 'Escribe el concepto.'; if (!(monto > 0)) return 'Escribe un monto válido.'; if (cant < 1) return 'Cantidad inválida.';
+        TS.det.push({ provision_id: null, anio: new Date().getFullYear(), mes: 0, concepto, monto_unit: monto, cantidad: cant, descuento: 0, mora: 0 });
+        tsPintarDetalle(); return null;
+      });
+    }
+    async function tsGrabar() {
+      if (!TS.alumno) { tsMsg('Primero elige un alumno.', true); return; }
+      if (!TS.det.length) { tsMsg('Agrega al menos un ítem al detalle.', true); return; }
+      const b = $ts('b-grabar'); b.disabled = true;
+      const solo = $ts('solo').checked, gratis = $ts('gratis').checked;
+      const r = await tsApi('POST', '/pagos', {
+        talonario_id: Number($ts('tal').value), alumno_id: TS.alumno.id, pagador: $ts('pagador').value, fec_emision: $ts('emision').value, fec_pago: $ts('pago').value,
+        origen: $ts('origen').value, responsable: $ts('resp').value, solo_emitir: solo, transferencia_gratuita: gratis, comentario: $ts('coment').value,
+        efectivo: Number($ts('efectivo').value) || 0, editar_numero: $ts('editnro').checked, numero: Number($ts('numero').value) || null,
+        items: TS.det.map(d => ({ provision_id: d.provision_id, anio: d.anio, mes: d.mes, concepto: d.concepto, monto_unit: d.monto_unit, cantidad: d.cantidad, descuento: d.descuento, mora: d.mora }))
+      });
+      b.disabled = false;
+      if (!r.ok) { tsMsg(r.data.error || 'No se pudo grabar el pago', true); return; }
+      const id = r.data.id;
+      const btn = fcBtn('🖨 Descargar comprobante', 'chico sec', () => tsComprobante(id));
+      btn.style.marginLeft = '10px';
+      TS.det = []; TS.sel = new Set(); $ts('efectivo').value = '0.00'; $ts('coment').value = ''; $ts('solo').checked = false; $ts('gratis').checked = false; $ts('editnro').checked = false; $ts('numero').readOnly = true;
+      tsMsg('Pago ' + r.data.serie + '-' + String(r.data.numero).padStart(8, '0') + ' grabado por S/ ' + tsM(r.data.total) + (r.data.vuelto > 0 ? ' · vuelto S/ ' + tsM(r.data.vuelto) : '') + '.', false, btn);
+      const c = await tsApi('GET', '/config'); if (c.ok) { TS.cfg = c.data; const t = Number($ts('tal').value); tsTalonario(); }
+      tsPintarDetalle(); await tsTab(TS.tab);
+    }
+    async function tsComprobante(id) {
+      const r = await tsApi('GET', '/pagos/' + id); if (!r.ok) { alert(r.data.error || 'No se pudo cargar el pago'); return; }
+      const p = r.data;
+      if (!window.jspdf) { alert('No se pudo cargar el generador de PDF. Revisa tu conexión a internet.'); return; }
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ format: 'a5' });
+      doc.setFontSize(14); doc.text('CERVANTES SCHOOL', 14, 16);
+      doc.setFontSize(11); doc.text('Comprobante de pago ' + p.serie + '-' + String(p.numero).padStart(8, '0') + (p.anulado ? '  (ANULADO)' : ''), 14, 24);
+      doc.setFontSize(10);
+      doc.text('Alumno: ' + p.apellidos_nombres, 14, 32); doc.text('Fecha de pago: ' + tsFechaCorta(p.fec_pago) + '   Origen: ' + p.origen, 14, 38);
+      doc.text('Responsable: ' + (p.responsable || ''), 14, 44);
+      doc.autoTable({ startY: 50, head: [['Concepto', 'Mes', 'Monto', 'Dscto.', 'Mora', 'Total']], body: p.items.map(i => [i.concepto, i.mes ? TS_MESES[i.mes] + ' ' + i.anio : '', tsM(i.monto), tsM(i.descuento), tsM(i.mora), tsM(i.total)]), styles: { fontSize: 9 }, headStyles: { fillColor: [52, 69, 122] } });
+      let y = doc.lastAutoTable.finalY + 8;
+      doc.setFontSize(11); doc.text('TOTAL: S/ ' + tsM(p.total), 14, y); doc.setFontSize(9);
+      doc.text('Efectivo: S/ ' + tsM(p.efectivo) + '   Vuelto: S/ ' + tsM(p.vuelto), 14, y + 6);
+      if (p.comentario) doc.text('Comentario: ' + p.comentario, 14, y + 12);
+      doc.save('Comprobante_' + p.serie + '-' + String(p.numero).padStart(8, '0') + '.pdf');
+    }
+    // ── Pestañas
+    async function tsTab(t) {
+      TS.tab = t;
+      document.querySelectorAll('#section-tes-pagos .ts-tabs .pf-tab').forEach(b => b.classList.toggle('act', b.dataset.t === t));
+      const p = $ts('panel'); p.textContent = '';
+      if (!TS.alumno) { tsVacio(p, 'Elige un alumno para ver sus cobros.'); return; }
+      if (t === 'pendientes') { await tsCargarProv(); }
+      else if (t === 'pagos') await tsPintarPagos(p);
+      else await tsPintarEstado(p);
+    }
+    async function tsCargarProv() {
+      const r = await tsApi('GET', '/provision/' + TS.alumno.id + '?estado=pendiente');
+      TS.prov = r.ok ? r.data : []; if (!r.ok) tsMsg(r.data.error || 'No se pudo cargar la deuda', true);
+      tsPintarProvision();
+    }
+    function tsPintarProvision() {
+      const p = $ts('panel'); p.textContent = '';
+      const w = TS.cfg.puede_escribir;
+      const cab = document.createElement('div'); cab.className = 'ts-prov-h';
+      const tit = document.createElement('span'); tit.textContent = 'Lista de Provisión'; cab.appendChild(tit);
+      const bs = document.createElement('div'); bs.className = 'ts-btns';
+      const bt = (txt, cls, fn) => { const b = fcBtn(txt, 'chico ' + cls, fn); bs.appendChild(b); return b; };
+      bt('🖨 Reporte', 'amarillo', tsReporteProv);
+      if (w) { bt('⚙ Generar Deuda', 'azul', tsGenerarDeuda); bt('B Becar/Dscto.', 'oscuro', () => tsDescuento()); bt('B Exonerar', 'oscuro', tsExonerar); bt('⊕ Agregar', 'verde', tsAgregarDeuda); bt('⊖ Eliminar', 'rojo', tsEliminarDeuda); }
+      cab.appendChild(bs); p.appendChild(cab);
+      const filas = TS.prov.map((d, i) => {
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = TS.sel.has(d.id); cb.onchange = () => tsMarcar(d, cb.checked);
+        const apagar = d.pendiente + Number(d.mora);
+        return [cb, String(i + 1), d.anio, d.mes ? TS_MESES[d.mes] : '—', d.concepto, tsFechaCorta(d.fec_vcto), d.prorroga_dias, tsM(d.beca), tsM(d.exo_dscto), tsM(d.monto), tsM(d.pendiente), tsM(d.dscto_anticipado), tsM(d.mora), tsM(apagar)];
+      });
+      p.appendChild(fcTabla(['', 'Item', 'Año', 'Mes', 'Concepto', 'Fec. Vcto.', 'Prórroga (días)', 'Beca', 'Exo/Dscto', 'Monto', 'Pendiente', 'Dscto.An…', 'Mora', 'A Pagar'], filas));
+      const ayuda = document.createElement('div'); ayuda.className = 'fc-nota-ayuda'; ayuda.textContent = w ? 'Marca las deudas que se van a cobrar y pasan al Detalle. Para ⊕ Agregar, Becar, Exonerar o Eliminar, márcalas primero (si aplica).' : 'Solo lectura.'; p.appendChild(ayuda);
+    }
+    function tsMarcar(d, on) {
+      if (on) { TS.sel.add(d.id); if (!TS.det.some(x => x.provision_id === d.id)) TS.det.push({ provision_id: d.id, anio: d.anio, mes: d.mes, concepto: d.concepto, monto_unit: d.pendiente, cantidad: 1, descuento: 0, mora: Number(d.mora) || 0 }); }
+      else { TS.sel.delete(d.id); TS.det = TS.det.filter(x => x.provision_id !== d.id); }
+      tsPintarDetalle();
+    }
+    const tsSeleccion = () => Array.from(TS.sel);
+    function tsGenerarDeuda() {
+      if (!TS.alumno) return;
+      const conc = TS.cfg.conceptos, anio = new Date().getFullYear();
+      auModal('Generar deuda', [
+        { id: 'para', etiqueta: 'Para', tipo: 'select', opciones: [{ v: 'alumno', t: 'Solo ' + TS.alumno.apellidos_nombres }, { v: 'salon', t: 'Todo el salón: ' + (TS.alumno.salon || '—') + ' (alumnos activos)' }] },
+        ...(conc.length ? [{ id: 'cid', etiqueta: 'Concepto guardado (opcional)', tipo: 'select', opciones: [{ v: '', t: '— Escribir otro —' }].concat(conc.map(c => ({ v: String(c.id), t: c.nombre + ' (S/ ' + tsM(c.monto) + ')' }))) }] : []),
+        { id: 'concepto', etiqueta: 'Concepto', tipo: 'text', valor: 'Pensión' },
+        { id: 'monto', etiqueta: 'Monto (S/)', tipo: 'text', mitad: true }, { id: 'anio', etiqueta: 'Año', tipo: 'text', valor: String(anio), mitad: true },
+        { id: 'meses', etiqueta: 'Meses (números 1–12 separados por coma)', tipo: 'text', valor: '3,4,5,6,7,8,9,10,11,12', ayuda: 'Ejemplo: 3,4,5 genera marzo, abril y mayo. Si ya existe esa deuda no se duplica.' },
+        { id: 'dia', etiqueta: 'Día de vencimiento', tipo: 'text', valor: '28', mitad: true }, { id: 'prorroga', etiqueta: 'Prórroga (días)', tipo: 'text', valor: '0', mitad: true }
+      ], 'Generar', async (v) => {
+        const c = conc.find(x => String(x.id) === v.cid);
+        const concepto = (c && !v.concepto.trim() ? c.nombre : v.concepto).trim();
+        const monto = Number(String(v.monto || (c ? c.monto : '')).replace(',', '.'));
+        const meses = String(v.meses).split(/[,\s]+/).map(Number).filter(m => Number.isInteger(m) && m >= 0 && m <= 12);
+        if (!concepto) return 'Escribe el concepto.'; if (!(monto > 0)) return 'Escribe un monto válido.'; if (!meses.length) return 'Escribe los meses.';
+        if (v.para === 'salon' && !TS.alumno.salon_id) return 'Este alumno no tiene salón asignado.';
+        if (v.para === 'salon' && !confirm('Se generará la deuda para TODOS los alumnos activos del salón. ¿Continuar?')) return 'Cancelado.';
+        const r = await tsApi('POST', '/provision/generar', { alumno_id: v.para === 'alumno' ? TS.alumno.id : null, salon_id: v.para === 'salon' ? TS.alumno.salon_id : null, concepto, monto, anio: Number(v.anio), meses, dia_vcto: Number(v.dia), prorroga_dias: Number(v.prorroga) || 0 });
+        if (!r.ok) return r.data.error || 'No se pudo generar';
+        tsMsg('Deuda generada: ' + r.data.nuevos + ' nuevas' + (r.data.omitidos ? ' (' + r.data.omitidos + ' ya existían)' : '') + '.');
+        await tsCargarProv(); return null;
+      });
+    }
+    function tsAgregarDeuda() {
+      if (!TS.alumno) return;
+      auModal('Agregar deuda', [
+        { id: 'concepto', etiqueta: 'Concepto', tipo: 'text' }, { id: 'monto', etiqueta: 'Monto (S/)', tipo: 'text', mitad: true },
+        { id: 'anio', etiqueta: 'Año', tipo: 'text', valor: String(new Date().getFullYear()), mitad: true }, { id: 'mes', etiqueta: 'Mes (0 si no aplica)', tipo: 'text', valor: String(new Date().getMonth() + 1), mitad: true },
+        { id: 'fec_vcto', etiqueta: 'Vencimiento', tipo: 'date', mitad: true }
+      ], 'Agregar', async (v) => {
+        const r = await tsApi('POST', '/provision', { alumno_id: TS.alumno.id, concepto: v.concepto, monto: String(v.monto).replace(',', '.'), anio: v.anio, mes: v.mes, fec_vcto: v.fec_vcto || null });
+        if (!r.ok) return r.data.error || 'No se pudo agregar'; await tsCargarProv(); return null;
+      });
+    }
+    function tsDescuento() {
+      const s = tsSeleccion(); if (!s.length) { tsMsg('Marca primero las deudas a las que aplicarás beca o descuento.', true); return; }
+      auModal('Becar / Descuento (' + s.length + ' deuda' + (s.length > 1 ? 's' : '') + ')', [
+        { id: 'campo', etiqueta: 'Aplicar como', tipo: 'select', opciones: [{ v: 'beca', t: 'Beca' }, { v: 'exo_dscto', t: 'Descuento' }] },
+        { id: 'tipo', etiqueta: 'Tipo', tipo: 'select', opciones: [{ v: 'porcentaje', t: 'Porcentaje (%)' }, { v: 'monto', t: 'Monto fijo (S/)' }], mitad: true },
+        { id: 'valor', etiqueta: 'Valor', tipo: 'text', mitad: true }
+      ], 'Aplicar', async (v) => {
+        const r = await tsApi('PUT', '/provision/descuento', { ids: s, campo: v.campo, tipo: v.tipo, valor: String(v.valor).replace(',', '.') });
+        if (!r.ok) return r.data.error || 'No se pudo aplicar';
+        TS.det = TS.det.filter(d => !s.includes(d.provision_id)); TS.sel = new Set(); tsPintarDetalle(); await tsCargarProv(); return null;
+      });
+    }
+    async function tsExonerar() {
+      const s = tsSeleccion(); if (!s.length) { tsMsg('Marca primero las deudas que vas a exonerar.', true); return; }
+      if (!confirm('Exonerar ' + s.length + ' deuda(s): quedarán en cero y no se cobrarán. ¿Continuar?')) return;
+      const r = await tsApi('PUT', '/provision/exonerar', { ids: s }); if (!r.ok) { tsMsg(r.data.error || 'No se pudo exonerar', true); return; }
+      TS.det = TS.det.filter(d => !s.includes(d.provision_id)); TS.sel = new Set(); tsPintarDetalle(); tsMsg('Exoneradas: ' + r.data.exoneradas + '.'); await tsCargarProv();
+    }
+    async function tsEliminarDeuda() {
+      const s = tsSeleccion(); if (!s.length) { tsMsg('Marca primero las deudas que vas a eliminar.', true); return; }
+      if (!confirm('¿Eliminar ' + s.length + ' deuda(s)? Esta acción no se puede deshacer.')) return;
+      const r = await tsApi('DELETE', '/provision', { ids: s }); if (!r.ok) { tsMsg(r.data.error || 'No se pudo eliminar', true); return; }
+      TS.det = TS.det.filter(d => !s.includes(d.provision_id)); TS.sel = new Set(); tsPintarDetalle(); await tsCargarProv();
+    }
+    function tsReporteProv() {
+      if (!TS.alumno) return;
+      pfReportePdf('Cobros pendientes', { apellidos_nombres: TS.alumno.apellidos_nombres, salon: TS.alumno.salon }, ['Año', 'Mes', 'Concepto', 'Vence', 'Monto', 'Beca', 'Dscto.', 'Pendiente'], TS.prov.map(d => [String(d.anio), d.mes ? TS_MESES[d.mes] : '—', d.concepto, tsFechaCorta(d.fec_vcto), tsM(d.monto), tsM(d.beca), tsM(d.exo_dscto), tsM(d.pendiente)]),
+        (doc) => { const t = TS.prov.reduce((s, d) => s + d.pendiente, 0); doc.setFontSize(11); doc.text('Total pendiente: S/ ' + tsM(t), 14, doc.lastAutoTable.finalY + 10); });
+    }
+    async function tsPintarPagos(p) {
+      const r = await tsApi('GET', '/pagos?alumno_id=' + TS.alumno.id);
+      if (!r.ok) { tsVacio(p, r.data.error || 'No se pudo cargar'); return; }
+      const filas = r.data.map(x => {
+        const w = document.createElement('div'); w.className = 'fc-acc';
+        w.appendChild(fcBtn('🖨', 'chico sec', () => tsComprobante(x.id)));
+        if (TS.cfg.puede_anular && !x.anulado) w.appendChild(fcBtn('Anular', 'chico peli', async () => {
+          if (!confirm('¿Anular el pago ' + x.serie + '-' + String(x.numero).padStart(8, '0') + '? Las deudas vuelven a quedar pendientes.')) return;
+          const a = await tsApi('POST', '/pagos/' + x.id + '/anular'); if (!a.ok) { tsMsg(a.data.error || 'No se pudo anular', true); return; }
+          tsMsg('Pago anulado.'); tsPintarPagos(p);
+        }));
+        return [x.serie + '-' + String(x.numero).padStart(8, '0'), tsFechaCorta(x.fec_pago), x.conceptos || '', x.origen, tsM(x.total), x.anulado ? 'Anulado' : (x.solo_emitir ? 'Solo emitido' : 'Pagado'), w];
+      });
+      p.textContent = ''; p.appendChild(fcTabla(['Nro. Pago', 'Fec. Pago', 'Conceptos', 'Origen', 'Total', 'Estado', ''], filas));
+    }
+    async function tsPintarEstado(p) {
+      const r = await tsApi('GET', '/provision/' + TS.alumno.id + '?estado=todos');
+      if (!r.ok) { tsVacio(p, r.data.error || 'No se pudo cargar'); return; }
+      const hoy = tsHoy(); let tm = 0, tp = 0;
+      const filas = r.data.map(d => {
+        const dueda = d.pendiente > 0.004, venc = dueda && d.fec_vcto && String(d.fec_vcto).slice(0, 10) < hoy;
+        const neto = Number(d.monto) - Number(d.beca) - Number(d.exo_dscto); tm += neto; tp += d.pendiente;
+        const e = document.createElement('span'); e.textContent = !dueda ? (Number(d.exo_dscto) >= Number(d.monto) ? 'Exonerado' : 'Pagado') : (venc ? 'Vencido' : 'Pendiente'); e.className = 'ts-est ' + (!dueda ? 'ok' : venc ? 'mal' : 'med');
+        return [String(d.anio), d.mes ? TS_MESES[d.mes] : '—', d.concepto, tsFechaCorta(d.fec_vcto), tsM(neto), tsM(Number(d.pagado)), tsM(d.pendiente), e];
+      });
+      filas.push(['', '', 'TOTAL', '', tsM(tm), tsM(tm - tp), tsM(tp), '']);
+      p.textContent = ''; p.appendChild(fcTabla(['Año', 'Mes', 'Concepto', 'Vence', 'Monto neto', 'Pagado', 'Pendiente', 'Estado'], filas));
     }
 
     // ── Fichas de alumnos (estilo Cubicol): Psicología y Médico ──
