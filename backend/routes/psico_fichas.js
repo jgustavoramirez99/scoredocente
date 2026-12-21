@@ -21,6 +21,12 @@ const MIMES = {
 };
 const MAX_ARCHIVO = 8 * 1024 * 1024;
 const texto = (v, max) => String(v === undefined || v === null ? '' : v).trim().slice(0, max);
+function nivelDeSalon(s) {
+  const t = [s.nivel, s.grado, s.nombre].map(x => String(x || '').toLowerCase()).join(' ');
+  if (t.includes('secundaria')) return 'Secundaria';
+  if (t.includes('primaria')) return 'Primaria';
+  return 'Inicial';
+}
 const idValido = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
 function puedeVer(u) { return ROLES_VER.includes(u.rol) || esLaura(u); }
@@ -33,7 +39,7 @@ function soloPsico(req, res, next) { if (!(req.usuario.rol === 'psicologa' || es
 router.get('/salones', verificarToken, ver, async (req, res) => {
   try {
     const r = await db.query('SELECT id, nombre, grado, seccion, nivel FROM salones ORDER BY orden, id');
-    res.json(r.rows);
+    res.json(r.rows.map(s => ({ ...s, nivel: nivelDeSalon(s) })));
   } catch (err) { console.error(err); res.status(500).json({ error: 'No se pudieron cargar los salones' }); }
 });
 
@@ -42,11 +48,14 @@ router.get('/alumnos', verificarToken, ver, async (req, res) => {
     const params = []; const w = [];
     const salon = idValido(req.query.salon_id);
     if (salon) { params.push(salon); w.push('a.salon_id = $' + params.length); }
-    if (req.query.estado !== 'todos') w.push('a.activo = true');
+    const lista = String(req.query.salones || '').split(',').map(idValido).filter(Boolean).slice(0, 200);
+    if (lista.length) { params.push(lista); w.push('a.salon_id = ANY($' + params.length + '::int[])'); }
+    if (req.query.estado === 'retirados') w.push('a.activo = false');
+    else if (req.query.estado !== 'todos') w.push('a.activo = true');
     const q = texto(req.query.buscar, 80);
     if (q) { params.push('%' + q.replace(/[%_\\]/g, ' ') + '%'); w.push('a.apellidos_nombres ILIKE $' + params.length); }
     const r = await db.query(
-      `SELECT a.id, a.numero, a.apellidos_nombres, a.activo, s.nombre AS salon,
+      `SELECT a.id, a.numero, a.codigo, a.apellidos_nombres, a.activo, s.nombre AS salon,
               (SELECT COUNT(*)::int FROM psico_registros p WHERE p.alumno_id = a.id AND p.activo = true) AS n_registros
        FROM alumnos a JOIN salones s ON s.id = a.salon_id
        ${w.length ? 'WHERE ' + w.join(' AND ') : ''}
@@ -80,7 +89,7 @@ router.get('/alumnos/:id/registros', verificarToken, ver, async (req, res) => {
     const params = [id]; let extra = '';
     if (TIPOS.includes(req.query.tipo)) { params.push(req.query.tipo); extra = ' AND tipo = $2'; }
     const r = await db.query(
-      `SELECT id, tipo, to_char(fecha, 'YYYY-MM-DD') AS fecha, titulo, detalle, acciones, autor_nombre, creado_en
+      `SELECT id, tipo, to_char(fecha, 'YYYY-MM-DD') AS fecha, titulo, detalle, acciones, subtipo, motivo, autor_nombre, creado_en
        FROM psico_registros WHERE alumno_id = $1 AND activo = true${extra} ORDER BY fecha DESC, id DESC LIMIT 300`, params);
     res.json(r.rows);
   } catch (err) { console.error(err); res.status(500).json({ error: 'No se pudieron cargar los registros' }); }
@@ -93,7 +102,9 @@ function validarRegistro(b) {
   if (!FECHA.test(fecha)) return { error: 'La fecha es obligatoria' };
   const titulo = texto(b.titulo, 150);
   if (!titulo) return { error: 'Escribe el título' };
-  return { tipo, fecha, titulo, detalle: texto(b.detalle, 5000) || null, acciones: texto(b.acciones, 3000) || null };
+  const SUBTIPOS = ['Leve', 'Moderada', 'Grave'];
+  const subtipo = tipo === 'incidencia' && SUBTIPOS.includes(String(b.subtipo || '')) ? String(b.subtipo) : null;
+  return { tipo, fecha, titulo, detalle: texto(b.detalle, 5000) || null, acciones: texto(b.acciones, 3000) || null, subtipo, motivo: texto(b.motivo, 150) || null };
 }
 
 router.post('/alumnos/:id/registros', verificarToken, escribir, async (req, res) => {
@@ -105,9 +116,9 @@ router.post('/alumnos/:id/registros', verificarToken, escribir, async (req, res)
     const a = await db.query('SELECT apellidos_nombres FROM alumnos WHERE id = $1', [id]);
     if (!a.rows.length) return res.status(404).json({ error: 'Alumno no encontrado' });
     const r = await db.query(
-      `INSERT INTO psico_registros (alumno_id, tipo, fecha, titulo, detalle, acciones, autor_id, autor_nombre)
-       VALUES ($1,$2,$3::date,$4,$5,$6,$7,$8) RETURNING id`,
-      [id, v.tipo, v.fecha, v.titulo, v.detalle, v.acciones, req.usuario.id, req.usuario.nombre || req.usuario.email]);
+      `INSERT INTO psico_registros (alumno_id, tipo, fecha, titulo, detalle, acciones, subtipo, motivo, autor_id, autor_nombre)
+       VALUES ($1,$2,$3::date,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [id, v.tipo, v.fecha, v.titulo, v.detalle, v.acciones, v.subtipo, v.motivo, req.usuario.id, req.usuario.nombre || req.usuario.email]);
     registrarAuditoria({ tabla: 'psico_registros', registro_id: r.rows[0].id, accion: 'crear', usuario: req.usuario, descripcion: 'Registró (' + v.tipo + ') de ' + a.rows[0].apellidos_nombres });
     res.status(201).json({ id: r.rows[0].id });
   } catch (err) { console.error(err); res.status(500).json({ error: 'No se pudo guardar el registro' }); }
@@ -120,8 +131,8 @@ router.put('/registros/:id', verificarToken, escribir, async (req, res) => {
   if (v.error) return res.status(400).json({ error: v.error });
   try {
     const r = await db.query(
-      `UPDATE psico_registros SET fecha=$1::date, titulo=$2, detalle=$3, acciones=$4 WHERE id=$5 AND tipo=$6 AND activo = true RETURNING alumno_id`,
-      [v.fecha, v.titulo, v.detalle, v.acciones, id, v.tipo]);
+      `UPDATE psico_registros SET fecha=$1::date, titulo=$2, detalle=$3, acciones=$4, subtipo=$7, motivo=$8 WHERE id=$5 AND tipo=$6 AND activo = true RETURNING alumno_id`,
+      [v.fecha, v.titulo, v.detalle, v.acciones, id, v.tipo, v.subtipo, v.motivo]);
     if (!r.rows.length) return res.status(404).json({ error: 'Registro no encontrado' });
     registrarAuditoria({ tabla: 'psico_registros', registro_id: id, accion: 'editar', usuario: req.usuario, descripcion: 'Editó un registro (' + v.tipo + ') de la ficha del alumno ' + r.rows[0].alumno_id });
     res.json({ ok: true });

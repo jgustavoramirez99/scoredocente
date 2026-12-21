@@ -439,6 +439,53 @@ pool.query(`CREATE TABLE IF NOT EXISTS psico_registros (
   .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_psico_documentos_alumno ON psico_documentos (alumno_id)'))
   .catch(err => console.error('⚠️  No se pudieron preparar las fichas de psicología:', err.message));
 
+// Fichas de alumnos al estilo Cubicol: datos personales, parientes, notas y ficha médica.
+pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS codigo VARCHAR(30)')
+  .then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS sexo VARCHAR(12)'))
+  .then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS fecha_nac DATE'))
+  .then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS dni VARCHAR(12)'))
+  .then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS foto TEXT'))
+  .then(() => pool.query('ALTER TABLE psico_registros ADD COLUMN IF NOT EXISTS subtipo VARCHAR(20)'))
+  .then(() => pool.query('ALTER TABLE psico_registros ADD COLUMN IF NOT EXISTS motivo VARCHAR(150)'))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS alumno_parientes (
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    parentesco VARCHAR(20) NOT NULL,
+    nombre VARCHAR(150), telefono VARCHAR(30), celular VARCHAR(30), email VARCHAR(120),
+    PRIMARY KEY (alumno_id, parentesco)
+  )`))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS alumno_notas (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    tipo VARCHAR(10) NOT NULL DEFAULT 'curso',
+    curso VARCHAR(120) NOT NULL,
+    p1 VARCHAR(2), p2 VARCHAR(2), p3 VARCHAR(2), p4 VARCHAR(2), nf VARCHAR(2),
+    orden INTEGER NOT NULL DEFAULT 0
+  )`))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_alumno_notas_alumno ON alumno_notas (alumno_id)'))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS alumno_ficha_medica (
+    alumno_id INTEGER PRIMARY KEY REFERENCES alumnos(id) ON DELETE CASCADE,
+    alergia TEXT, enfermedad TEXT, discapacidad TEXT, experiencia_traumatica TEXT, recomendacion TEXT,
+    medicamentos TEXT, vacunas TEXT, covid_dosis VARCHAR(20), hemoglobina VARCHAR(30),
+    tipo_sangre VARCHAR(10), tipo_parto VARCHAR(20), imc TEXT,
+    actualizado_por VARCHAR(120), actualizado_en TIMESTAMP DEFAULT NOW()
+  )`))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS alumno_citas (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL, hora VARCHAR(8), motivo VARCHAR(200) NOT NULL, con_quien VARCHAR(120), estado VARCHAR(20) DEFAULT 'Pendiente',
+    activo BOOLEAN NOT NULL DEFAULT true, autor_nombre VARCHAR(120), creado_en TIMESTAMP DEFAULT NOW()
+  )`))
+  .then(() => pool.query(`CREATE TABLE IF NOT EXISTS alumno_atenciones (
+    id SERIAL PRIMARY KEY,
+    alumno_id INTEGER NOT NULL REFERENCES alumnos(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL, hora VARCHAR(8), sintomas TEXT NOT NULL, tratamiento TEXT,
+    activo BOOLEAN NOT NULL DEFAULT true, autor_nombre VARCHAR(120), creado_en TIMESTAMP DEFAULT NOW()
+  )`))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_alumno_citas_alumno ON alumno_citas (alumno_id)'))
+  .then(() => pool.query('CREATE INDEX IF NOT EXISTS idx_alumno_atenciones_alumno ON alumno_atenciones (alumno_id)'))
+  .then(() => console.log('✅ Tablas de fichas de alumnos verificadas'))
+  .catch(err => console.error('⚠️  Fichas de alumnos:', err.message));
+
 // Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
 pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
   id SERIAL PRIMARY KEY,

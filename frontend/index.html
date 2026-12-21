@@ -2634,6 +2634,53 @@
     .pf-al .n { font-weight: 600; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
     .pf-al .s { font-size: 12px; color: var(--text3); }
     .pf-al .b { font-size: 11px; font-weight: 700; color: #1f6fb2; background: rgba(46,134,222,.14); border-radius: 10px; padding: 2px 8px; flex-shrink: 0; }
+    .pf-panel-t { padding: 12px 14px; font-size: 12px; letter-spacing: .5px; color: var(--text2); font-weight: 600; border-bottom: 1px solid var(--border); }
+    .pf-filtros-c { grid-template-columns: 1fr 1fr; }
+    .pf-filtros-c label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: var(--text2); }
+    .pf-filtros-c .pf-radios, .pf-filtros-c > input[type=text] { grid-column: 1 / -1; }
+    .pf-radios { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
+    .pf-radios label { flex-direction: row !important; align-items: center; gap: 5px !important; font-weight: 500 !important; color: var(--text) !important; }
+    .pf-import { padding: 0 12px 10px; }
+    .pf-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .pf-tabla th { position: sticky; top: 0; background: var(--surface2); padding: 8px 10px; text-align: left; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border); }
+    .pf-tabla td { padding: 8px 10px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; color: var(--text); }
+    .pf-tabla td:first-child { white-space: nowrap; color: var(--text2); width: 1%; }
+    tr.pf-al { cursor: pointer; display: table-row; padding: 0; }
+    tr.pf-al:hover td { background: var(--surface2); }
+    tr.pf-al.sel td { background: #4a8bd0; color: #fff; }
+    .fc-tit { margin: 14px 0 8px; font-size: 12px; letter-spacing: .4px; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .fc-fila-foto { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+    .fc-foto { width: 190px; flex: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px; background: var(--surface); }
+    .fc-foto img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; display: block; background: #e9ecef; }
+    .fc-foto-b { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .fc-grid { flex: 1; min-width: 260px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+    .fc-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .fc-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .fc-campo > span { font-size: 13px; font-weight: 600; color: var(--text); }
+    .fc-campo input, .fc-campo select { padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 14px; font-family: inherit; min-width: 0; }
+    .fc-campo input:disabled, .fc-campo select:disabled { opacity: .85; cursor: default; }
+    .fc-med { flex: none; width: 100%; }
+    .fc-tabla-w { overflow-x: auto; margin-top: 10px; }
+    .fc-tabla { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .fc-tabla th { background: var(--surface2); border: 1px solid var(--border); padding: 8px 10px; font-weight: 600; text-align: center; color: var(--text2); }
+    .fc-tabla td { border: 1px solid var(--border); padding: 7px 10px; color: var(--text); overflow-wrap: anywhere; vertical-align: top; }
+    .fc-tabla td input[type=text], .fc-tabla td input[type=email] { width: 100%; box-sizing: border-box; padding: 6px 8px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 5px; color: var(--text); font-size: 13.5px; min-width: 110px; }
+    .fc-tabla .fc-vacio { text-align: center; color: var(--text3); padding: 26px 10px; }
+    .fc-vacio { text-align: center; color: var(--text3); padding: 18px 10px; }
+    .fc-barra { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; align-items: center; }
+    .fc-barra:first-child { margin-top: 0; }
+    .fc-acc { display: flex; gap: 6px; }
+    .fc-nota { font-weight: 700; color: #1d4fd8; }
+    .fc-nota.fc-c { color: #d62828; }
+    .fc-sel-nota { padding: 5px 4px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 5px; color: var(--text); width: 64px; }
+    .fc-tabla td:not(:first-child) { text-align: center; }
+    .fc-nota-ayuda { font-size: 12.5px; color: var(--text3); margin-top: 8px; }
+    .fc-msg { margin-top: 10px; font-size: 13.5px; font-weight: 600; }
+    .fc-periodos { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .fc-inline { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; color: var(--text); }
+    .fc-inline select, .fc-barra input[type=date] { padding: 7px 10px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); }
+    .intra-btn.azul { background: #1f6fb2; }
+    @media (max-width: 900px) { .pf-grid { grid-template-columns: 1fr; } .fc-grid3 { grid-template-columns: 1fr; } .fc-grid { grid-template-columns: 1fr; } .fc-foto { width: 150px; } }
     .pf-ficha { padding: 0; min-width: 0; }
     .pf-cab { padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--text); text-transform: uppercase; font-size: 14px; overflow-wrap: anywhere; }
     .pf-tabs { display: flex; gap: 2px; flex-wrap: wrap; padding: 10px 14px 0; border-bottom: 1px solid var(--border); }
@@ -3328,6 +3375,11 @@
           <div class="nav-item" id="nav-psico-fichas-dir" onclick="showSection('psico-fichas-dir', this)">🧑‍🎓 Fichas de alumnos</div>
       </div>
 
+      <div class="nav-modulo" data-modulo="medico">
+        <div class="nav-section">Médico</div>
+          <div class="nav-item" id="nav-med-dir" onclick="showSection('med-dir', this)">🩺 Fichas médicas</div>
+      </div>
+
       <div class="nav-modulo" data-modulo="seguridad">
         <div class="nav-section">Seguridad</div>
           <div class="nav-item" onclick="showSection('usuarios', this)">👥 Usuarios</div>
@@ -3918,23 +3970,8 @@
         <div class="table-card"><div class="table-header"><h3>Cursos del colegio</h3></div><div id="cu-lista" style="padding:0.5rem 1.25rem 1rem"></div></div>
       </div>
 
-      <div class="section" id="section-psico-fichas-dir">
-        <div class="page-header">
-          <div class="page-title">Psicología · Fichas de alumnos</div>
-          <div class="page-subtitle">Fichas que llena la psicóloga. Elige un alumno para ver su ficha (solo lectura).</div>
-        </div>
-        <div class="pf-grid">
-          <div class="table-card pf-lista">
-            <div class="pf-filtros">
-              <select id="dpf-salon" onchange="pfCargarAlumnos()"><option value="">Todos los salones</option></select>
-              <input type="text" id="dpf-buscar" placeholder="Buscar alumno…" oninput="pfBuscarDebounce()">
-              <label class="intra-check"><input type="checkbox" id="dpf-retirados" onchange="pfCargarAlumnos()"> Incluir retirados</label>
-            </div>
-            <div id="dpf-alumnos" class="pf-alumnos"></div>
-          </div>
-          <div class="table-card pf-ficha" id="dpf-ficha"><div class="au-vacio" style="border:none">Elige un alumno de la lista.</div></div>
-        </div>
-      </div>
+      <div class="section" id="section-psico-fichas-dir"></div>
+      <div class="section" id="section-med-dir"></div>
 
       <div class="section" id="section-actividad">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
@@ -5046,6 +5083,7 @@
     <div class="nav-section">Fichas</div>
     <div class="nav-item" onclick="showSectionPsico('psico-fichas', this)">🧑‍🎓 Alumnos</div>
     <div class="nav-item" onclick="showSectionPsico('psico-docfichas', this)">👩‍🏫 Docentes</div>
+    <div class="nav-item" id="nav-psico-medico" onclick="showSectionPsico('psico-medico', this)">🩺 Médico</div>
     <div class="nav-section">Seguimiento</div>
     <div class="nav-item" onclick="showSectionPsico('psico-lista', this)">📌 Alumnos derivados</div>
     <div class="nav-item" onclick="showSectionPsico('psico-reportes', this)">📄 Reportes de asistencia</div>
@@ -5084,23 +5122,8 @@
       </div>
     </div>
 
-    <div class="section" id="section-psico-fichas">
-      <div class="page-header">
-        <div class="page-title">Fichas de alumnos</div>
-        <div class="page-subtitle">Elige un alumno para ver su ficha y registrar incidencias, anecdotario, entrevistas y documentos.</div>
-      </div>
-      <div class="pf-grid">
-        <div class="table-card pf-lista">
-          <div class="pf-filtros">
-            <select id="pf-salon" onchange="pfCargarAlumnos()"><option value="">Todos los salones</option></select>
-            <input type="text" id="pf-buscar" placeholder="Buscar alumno…" oninput="pfBuscarDebounce()">
-            <label class="intra-check"><input type="checkbox" id="pf-retirados" onchange="pfCargarAlumnos()"> Incluir retirados</label>
-          </div>
-          <div id="pf-alumnos" class="pf-alumnos"></div>
-        </div>
-        <div class="table-card pf-ficha" id="pf-ficha"><div class="au-vacio" style="border:none">Elige un alumno de la lista.</div></div>
-      </div>
-    </div>
+    <div class="section" id="section-psico-fichas"></div>
+    <div class="section" id="section-psico-medico"></div>
 
     <div class="section" id="section-psico-docfichas">
       <div class="page-header">
@@ -8473,6 +8496,8 @@
     if (navAct && usuario.rol !== 'director') navAct.style.display = 'none';
     const navPsF = document.getElementById('nav-psico-fichas-dir');
     if (navPsF && !['director', 'directora'].includes(usuario.rol)) navPsF.style.display = 'none';
+    const navMed = document.getElementById('nav-med-dir');
+    if (navMed && !['director', 'directora'].includes(usuario.rol)) navMed.style.display = 'none';
     iniciarSelectorModulos();
     aplicarPermisosIntranet();
     } else if (usuario.rol === 'psicologa') {
@@ -9455,6 +9480,7 @@
       { id: 'reportes', titulo: 'Reportes', icono: '📈' },
       { id: 'alumnos', titulo: 'Alumnos', icono: '🧒' },
       { id: 'psicologia', titulo: 'Psicología', icono: '🧠' },
+      { id: 'medico', titulo: 'Médico', icono: '🩺' },
       { id: 'seguridad', titulo: 'Seguridad', icono: '🔒' }
     ];
     function claveModuloGuardado() { return 'modulo_menu_' + (usuario && usuario.id ? usuario.id : ''); }
@@ -9754,6 +9780,7 @@
       if (id === 'actividad') cargarActividad();
       if (id === 'intranet') cargarIntranetInicio();
       if (id === 'psico-fichas-dir') iniciarFichasPsico('dpf-', true);
+      if (id === 'med-dir') iniciarFichasPsico('dmd-', true);
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
@@ -11372,7 +11399,7 @@ async function eliminarEvaluacionTutor(id) {
       anecdotario: { nombre: 'Anecdotario', uno: 'Anécdota', color: '#e67e22', icono: '📝' },
       entrevista: { nombre: 'Entrevistas', uno: 'Entrevista', color: '#2e86de', icono: '💬' }
     };
-    const PF = { alumno: null, tab: 'datos', pref: 'pf-', lectura: false };
+    const PF = { alumno: null, tab: 'datos', pref: 'pf-', lectura: false, modo: 'psico', escDatos: false, salones: [] };
     const $pf = (n) => document.getElementById(PF.pref + n);
 
     async function cargarInicioPsico() {
@@ -11420,48 +11447,110 @@ async function eliminarEvaluacionTutor(id) {
       } catch (e) { console.error('Inicio de psicología:', e); }
     }
 
-    // ── Fichas de alumnos ──
+    // ── Fichas de alumnos (estilo Cubicol): Psicología y Médico ──
+    async function fcApi(metodo, ruta, cuerpo) {
+      try {
+        const res = await fetch('/api/ficha-alumno' + ruta, { method: metodo, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined });
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, data };
+      } catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const PF_SECCIONES = {
+      'pf-': ['psico-fichas', 'Psicología · Fichas de alumnos', 'PSICOLOGÍA', 'psico'],
+      'dpf-': ['psico-fichas-dir', 'Psicología · Fichas de alumnos', 'PSICOLOGÍA', 'psico'],
+      'dmd-': ['med-dir', 'Médico · Fichas de alumnos', 'MÉDICO', 'medico'],
+      'pmd-': ['psico-medico', 'Médico · Fichas de alumnos', 'MÉDICO', 'medico']
+    };
+    const pfHora = (iso) => iso ? new Date(iso).toLocaleTimeString('es-PE', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit' }) : '';
+    const pfEscribeDatos = () => !!usuario && (['director', 'psicologa'].includes(usuario.rol) || (usuario.rol === 'auxiliar' && (usuario.email || '').trim().toLowerCase() === EMAIL_LAURA_BIENVENIDA));
+    function pfPlantilla(p, panel) {
+      return '<div class="pf-grid"><div class="table-card pf-lista">'
+        + '<div class="pf-panel-t">' + panel + '</div>'
+        + '<div class="pf-filtros pf-filtros-c">'
+        + '<label>Nivel<select id="' + p + 'nivel" onchange="pfFiltro(\'nivel\')"><option value="">-Seleccione-</option></select></label>'
+        + '<label>Grado<select id="' + p + 'grado" onchange="pfFiltro(\'grado\')"><option value="">-Todos-</option></select></label>'
+        + '<label>Sección<select id="' + p + 'seccion" onchange="pfFiltro(\'seccion\')"><option value="">-Todos-</option></select></label>'
+        + '<div class="pf-radios"><label><input type="radio" name="' + p + 'est" value="activos" checked onchange="pfCargarAlumnos()"> Activos</label>'
+        + '<label><input type="radio" name="' + p + 'est" value="retirados" onchange="pfCargarAlumnos()"> Retirados</label>'
+        + '<label><input type="radio" name="' + p + 'est" value="todos" onchange="pfCargarAlumnos()"> Todos</label></div>'
+        + '<input type="text" id="' + p + 'buscar" placeholder="Buscar alumno…" maxlength="60" oninput="pfBuscarDebounce()">'
+        + '</div>'
+        + '<div id="' + p + 'import" class="pf-import"></div>'
+        + '<div class="pf-alumnos"><table class="pf-tabla"><thead><tr><th>Código</th><th>Nombre completo</th></tr></thead><tbody id="' + p + 'alumnos"></tbody></table></div>'
+        + '</div><div class="table-card pf-ficha" id="' + p + 'ficha"></div></div>';
+    }
     let _pfTimer = null;
     function pfBuscarDebounce() { clearTimeout(_pfTimer); _pfTimer = setTimeout(pfCargarAlumnos, 300); }
-    async function iniciarFichasPsico(pref, lectura) {
-      PF.pref = pref || 'pf-'; PF.lectura = !!lectura; PF.alumno = null; PF.tab = 'datos';
-      const sel = $pf('salon');
-      if (sel && sel.options.length <= 1) {
-        const r = await pfApi('GET', '/salones');
-        if (r.ok) r.data.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.nombre || ((s.grado || '') + ' ' + (s.seccion || '')).trim(); sel.appendChild(o); });
+    async function iniciarFichasPsico(pref, lectura, modo) {
+      PF.pref = pref || 'pf-'; PF.lectura = !!lectura; PF.alumno = null; PF.modo = modo || (PF_SECCIONES[PF.pref] || [])[3] || 'psico';
+      PF.tab = PF.modo === 'medico' ? 'medica' : 'datos'; PF.escDatos = pfEscribeDatos();
+      const cfg = PF_SECCIONES[PF.pref];
+      const sec = document.getElementById('section-' + cfg[0]);
+      if (!sec.dataset.built) {
+        sec.innerHTML = '<div class="page-header"><div class="page-title">' + cfg[1] + '</div><div class="page-subtitle">' + (PF.modo === 'medico' ? 'Ficha médica, asistencia, citas, atenciones y asistencia psicológica de cada alumno.' : 'Datos del alumno, calificaciones, incidencias, anecdotario, registro y documentos.') + '</div></div>' + pfPlantilla(PF.pref, cfg[2]);
+        sec.dataset.built = '1';
       }
-      const f = $pf('ficha'); if (f) { f.textContent = ''; const v = document.createElement('div'); v.className = 'au-vacio'; v.style.border = 'none'; v.textContent = 'Elige un alumno de la lista.'; f.appendChild(v); }
+      if (!PF.salones.length) { const r = await pfApi('GET', '/salones'); if (r.ok) PF.salones = r.data; }
+      pfLlenarFiltros();
+      const f = $pf('ficha'); f.textContent = ''; const v = document.createElement('div'); v.className = 'au-vacio'; v.style.border = 'none'; v.textContent = 'Elige un alumno de la lista.'; f.appendChild(v);
+      const imp = $pf('import'); imp.textContent = '';
+      if (PF.modo === 'psico' && usuario.rol === 'director') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'intra-btn chico verde'; b.textContent = '⬆ Importar datos desde Excel de Cubicol'; b.onclick = pfImportar; imp.appendChild(b);
+      }
       pfCargarAlumnos();
+    }
+    const pfGradoDe = (s) => s.grado || s.nombre;
+    function pfLlenarFiltros() {
+      const nivel = $pf('nivel'), grado = $pf('grado'), seccion = $pf('seccion');
+      const llenar = (sel, vals, vacio) => { const act = sel.value; sel.textContent = ''; const o0 = document.createElement('option'); o0.value = ''; o0.textContent = vacio; sel.appendChild(o0); vals.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); }); sel.value = vals.includes(act) ? act : ''; };
+      const uniq = (a) => Array.from(new Set(a.filter(Boolean)));
+      llenar(nivel, ['Inicial', 'Primaria', 'Secundaria'].filter(n => PF.salones.some(s => s.nivel === n)), '-Seleccione-');
+      const porNivel = PF.salones.filter(s => !nivel.value || s.nivel === nivel.value);
+      llenar(grado, uniq(porNivel.map(pfGradoDe)), '-Todos-');
+      llenar(seccion, uniq(porNivel.filter(s => !grado.value || pfGradoDe(s) === grado.value).map(s => s.seccion)), '-Todos-');
+    }
+    function pfFiltro(cual) {
+      if (cual === 'nivel') { $pf('grado').value = ''; $pf('seccion').value = ''; }
+      if (cual === 'grado') { $pf('seccion').value = ''; }
+      pfLlenarFiltros(); pfCargarAlumnos();
+    }
+    function pfSalonesFiltrados() {
+      const n = $pf('nivel').value, g = $pf('grado').value, sc = $pf('seccion').value;
+      if (!n && !g && !sc) return null;
+      return PF.salones.filter(s => (!n || s.nivel === n) && (!g || pfGradoDe(s) === g) && (!sc || s.seccion === sc)).map(s => s.id);
     }
     async function pfCargarAlumnos() {
       const cont = $pf('alumnos'); if (!cont) return;
       const q = new URLSearchParams();
-      const salon = $pf('salon').value; if (salon) q.set('salon_id', salon);
+      const ids = pfSalonesFiltrados();
+      const vacio = (txt) => { cont.textContent = ''; const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 2; td.className = 'intra-vacio'; td.textContent = txt; tr.appendChild(td); cont.appendChild(tr); };
+      if (ids && !ids.length) { vacio('Sin alumnos con ese filtro.'); return; }
+      if (ids) q.set('salones', ids.join(','));
       const b = $pf('buscar').value.trim(); if (b) q.set('buscar', b);
-      if ($pf('retirados').checked) q.set('estado', 'todos');
+      const est = document.querySelector('input[name="' + PF.pref + 'est"]:checked'); q.set('estado', est ? est.value : 'activos');
       const r = await pfApi('GET', '/alumnos?' + q.toString());
+      if (!r.ok) { vacio(r.data.error || 'No se pudo cargar'); return; }
+      if (!r.data.length) { vacio('Sin alumnos con ese filtro.'); return; }
       cont.textContent = '';
-      if (!r.ok) { cont.innerHTML = '<div class="intra-vacio">' + escTut(r.data.error || 'No se pudo cargar') + '</div>'; return; }
-      if (!r.data.length) { cont.innerHTML = '<div class="intra-vacio">Sin alumnos con ese filtro.</div>'; return; }
       r.data.forEach(a => {
-        const it = document.createElement('div'); it.className = 'pf-al' + (PF.alumno && PF.alumno.id === a.id ? ' sel' : '');
-        const iz = document.createElement('div');
-        const n = document.createElement('div'); n.className = 'n'; n.textContent = a.apellidos_nombres + (a.activo ? '' : ' (retirado)');
-        const s = document.createElement('div'); s.className = 's'; s.textContent = a.salon;
-        iz.appendChild(n); iz.appendChild(s); it.appendChild(iz);
-        if (a.n_registros) { const bd = document.createElement('span'); bd.className = 'b'; bd.textContent = a.n_registros; bd.title = 'Registros en la ficha'; it.appendChild(bd); }
-        it.onclick = () => { PF.alumno = { id: a.id }; PF.tab = 'datos'; document.querySelectorAll('.pf-al').forEach(x => x.classList.remove('sel')); it.classList.add('sel'); pfAbrirFicha(a.id); };
-        cont.appendChild(it);
+        const tr = document.createElement('tr'); tr.className = 'pf-al' + (PF.alumno && PF.alumno.id === a.id ? ' sel' : '');
+        const c1 = document.createElement('td'); c1.textContent = a.codigo || '—';
+        const c2 = document.createElement('td'); c2.textContent = a.apellidos_nombres + (a.activo ? '' : ' (retirado)'); c2.title = a.salon;
+        tr.appendChild(c1); tr.appendChild(c2);
+        tr.onclick = () => { PF.alumno = { id: a.id }; PF.tab = PF.modo === 'medico' ? 'medica' : 'datos'; document.querySelectorAll('#' + PF.pref + 'alumnos .pf-al').forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); pfAbrirFicha(a.id); };
+        cont.appendChild(tr);
       });
     }
     async function pfAbrirFicha(id) {
       const caja = $pf('ficha'); caja.textContent = '';
       const r = await pfApi('GET', '/alumnos/' + Number(id));
-      if (!r.ok) { caja.innerHTML = '<div class="au-vacio" style="border:none">' + escTut(r.data.error || 'No se pudo cargar la ficha') + '</div>'; return; }
+      if (!r.ok) { const e = document.createElement('div'); e.className = 'au-vacio'; e.style.border = 'none'; e.textContent = r.data.error || 'No se pudo cargar la ficha'; caja.appendChild(e); return; }
       PF.alumno = r.data;
       const cab = document.createElement('div'); cab.className = 'pf-cab'; cab.textContent = r.data.apellidos_nombres;
       const tabs = document.createElement('div'); tabs.className = 'pf-tabs';
-      const defs = [['datos', 'Datos principales'], ['incidencia', 'Incidencias'], ['anecdotario', 'Anecdotario'], ['entrevista', 'Entrevistas'], ['documentos', 'Documentos']];
+      const defs = PF.modo === 'medico'
+        ? [['medica', 'Ficha Médica'], ['asistencia', 'Asistencia'], ['citas', 'Citas Registradas'], ['atenciones', 'Historial de Atenciones'], ['entrevista', 'Asistencia Psicológica']]
+        : [['datos', 'Datos Principales'], ['notas', 'Calificaciones'], ['incidencia', 'Incidencias'], ['anecdotario', 'Anecdotario'], ['entrevista', 'Registro'], ['documentos', 'Documentos']];
       defs.forEach(([k, t]) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pf-tab' + (PF.tab === k ? ' act' : '');
         const n = k === 'documentos' ? r.data.conteo.documentos : r.data.conteo[k];
@@ -11471,76 +11560,233 @@ async function eliminarEvaluacionTutor(id) {
       });
       const cuerpo = document.createElement('div'); cuerpo.className = 'pf-cuerpo';
       caja.appendChild(cab); caja.appendChild(tabs); caja.appendChild(cuerpo);
-      if (PF.tab === 'datos') pfPintarDatos(cuerpo, r.data);
-      else if (PF.tab === 'documentos') await pfPintarDocumentos(cuerpo, r.data);
-      else await pfPintarRegistros(cuerpo, r.data, PF.tab);
+      const a = r.data, k = PF.tab;
+      if (k === 'datos') await pfTabDatos(cuerpo, a);
+      else if (k === 'notas') await pfTabNotas(cuerpo, a);
+      else if (k === 'documentos') await pfPintarDocumentos(cuerpo, a);
+      else if (k === 'medica') await pfTabMedica(cuerpo, a);
+      else if (k === 'asistencia') await pfTabAsistencia(cuerpo, a);
+      else if (k === 'citas') await pfTabCitas(cuerpo, a);
+      else if (k === 'atenciones') await pfTabAtenciones(cuerpo, a);
+      else await pfPintarRegistros(cuerpo, a, k);
     }
-    function pfPintarDatos(c, a) {
-      const g = document.createElement('div'); g.className = 'pf-datos';
-      [['Número de lista', a.numero], ['Salón', a.salon], ['Nivel', a.nivel], ['Edad', a.edad ? a.edad + ' años' : '—'], ['Celular del apoderado', a.celular_apoderado || '—'], ['Estado', a.activo ? 'Activo' : 'Retirado']].forEach(([k, v]) => {
-        const d = document.createElement('div'); d.className = 'pf-dato'; const s = document.createElement('small'); s.textContent = k; const sp = document.createElement('span'); sp.textContent = v === null || v === undefined ? '—' : v;
-        d.appendChild(s); d.appendChild(sp); g.appendChild(d);
+    // utilidades de formulario
+    function fcCampo(etiqueta, el, ancho) {
+      const l = document.createElement('label'); l.className = 'fc-campo'; if (ancho) l.style.gridColumn = ancho;
+      const s = document.createElement('span'); s.textContent = etiqueta; l.appendChild(s); l.appendChild(el); return l;
+    }
+    function fcInput(valor, tipo, deshab, max) { const i = document.createElement('input'); i.type = tipo || 'text'; i.value = valor == null ? '' : valor; if (max) i.maxLength = max; i.disabled = !!deshab; return i; }
+    function fcSelect(opciones, valor, deshab) { const s = document.createElement('select'); opciones.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o || '-Seleccione-'; s.appendChild(op); }); s.value = valor || ''; s.disabled = !!deshab; return s; }
+    function fcTitulo(txt) { const t = document.createElement('div'); t.className = 'fc-tit'; t.textContent = txt; return t; }
+    function fcMsg(c, txt, error) { let m = c.querySelector('.fc-msg'); if (!m) { m = document.createElement('div'); m.className = 'fc-msg'; c.appendChild(m); } m.textContent = txt; m.style.color = error ? '#c0392b' : '#1e8a4c'; }
+    function fcTabla(cols, filas) {
+      const t = document.createElement('table'); t.className = 'fc-tabla';
+      const th = document.createElement('thead'), tr = document.createElement('tr'); cols.forEach(c => { const h = document.createElement('th'); h.textContent = c; tr.appendChild(h); }); th.appendChild(tr); t.appendChild(th);
+      const tb = document.createElement('tbody');
+      if (!filas.length) { const r = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.className = 'fc-vacio'; td.textContent = 'Sin datos para mostrar.'; r.appendChild(td); tb.appendChild(r); }
+      filas.forEach(f => { const r = document.createElement('tr'); f.forEach(v => { const td = document.createElement('td'); if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? '' : v; r.appendChild(td); }); tb.appendChild(r); });
+      t.appendChild(tb); const w = document.createElement('div'); w.className = 'fc-tabla-w'; w.appendChild(t); return w;
+    }
+    function fcBarra(botones) { const b = document.createElement('div'); b.className = 'fc-barra'; botones.forEach(x => b.appendChild(x)); return b; }
+    function fcBtn(txt, clase, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'intra-btn ' + (clase || ''); b.textContent = txt; b.onclick = fn; return b; }
+
+    // ── Datos principales ──
+    const PF_SILUETA = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220"><rect width="200" height="220" fill="#e9ecef"/><circle cx="100" cy="82" r="38" fill="#a9aeb4"/><path d="M28 220c0-46 32-80 72-80s72 34 72 80z" fill="#a9aeb4"/></svg>');
+    function pfReducirFoto(archivo) {
+      return new Promise((resolve) => {
+        if (!archivo || !/^image\/(jpeg|png|webp)$/.test(archivo.type)) { resolve({ error: 'Elige una imagen JPG o PNG' }); return; }
+        const url = URL.createObjectURL(archivo), img = new Image();
+        img.onload = () => {
+          const M = 320, esc = Math.min(1, M / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
+          const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url); resolve({ foto: cv.toDataURL('image/jpeg', 0.82) });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve({ error: 'No se pudo leer la imagen' }); };
+        img.src = url;
       });
-      c.appendChild(g);
-      const cel = String(a.celular_apoderado || '').replace(/\D/g, '');
-      if (!PF.lectura && /^9\d{8}$/.test(cel)) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'intra-btn verde'; b.style.marginTop = '14px'; b.textContent = '📲 Citar al apoderado (WhatsApp)';
-        b.onclick = () => auModal('Citar al apoderado de ' + a.apellidos_nombres, [{ id: 'm', etiqueta: 'Mensaje', tipo: 'textarea', valor: 'Buenos días, le saluda la psicóloga del colegio Cervantes School. Quisiera conversar con usted sobre ' + a.apellidos_nombres + '. ¿Podría acercarse al colegio el día ____ a las ____? Quedo atenta a su respuesta. Gracias.', ayuda: 'Se abrirá WhatsApp con este mensaje listo para enviar. Completa el día y la hora antes.' }], 'Abrir WhatsApp', async (v) => {
-          const m = (v.m || '').trim(); if (!m) return 'Escribe el mensaje.';
-          window.open('https://wa.me/51' + cel + '?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); return '';
-        });
-        c.appendChild(b);
+    }
+    async function pfTabDatos(c, a0) {
+      const r = await fcApi('GET', '/alumnos/' + a0.id + '/datos');
+      if (!r.ok) { c.appendChild(fcTabla(['Error'], [[r.data.error || 'No se pudo cargar']])); return; }
+      const a = r.data, esc = PF.escDatos, dis = !esc;
+      c.appendChild(fcTitulo('DATOS PERSONALES'));
+      const fila = document.createElement('div'); fila.className = 'fc-fila-foto';
+      const fb = document.createElement('div'); fb.className = 'fc-foto';
+      const img = document.createElement('img'); img.alt = 'Foto del alumno'; img.src = a.foto || PF_SILUETA; fb.appendChild(img);
+      if (esc) {
+        const ar = document.createElement('input'); ar.type = 'file'; ar.accept = 'image/jpeg,image/png'; ar.style.display = 'none';
+        ar.onchange = async () => {
+          const f = await pfReducirFoto(ar.files[0]); if (f.error) { fcMsg(c, f.error, true); return; }
+          const x = await fcApi('PUT', '/alumnos/' + a.id + '/foto', { foto: f.foto }); if (!x.ok) { fcMsg(c, x.data.error || 'No se pudo guardar la foto', true); return; }
+          img.src = f.foto; a.foto = f.foto; fcMsg(c, 'Foto guardada.');
+        };
+        const bs = document.createElement('div'); bs.className = 'fc-foto-b';
+        bs.appendChild(fcBtn('📷 Cambiar foto', 'chico sec', () => ar.click()));
+        bs.appendChild(fcBtn('Quitar', 'chico sec', async () => { if (!a.foto) return; if (!confirm('¿Quitar la foto?')) return; const x = await fcApi('PUT', '/alumnos/' + a.id + '/foto', { foto: null }); if (!x.ok) { fcMsg(c, x.data.error || 'No se pudo quitar', true); return; } img.src = PF_SILUETA; a.foto = null; fcMsg(c, 'Foto quitada.'); }));
+        fb.appendChild(bs); fb.appendChild(ar);
       }
+      const g = document.createElement('div'); g.className = 'fc-grid';
+      const iCod = fcInput(a.codigo, 'text', dis, 30), iSex = fcSelect(['', 'Femenino', 'Masculino'], a.sexo, dis), iNom = fcInput(a.apellidos_nombres, 'text', true), iFec = fcInput(a.fecha_nac, 'date', dis), iEdad = fcInput(a.edad_calculada != null ? a.edad_calculada + ' años' : (a.edad ? a.edad + ' años' : ''), 'text', true), iDni = fcInput(a.dni, 'text', dis, 12);
+      g.appendChild(fcCampo('Código', iCod)); g.appendChild(fcCampo('Sexo', iSex)); g.appendChild(fcCampo('Nom. Comp.', iNom, '1 / -1'));
+      g.appendChild(fcCampo('Fecha Nac.', iFec)); g.appendChild(fcCampo('Edad', iEdad)); g.appendChild(fcCampo('DNI', iDni));
+      fila.appendChild(fb); fila.appendChild(g); c.appendChild(fila);
+      c.appendChild(fcTitulo('DATOS ACADÉMICOS'));
+      const g2 = document.createElement('div'); g2.className = 'fc-grid fc-grid3';
+      g2.appendChild(fcCampo('Nivel', fcInput(a.nivel, 'text', true))); g2.appendChild(fcCampo('Grado', fcInput(a.grado || a.salon, 'text', true))); g2.appendChild(fcCampo('Sección', fcInput(a.seccion, 'text', true)));
+      c.appendChild(g2);
+      c.appendChild(fcTitulo('PARIENTES'));
+      const campos = [];
+      const filas = a.parientes.map(p => {
+        const n = fcInput(p.nombre, 'text', dis, 150), t = fcInput(p.telefono, 'text', dis, 30), ce = fcInput(p.celular, 'text', dis, 30), em = fcInput(p.email, 'email', dis, 120);
+        campos.push({ parentesco: p.parentesco, n, t, ce, em }); return [p.parentesco, n, t, ce, em];
+      });
+      c.appendChild(fcTabla(['Parentesco', 'Apellidos y Nombres', 'Teléfono', 'Celular', 'Email'], filas));
+      const acc = [];
+      if (esc) acc.push(fcBtn('💾 Guardar datos', 'verde', async () => {
+        const x = await fcApi('PUT', '/alumnos/' + a.id + '/datos', { codigo: iCod.value, sexo: iSex.value, fecha_nac: iFec.value || null, dni: iDni.value, parientes: campos.map(k => ({ parentesco: k.parentesco, nombre: k.n.value, telefono: k.t.value, celular: k.ce.value, email: k.em.value })) });
+        if (!x.ok) { fcMsg(c, x.data.error || 'No se pudo guardar', true); return; }
+        fcMsg(c, 'Datos guardados.'); pfCargarAlumnos();
+        const e = await fcApi('GET', '/alumnos/' + a.id + '/datos'); if (e.ok && e.data.edad_calculada != null) iEdad.value = e.data.edad_calculada + ' años';
+      }));
+      const cel = String(a.celular_apoderado || '').replace(/\D/g, '');
+      if (!PF.lectura && /^9\d{8}$/.test(cel)) acc.push(fcBtn('📲 Citar al apoderado (WhatsApp)', 'verde', () => auModal('Citar al apoderado de ' + a.apellidos_nombres, [{ id: 'm', etiqueta: 'Mensaje', tipo: 'textarea', valor: 'Buenos días, le saluda la psicóloga del colegio Cervantes School. Quisiera conversar con usted sobre ' + a.apellidos_nombres + '. ¿Podría acercarse al colegio el día ____ a las ____? Quedo atenta a su respuesta. Gracias.', ayuda: 'Se abrirá WhatsApp con este mensaje listo para enviar. Completa el día y la hora antes.' }], 'Abrir WhatsApp', async (v) => {
+        const m = (v.m || '').trim(); if (!m) return 'Escribe el mensaje.';
+        window.open('https://wa.me/51' + cel + '?text=' + encodeURIComponent(m), '_blank', 'noopener,noreferrer'); return '';
+      })));
+      if (acc.length) c.appendChild(fcBarra(acc));
+    }
+
+    // ── Calificaciones ──
+    const PF_LETRAS = ['', 'AD', 'A', 'B', 'C'];
+    function pfLetraClase(v) { return v === 'C' ? 'fc-nota fc-c' : 'fc-nota'; }
+    async function pfTabNotas(c, a) {
+      const r = await fcApi('GET', '/alumnos/' + a.id + '/notas');
+      if (!r.ok) { c.appendChild(fcTabla(['Error'], [[r.data.error || 'No se pudo cargar']])); return; }
+      const esc = PF.escDatos;
+      const estado = { curso: r.data.filter(x => x.tipo === 'curso'), conducta: r.data.filter(x => x.tipo === 'conducta') };
+      const dibujar = () => {
+        c.textContent = '';
+        ['curso', 'conducta'].forEach(tipo => {
+          const filas = estado[tipo].map((f, idx) => {
+            const nom = esc ? fcInput(f.curso, 'text', false, 120) : document.createTextNode(f.curso);
+            if (esc) nom.oninput = () => { f.curso = nom.value; };
+            const celdas = ['p1', 'p2', 'p3', 'p4', 'nf'].map(k => {
+              if (!esc) { const s = document.createElement('span'); s.className = pfLetraClase(f[k]); s.textContent = f[k] || ''; return s; }
+              const s = fcSelect(PF_LETRAS, f[k]); s.className = 'fc-sel-nota'; s.onchange = () => { f[k] = s.value; }; return s;
+            });
+            const fila = [nom, ...celdas];
+            if (esc) { const x = fcBtn('✕', 'chico peli', () => { estado[tipo].splice(idx, 1); dibujar(); }); fila.push(x); }
+            return fila;
+          });
+          const cols = [tipo === 'curso' ? 'CURSOS' : 'CONDUCTA', '1°', '2°', '3°', '4°', 'N.F.']; if (esc) cols.push('');
+          c.appendChild(fcTabla(cols, filas));
+        });
+        const bs = [];
+        if (esc) {
+          bs.push(fcBtn('＋ Agregar curso', 'sec', () => { estado.curso.push({ tipo: 'curso', curso: '', p1: '', p2: '', p3: '', p4: '', nf: '' }); dibujar(); }));
+          bs.push(fcBtn('📚 Cargar cursos del nivel', 'sec', async () => {
+            const cat = await intraApi('GET', '/catalogo-cursos');
+            if (!cat.ok) { fcMsg(c, cat.data.error || 'No se pudo cargar el catálogo de cursos', true); return; }
+            const ya = new Set(estado.curso.map(x => x.curso.trim().toLowerCase()));
+            cat.data.filter(x => (x.niveles || []).includes(a.nivel) && !ya.has(String(x.nombre).toLowerCase())).forEach(x => estado.curso.push({ tipo: 'curso', curso: x.nombre, p1: '', p2: '', p3: '', p4: '', nf: '' }));
+            dibujar();
+          }));
+          if (!estado.conducta.length) bs.push(fcBtn('＋ Agregar conducta', 'sec', () => { estado.conducta.push({ tipo: 'conducta', curso: 'Conducta', p1: '', p2: '', p3: '', p4: '', nf: '' }); dibujar(); }));
+          bs.push(fcBtn('💾 Guardar notas', 'verde', async () => {
+            const filas = estado.curso.map(f => ({ ...f, tipo: 'curso' })).concat(estado.conducta.map(f => ({ ...f, tipo: 'conducta' })));
+            const x = await fcApi('PUT', '/alumnos/' + a.id + '/notas', { filas });
+            fcMsg(c, x.ok ? 'Notas guardadas.' : (x.data.error || 'No se pudo guardar'), !x.ok);
+          }));
+        } else {
+          const n = document.createElement('div'); n.className = 'fc-nota-ayuda'; n.textContent = 'A: logro esperado · B: en proceso · C: en inicio · AD: logro destacado. Solo lectura.'; c.appendChild(n);
+        }
+        if (bs.length) c.appendChild(fcBarra(bs));
+      };
+      dibujar();
+    }
+
+    // ── Incidencias, anecdotario y registro (asistencia psicológica) ──
+    const PF_REG = {
+      incidencia: { cols: ['Tipo', 'Descripción', 'Fecha y hora', 'Personal'], nuevo: '＋ Nueva incidencia', pdf: 'Incidencias' },
+      anecdotario: { cols: ['Fecha', 'Motivo', 'Título'], nuevo: '＋ Nueva anécdota', pdf: 'Anecdotario' },
+      entrevista: { cols: ['Fecha', 'Motivo', 'Detalle', 'Recomendación'], nuevo: '＋ Agregar', pdf: 'Asistencia psicológica' }
+    };
+    function pfFilaRegistro(tipo, x) {
+      if (tipo === 'incidencia') return [x.subtipo || '—', x.titulo + (x.detalle ? ' — ' + x.detalle : ''), pfFecha(x.fecha) + ' ' + pfHora(x.creado_en), x.autor_nombre || ''];
+      if (tipo === 'anecdotario') return [pfFecha(x.fecha), x.motivo || '', x.titulo + (x.detalle ? ' — ' + x.detalle : '')];
+      return [pfFecha(x.fecha), x.titulo, x.detalle || '', x.acciones || ''];
     }
     async function pfPintarRegistros(c, a, tipo) {
-      const tp = PF_TIPOS[tipo];
-      const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:flex-end';
-      const nb = document.createElement('button'); nb.className = 'intra-btn verde'; nb.textContent = '＋ Nuevo registro'; nb.onclick = () => pfFormRegistro(tipo, a);
-      if (!PF.lectura) { top.appendChild(nb); c.appendChild(top); }
+      const def = PF_REG[tipo];
       const r = await pfApi('GET', '/alumnos/' + a.id + '/registros?tipo=' + tipo);
-      if (!r.ok) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.data.error || 'No se pudo cargar'; c.appendChild(e); return; }
-      if (!r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = 'Aún no hay ' + tp.nombre.toLowerCase() + ' para este alumno.'; c.appendChild(e); return; }
-      r.data.forEach(x => {
-        const f = document.createElement('div'); f.className = 'pf-reg'; f.style.borderLeftColor = tp.color;
-        const t = document.createElement('div'); t.className = 't'; t.textContent = x.titulo;
-        const m = document.createElement('div'); m.className = 'm'; m.textContent = pfFecha(x.fecha) + ' · ' + (x.autor_nombre || '');
-        f.appendChild(t); f.appendChild(m);
-        if (x.detalle) { const d = document.createElement('div'); d.className = 'd'; d.textContent = x.detalle; f.appendChild(d); }
-        if (x.acciones) { const d = document.createElement('div'); d.className = 'd'; const b = document.createElement('b'); b.textContent = 'Acciones: '; d.appendChild(b); d.appendChild(document.createTextNode(x.acciones)); f.appendChild(d); }
-        const acc = document.createElement('div'); acc.className = 'au-acc'; acc.style.justifyContent = 'flex-start';
-        if (!PF.lectura) acc.appendChild(auBoton('Editar', 'sec', () => pfFormRegistro(tipo, a, x)));
-        if (!PF.lectura) acc.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este registro?')) return; const d = await pfApi('DELETE', '/registros/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
-        f.appendChild(acc); c.appendChild(f);
+      if (!r.ok) { c.appendChild(fcTabla(['Error'], [[r.data.error || 'No se pudo cargar']])); return; }
+      const bs = [];
+      if (!PF.lectura) bs.push(fcBtn(def.nuevo, 'verde', () => pfFormRegistro(tipo, a)));
+      bs.push(fcBtn('📄 Reporte', 'sec', () => pfReportePdf(def.pdf, a, def.cols, r.data.map(x => pfFilaRegistro(tipo, x).map(v => String(v))))));
+      c.appendChild(fcBarra(bs));
+      const cols = def.cols.slice(); if (!PF.lectura) cols.push('+/-');
+      const filas = r.data.map(x => {
+        const f = pfFilaRegistro(tipo, x);
+        if (!PF.lectura) {
+          const w = document.createElement('div'); w.className = 'fc-acc';
+          w.appendChild(fcBtn('✎', 'chico sec', () => pfFormRegistro(tipo, a, x)));
+          w.appendChild(fcBtn('🗑', 'chico peli', async () => { if (!confirm('¿Eliminar este registro?')) return; const d = await pfApi('DELETE', '/registros/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+          f.push(w);
+        }
+        return f;
       });
+      c.appendChild(fcTabla(cols, filas));
     }
     function pfFormRegistro(tipo, a, x) {
-      const tp = PF_TIPOS[tipo];
       const hoy = icIso(new Date());
-      auModal((x ? 'Editar · ' : 'Nuevo · ') + tp.uno, [
+      const campos = tipo === 'incidencia' ? [
+        { id: 'subtipo', etiqueta: 'Tipo', tipo: 'select', opciones: [{ v: '', t: '-Seleccione-' }, { v: 'Leve', t: 'Leve' }, { v: 'Moderada', t: 'Moderada' }, { v: 'Grave', t: 'Grave' }], valor: x ? (x.subtipo || '') : '' },
+        { id: 'titulo', etiqueta: 'Descripción corta', tipo: 'text', valor: x ? x.titulo : '' },
+        { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: x ? x.fecha : hoy },
+        { id: 'detalle', etiqueta: 'Qué ocurrió', tipo: 'textarea', valor: x ? x.detalle : '' },
+        { id: 'acciones', etiqueta: 'Acciones realizadas', tipo: 'textarea', valor: x ? x.acciones : '' }
+      ] : tipo === 'anecdotario' ? [
+        { id: 'motivo', etiqueta: 'Motivo', tipo: 'text', valor: x ? x.motivo : '' },
         { id: 'titulo', etiqueta: 'Título', tipo: 'text', valor: x ? x.titulo : '' },
         { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: x ? x.fecha : hoy },
-        { id: 'detalle', etiqueta: tipo === 'entrevista' ? 'Resumen de la entrevista' : 'Qué ocurrió', tipo: 'textarea', valor: x ? x.detalle : '' },
-        { id: 'acciones', etiqueta: tipo === 'entrevista' ? 'Acuerdos' : 'Acciones realizadas', tipo: 'textarea', valor: x ? x.acciones : '' }
-      ], 'Aceptar', async (v) => {
-        const r = await pfApi(x ? 'PUT' : 'POST', x ? '/registros/' + x.id : '/alumnos/' + a.id + '/registros', { tipo, titulo: v.titulo, fecha: v.fecha, detalle: v.detalle, acciones: v.acciones });
+        { id: 'detalle', etiqueta: 'Detalle', tipo: 'textarea', valor: x ? x.detalle : '' }
+      ] : [
+        { id: 'titulo', etiqueta: 'Motivo', tipo: 'text', valor: x ? x.titulo : '' },
+        { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: x ? x.fecha : hoy },
+        { id: 'detalle', etiqueta: 'Detalle', tipo: 'textarea', valor: x ? x.detalle : '' },
+        { id: 'acciones', etiqueta: 'Recomendación', tipo: 'textarea', valor: x ? x.acciones : '' }
+      ];
+      auModal((x ? 'Editar · ' : 'Nuevo · ') + PF_REG[tipo].pdf, campos, 'Aceptar', async (v) => {
+        const r = await pfApi(x ? 'PUT' : 'POST', x ? '/registros/' + x.id : '/alumnos/' + a.id + '/registros', { tipo, titulo: v.titulo, fecha: v.fecha, detalle: v.detalle, acciones: v.acciones, subtipo: v.subtipo, motivo: v.motivo });
         if (!r.ok) return r.data.error || 'No se pudo guardar';
         pfAbrirFicha(a.id); pfCargarAlumnos(); return null;
       });
     }
+    function pfReportePdf(titulo, a, cols, filas, extra) {
+      if (!window.jspdf) { alert('No se pudo cargar el generador de PDF. Revisa tu conexión a internet.'); return; }
+      const { jsPDF } = window.jspdf; const doc = new jsPDF();
+      doc.setFontSize(14); doc.text(titulo + ' — ' + a.apellidos_nombres, 14, 18);
+      doc.setFontSize(10); doc.text((a.salon || '') + ' · Cervantes School · ' + new Date().toLocaleDateString('es-PE', { timeZone: 'America/Lima' }), 14, 25);
+      doc.autoTable({ startY: 30, head: [cols], body: filas.length ? filas : [['Sin datos para mostrar.']], styles: { fontSize: 9, cellPadding: 2 }, headStyles: { fillColor: [52, 69, 122] } });
+      if (extra) extra(doc);
+      doc.save(('Reporte_' + titulo + '_' + a.apellidos_nombres).replace(/[^A-Za-z0-9_]+/g, '_') + '.pdf');
+    }
+
+    // ── Documentos ──
     async function pfPintarDocumentos(c, a) {
-      const top = document.createElement('div'); top.style.cssText = 'display:flex;justify-content:flex-end';
-      const nb = document.createElement('button'); nb.className = 'intra-btn verde'; nb.textContent = '⬆ Subir documento';
-      nb.onclick = () => auModal('Subir documento', [
+      const r = await pfApi('GET', '/alumnos/' + a.id + '/documentos');
+      const bs = [];
+      if (!PF.lectura) bs.push(fcBtn('⬆ Subir documento', 'verde', () => auModal('Subir documento', [
         { id: 'titulo', etiqueta: 'Título', tipo: 'text' },
         { id: 'archivo', etiqueta: 'Archivo', tipo: 'file', ayuda: 'PDF, Word, Excel, PNG o JPG · máx. 8 MB' }
       ], 'Aceptar', async (v) => {
         const f = await auLeerArchivo(v.archivo); if (f.error) return f.error; if (f.vacio) return 'Elige el archivo.';
-        const r = await pfApi('POST', '/alumnos/' + a.id + '/documentos', { titulo: v.titulo, base64: f.base64, mime: f.mime, nombre_archivo: f.nombre_archivo });
-        if (!r.ok) return r.data.error || 'No se pudo subir';
+        const x = await pfApi('POST', '/alumnos/' + a.id + '/documentos', { titulo: v.titulo, base64: f.base64, mime: f.mime, nombre_archivo: f.nombre_archivo });
+        if (!x.ok) return x.data.error || 'No se pudo subir';
         pfAbrirFicha(a.id); return null;
-      });
-      if (!PF.lectura) { top.appendChild(nb); c.appendChild(top); }
-      const r = await pfApi('GET', '/alumnos/' + a.id + '/documentos');
+      })));
+      if (bs.length) c.appendChild(fcBarra(bs));
       if (!r.ok || !r.data.length) { const e = document.createElement('div'); e.className = 'intra-vacio'; e.textContent = r.ok ? 'Aún no hay documentos.' : (r.data.error || 'No se pudo cargar'); c.appendChild(e); return; }
       r.data.forEach(d => {
         const f = document.createElement('div'); f.className = 'intra-fila';
@@ -11556,6 +11802,155 @@ async function eliminarEvaluacionTutor(id) {
         }));
         if (!PF.lectura) bt.appendChild(auBoton('Eliminar', 'peli', async () => { if (!confirm('¿Eliminar este documento?')) return; const x = await pfApi('DELETE', '/documentos/' + d.id); if (!x.ok) { alert(x.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
         f.appendChild(bt); c.appendChild(f);
+      });
+    }
+
+    // ── Médico ──
+    const pfImc = (t, p) => { t = Number(t); p = Number(p); return t > 0 && p > 0 ? (p / Math.pow(t / 100, 2)).toFixed(1) : ''; };
+    async function pfTabMedica(c, a) {
+      const r = await fcApi('GET', '/alumnos/' + a.id + '/medica');
+      if (!r.ok) { c.appendChild(fcTabla(['Error'], [[r.data.error || 'No se pudo cargar']])); return; }
+      const m = r.data, dis = !PF.escDatos;
+      c.appendChild(fcTitulo('DATOS PRINCIPALES'));
+      const g = document.createElement('div'); g.className = 'fc-grid fc-med';
+      const txt = {};
+      [['alergia', 'Alergia'], ['enfermedad', 'Enfermedad'], ['discapacidad', 'Discapacidad'], ['experiencia_traumatica', 'Experiencia Traumática'], ['recomendacion', 'Recomendación'], ['medicamentos', 'Medicamentos'], ['vacunas', 'Vacunas']].forEach(([k, et]) => { txt[k] = fcInput(m[k], 'text', dis, 1000); g.appendChild(fcCampo(et, txt[k], '1 / -1')); });
+      const covid = fcSelect(['', 'Ninguna', '1 dosis', '2 dosis', '3 dosis', '4 dosis'], m.covid_dosis, dis); g.appendChild(fcCampo('¿Su hijo cuenta con las vacunas de Covid 19? Indicar qué número de dosis', covid, '1 / -1'));
+      const hb = fcInput(m.hemoglobina, 'text', dis, 30); g.appendChild(fcCampo('Hemoglobina', hb, '1 / -1'));
+      const sangre = fcSelect(['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'], m.tipo_sangre, dis), parto = fcSelect(['', 'Normal', 'Cesárea'], m.tipo_parto, dis);
+      g.appendChild(fcCampo('Tipo Sangre', sangre)); g.appendChild(fcCampo('Tipo Parto', parto));
+      c.appendChild(g);
+      c.appendChild(fcTitulo('ÍNDICE DE MASA CORPORAL'));
+      const per = document.createElement('div'); per.className = 'fc-periodos'; c.appendChild(per);
+      const caja = document.createElement('div'); c.appendChild(caja);
+      const imc = m.imc.map(x => ({ talla: x.talla === '' ? '' : String(x.talla), peso: x.peso === '' ? '' : String(x.peso) }));
+      let act = 0;
+      const mostrar = () => {
+        per.textContent = ''; caja.textContent = '';
+        for (let i = 0; i < 4; i++) { const b = fcBtn((i + 1) + ' - Periodo', 'chico ' + (i === act ? '' : 'sec'), () => { act = i; mostrar(); }); per.appendChild(b); }
+        const gg = document.createElement('div'); gg.className = 'fc-grid fc-grid3';
+        const t = fcInput(imc[act].talla, 'number', dis), p = fcInput(imc[act].peso, 'number', dis), v = fcInput(pfImc(imc[act].talla, imc[act].peso), 'text', true);
+        t.step = '0.1'; p.step = '0.1'; t.min = '40'; t.max = '230'; p.min = '2'; p.max = '200';
+        const calc = () => { imc[act].talla = t.value; imc[act].peso = p.value; v.value = pfImc(t.value, p.value); };
+        t.oninput = calc; p.oninput = calc;
+        gg.appendChild(fcCampo('Talla (cm)', t)); gg.appendChild(fcCampo('Peso (kg)', p)); gg.appendChild(fcCampo('IMC', v)); caja.appendChild(gg);
+      };
+      mostrar();
+      const bs = [];
+      if (!dis) bs.push(fcBtn('💾 Guardar ficha médica', 'verde', async () => {
+        const body = { covid_dosis: covid.value, hemoglobina: hb.value, tipo_sangre: sangre.value, tipo_parto: parto.value, imc };
+        Object.keys(txt).forEach(k => { body[k] = txt[k].value; });
+        const x = await fcApi('PUT', '/alumnos/' + a.id + '/medica', body); fcMsg(c, x.ok ? 'Ficha médica guardada.' : (x.data.error || 'No se pudo guardar'), !x.ok);
+      }));
+      bs.push(fcBtn('📄 Reporte Ficha', 'sec', () => {
+        const filas = [['Alergia', txt.alergia.value], ['Enfermedad', txt.enfermedad.value], ['Discapacidad', txt.discapacidad.value], ['Experiencia traumática', txt.experiencia_traumatica.value], ['Recomendación', txt.recomendacion.value], ['Medicamentos', txt.medicamentos.value], ['Vacunas', txt.vacunas.value], ['Vacunas Covid 19', covid.value], ['Hemoglobina', hb.value], ['Tipo de sangre', sangre.value], ['Tipo de parto', parto.value]];
+        pfReportePdf('Ficha médica', a, ['Dato', 'Valor'], filas, (doc) => doc.autoTable({ startY: doc.lastAutoTable.finalY + 8, head: [['Periodo', 'Talla (cm)', 'Peso (kg)', 'IMC']], body: imc.map((x, i) => [(i + 1) + '°', x.talla, x.peso, pfImc(x.talla, x.peso)]), styles: { fontSize: 9 }, headStyles: { fillColor: [52, 69, 122] } }));
+      }));
+      c.appendChild(fcBarra(bs));
+      if (m.actualizado_por) { const n = document.createElement('div'); n.className = 'fc-nota-ayuda'; n.textContent = 'Última actualización: ' + m.actualizado_por + (m.actualizado_en ? ' · ' + intraFecha(m.actualizado_en) : ''); c.appendChild(n); }
+    }
+    async function pfTabAsistencia(c, a) {
+      const hoy = icIso(new Date());
+      const modo = fcSelect(['Día', 'Mes'], 'Día');
+      const fec = fcInput(hoy, 'date');
+      const barra = document.createElement('div'); barra.className = 'fc-barra';
+      const l1 = document.createElement('label'); l1.className = 'fc-inline'; l1.appendChild(document.createTextNode('Ver por ')); l1.appendChild(modo);
+      barra.appendChild(l1); barra.appendChild(fec); c.appendChild(barra);
+      const res = document.createElement('div'); c.appendChild(res);
+      const cargar = async () => {
+        if (!fec.value) return;
+        const [y, mo] = fec.value.split('-').map(Number); let d1 = fec.value, d2 = fec.value;
+        if (modo.value === 'Mes') { d1 = y + '-' + String(mo).padStart(2, '0') + '-01'; d2 = y + '-' + String(mo).padStart(2, '0') + '-' + String(new Date(y, mo, 0).getDate()).padStart(2, '0'); }
+        const r = await fcApi('GET', '/alumnos/' + a.id + '/asistencia?desde=' + d1 + '&hasta=' + d2);
+        res.textContent = '';
+        if (!r.ok) { const e = document.createElement('div'); e.className = 'fc-vacio'; e.textContent = r.data.error || 'No se pudo cargar'; res.appendChild(e); return; }
+        if (!r.data.length) { const e = document.createElement('div'); e.className = 'fc-vacio'; e.style.fontWeight = '700'; e.textContent = 'Sin registros de asistencia.'; res.appendChild(e); return; }
+        const cuenta = {}; r.data.forEach(x => { cuenta[x.estado] = (cuenta[x.estado] || 0) + 1; });
+        const rs = document.createElement('div'); rs.className = 'fc-nota-ayuda'; rs.textContent = Object.keys(cuenta).map(k => k + ': ' + cuenta[k]).join(' · '); res.appendChild(rs);
+        res.appendChild(fcTabla(['Fecha', 'Estado', 'Observación'], r.data.map(x => [pfFecha(x.fecha), x.estado || '', x.observacion || ''])));
+      };
+      modo.onchange = cargar; fec.onchange = cargar; cargar();
+    }
+    async function pfTabCitas(c, a) {
+      const r = await fcApi('GET', '/alumnos/' + a.id + '/citas');
+      const bs = [];
+      if (PF.escDatos) bs.push(fcBtn('＋ Agregar cita', 'verde', () => auModal('Nueva cita', [
+        { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: icIso(new Date()), mitad: true }, { id: 'hora', etiqueta: 'Hora', tipo: 'time', mitad: true },
+        { id: 'motivo', etiqueta: 'Motivo', tipo: 'text' }, { id: 'con_quien', etiqueta: 'Con quién', tipo: 'text' },
+        { id: 'estado', etiqueta: 'Estado', tipo: 'select', opciones: [{ v: 'Pendiente', t: 'Pendiente' }, { v: 'Atendida', t: 'Atendida' }, { v: 'Cancelada', t: 'Cancelada' }] }
+      ], 'Aceptar', async (v) => { const x = await fcApi('POST', '/alumnos/' + a.id + '/citas', v); if (!x.ok) return x.data.error || 'No se pudo guardar'; pfAbrirFicha(a.id); return null; })));
+      if (bs.length) c.appendChild(fcBarra(bs));
+      const cols = ['Fecha', 'Hora', 'Motivo', 'Con quién', 'Estado']; if (PF.escDatos) cols.push('+/-');
+      const filas = (r.ok ? r.data : []).map(x => {
+        const f = [pfFecha(x.fecha), x.hora || '', x.motivo, x.con_quien || '', x.estado || ''];
+        if (PF.escDatos) f.push(fcBtn('🗑', 'chico peli', async () => { if (!confirm('¿Eliminar esta cita?')) return; const d = await fcApi('DELETE', '/citas/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        return f;
+      });
+      c.appendChild(fcTabla(cols, filas));
+    }
+    async function pfTabAtenciones(c, a) {
+      const r = await fcApi('GET', '/alumnos/' + a.id + '/atenciones');
+      const bs = [];
+      if (PF.escDatos) bs.push(fcBtn('＋ Atención de Enfermería', 'azul', () => auModal('Atención de enfermería', [
+        { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: icIso(new Date()), mitad: true }, { id: 'hora', etiqueta: 'Hora', tipo: 'time', mitad: true },
+        { id: 'sintomas', etiqueta: 'Síntomas', tipo: 'textarea' }, { id: 'tratamiento', etiqueta: 'Tratamiento', tipo: 'textarea' }
+      ], 'Aceptar', async (v) => { const x = await fcApi('POST', '/alumnos/' + a.id + '/atenciones', v); if (!x.ok) return x.data.error || 'No se pudo guardar'; pfAbrirFicha(a.id); return null; })));
+      if (bs.length) c.appendChild(fcBarra(bs));
+      const cols = ['Síntomas', 'Tratamiento', 'Fecha atención', 'Hora']; if (PF.escDatos) cols.push('+/-');
+      const filas = (r.ok ? r.data : []).map(x => {
+        const f = [x.sintomas, x.tratamiento || '', pfFecha(x.fecha), x.hora || ''];
+        if (PF.escDatos) f.push(fcBtn('🗑', 'chico peli', async () => { if (!confirm('¿Eliminar esta atención?')) return; const d = await fcApi('DELETE', '/atenciones/' + x.id); if (!d.ok) { alert(d.data.error || 'No se pudo eliminar'); return; } pfAbrirFicha(a.id); }));
+        return f;
+      });
+      c.appendChild(fcTabla(cols, filas));
+    }
+
+    // ── Importar desde Excel de Cubicol (solo Gerente) ──
+    const pfNorm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    function pfFechaIso(v) {
+      if (v instanceof Date && !isNaN(v)) v = new Date(v.getTime() + 12 * 3600 * 1000);
+      if (v instanceof Date && !isNaN(v)) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+      const s = String(v || '').trim(); let m;
+      if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + '-' + m[2] + '-' + m[3];
+      return '';
+    }
+    function pfMapearColumnas(enc) {
+      const idx = (re, excluir) => enc.findIndex(h => re.test(h) && !(excluir && excluir.test(h)));
+      const ord = (re, kw) => new RegExp('(' + re.source + ').*(' + kw + ')|(' + kw + ').*(' + re.source + ')');
+      const par = (re) => ({
+        nombre: (() => { const i = idx(ord(re, 'nombre|apellid')); return i >= 0 ? i : idx(new RegExp('^(' + re.source + ')$')); })(),
+        telefono: idx(ord(re, 'telef|fono')),
+        celular: idx(ord(re, 'celular|cel\\b|movil')),
+        email: idx(ord(re, 'email|correo|mail'))
+      });
+      return {
+        nombre: idx(/(apellidos?.*nombres?|nombre completo|nom\.? ?comp|alumno|estudiante)/, /(padre|madre|papa|mama|apoderado)/) >= 0 ? idx(/(apellidos?.*nombres?|nombre completo|nom\.? ?comp|alumno|estudiante)/, /(padre|madre|papa|mama|apoderado)/) : idx(/^nombres?$/),
+        codigo: idx(/^(c[oó]digo|cod\.?|codigo alumno)$/), sexo: idx(/(sexo|genero)/), fecha_nac: idx(/nac/), dni: idx(/(dni|documento)/, /(padre|madre|papa|mama|apoderado)/),
+        papa: par(/(padre|papa)/), mama: par(/(madre|mama)/)
+      };
+    }
+    function pfImportar() {
+      auModal('Importar datos de alumnos desde Excel', [{ id: 'archivo', etiqueta: 'Archivo Excel (.xlsx o .xls) exportado de Cubicol', tipo: 'file', ayuda: 'Se unen por el nombre del alumno. Solo se completan datos; nunca se borra nada.' }], 'Leer archivo', async (v) => {
+        if (!v.archivo) return 'Elige el archivo.';
+        if (!window.XLSX) return 'No se pudo cargar el lector de Excel. Revisa tu conexión.';
+        let filas;
+        try {
+          const wb = XLSX.read(await v.archivo.arrayBuffer(), { type: 'array', cellDates: true });
+          const hoja = wb.Sheets[wb.SheetNames[0]]; const m = XLSX.utils.sheet_to_json(hoja, { header: 1, raw: true, defval: '' });
+          let h = m.findIndex(f => f.filter(x => String(x).trim()).length >= 3); if (h < 0) return 'No se encontró la fila de títulos.';
+          const enc = m[h].map(pfNorm), col = pfMapearColumnas(enc);
+          if (col.nombre < 0) return 'No encontré la columna del nombre del alumno. Títulos detectados: ' + m[h].filter(Boolean).join(' | ');
+          const val = (f, i) => i >= 0 ? String(f[i] instanceof Date ? pfFechaIso(f[i]) : f[i]).trim() : '';
+          const pa = (f, p) => ({ nombre: val(f, p.nombre), telefono: val(f, p.telefono), celular: val(f, p.celular), email: val(f, p.email) });
+          filas = m.slice(h + 1).filter(f => val(f, col.nombre)).map(f => ({ nombre: val(f, col.nombre), codigo: val(f, col.codigo), sexo: val(f, col.sexo), fecha_nac: pfFechaIso(f[col.fecha_nac]), dni: val(f, col.dni).replace(/\D/g, ''), papa: pa(f, col.papa), mama: pa(f, col.mama) }));
+          if (!filas.length) return 'El archivo no tiene alumnos.';
+        } catch (e) { return 'No se pudo leer el archivo: ' + e.message; }
+        if (!confirm('Se leyeron ' + filas.length + ' alumnos del archivo (por ejemplo: ' + filas.slice(0, 3).map(f => f.nombre).join('; ') + ').\n¿Importar los datos?')) return null;
+        const r = await fcApi('POST', '/importar', { filas });
+        if (!r.ok) return r.data.error || 'No se pudo importar';
+        alert('Listo: ' + r.data.actualizados + ' alumnos actualizados.' + (r.data.n_sin ? '\n' + r.data.n_sin + ' filas no coincidieron con ningún alumno (por ejemplo: ' + r.data.sin_coincidencia.slice(0, 5).join('; ') + ').' : '') + (r.data.ambiguos.length ? '\nNombres repetidos (no se tocaron): ' + r.data.ambiguos.slice(0, 5).join('; ') : ''));
+        pfCargarAlumnos(); return null;
       });
     }
 
@@ -11598,6 +11993,7 @@ function showSectionPsico(id, el) {
   el.classList.add('active');
   if (id === 'psico-inicio') cargarInicioPsico();
   if (id === 'psico-fichas') iniciarFichasPsico('pf-', false);
+  if (id === 'psico-medico') iniciarFichasPsico('pmd-', false);
   if (id === 'psico-docfichas') cargarDocFichasPsico();
   if (id === 'psico-resultados') cargarResultadosPsico();
   if (id === 'psico-reportes') inicializarReportePsico();
