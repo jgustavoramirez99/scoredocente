@@ -521,6 +521,9 @@
       font-family: inherit;
     }
     .tb-btn:hover { background: #eef1f8; }
+    .tb-resumen { height: 38px; padding: 0 14px; margin-left: 6px; border-radius: 10px; border: 1px solid #d6dcee; background: #fff; color: #34457a; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .tb-resumen:hover { background: #eef1f8; }
+    @media (max-width: 700px) { .tb-resumen span { display: none; } .tb-resumen { padding: 0 10px; } }
     .tb-sp { flex: 1; }
     .tb-chip {
       border: 1px solid #c5cce0;
@@ -3337,6 +3340,7 @@
   <div id="app-topbar">
     <div class="tb-brand"><img class="tb-logo" src="/Cervantes1.png" alt="Cervantes School"></div>
     <button class="tb-btn" id="tb-toggle" onclick="alternarSidebar()" aria-label="Mostrar u ocultar el menu">&#9776;</button>
+    <button type="button" class="tb-resumen" id="tb-resumen" style="display:none" onclick="showSection('resumen')" aria-label="Resumen">📊 <span>Resumen</span></button>
     <div class="tb-sp"></div>
     <div class="tb-aula" id="tb-aula-wrap" style="display:none"><button type="button" class="tb-aula-btn" id="tb-aula" aria-label="Aula virtual y cursos"><span style="font-size:20px">📚</span><span class="tb-aula-txt"><b>Aula virtual</b><small>Cursos</small></span><span>⇅</span></button></div>
     <div class="tb-chip" id="tb-anio"></div>
@@ -3390,8 +3394,6 @@
         <div class="role-tag">Panel Director</div>
       </div>
       <div class="modulo-sel" id="modulo-sel"></div>
-      <div class="nav-section">Principal</div>
-      <div class="nav-item active" onclick="showSection('resumen', this)">📊 Resumen</div>
 
       <div class="nav-modulo" data-modulo="intranet">
         <div class="nav-section">Intranet</div>
@@ -8759,6 +8761,7 @@
     function aplicarPermisosIntranet() {
       document.querySelectorAll('#director-page .intra-gestion').forEach(e => { e.style.display = intraGestion() ? '' : 'none'; });
       const w = document.getElementById('tb-aula-wrap'); if (w && usuario) w.style.display = ['director', 'directora', 'coordinador_general'].includes(usuario.rol) ? '' : 'none';
+      const rs = document.getElementById('tb-resumen'); if (rs) rs.style.display = usuario && ['director', 'directora', 'coordinador_general'].includes(usuario.rol) ? '' : 'none';
     }
     async function intraApi(metodo, ruta, cuerpo) {
       try {
@@ -9851,6 +9854,7 @@
     }
 
     function showSection(id, el) {
+      if (!el) el = document.createElement('div'); // p. ej. el botón Resumen de la barra superior
       document.querySelectorAll('#director-page .section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('#director-page .nav-item').forEach(n => n.classList.remove('active'));
       document.querySelectorAll('#director-page .nav-group').forEach(g => g.classList.remove('has-active'));
