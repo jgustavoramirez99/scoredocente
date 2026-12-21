@@ -548,18 +548,18 @@
     .cn-ib:disabled { opacity: .4; cursor: default; } .cn-sucio { background: #fff3b0; border-color: #d9a400; }
     .cn-msg { margin-left: 8px; font-weight: 600; font-size: 13px; }
     .cn-aviso { background: #fff4d6; border: 1px solid #e6c46a; color: #6b4e00; padding: 7px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
-    .cn-grid { overflow: auto; max-height: 60vh; border: 1px solid #c3d4ee; border-radius: 4px; background: #fff; }
+    .cn-grid { overflow: auto; max-height: calc(100vh - 330px); min-height: 220px; border: 1px solid #c3d4ee; border-radius: 4px; background: #fff; }
     .cn-vacio { padding: 28px; text-align: center; color: var(--text2, #667); }
     .cn-t { border-collapse: collapse; font-size: 13px; color: #111; }
     .cn-t th, .cn-t td { border: 1px solid #d6dbe6; padding: 0; text-align: center; height: 26px; }
     .cn-t thead th { background: #f4f6fb; position: sticky; top: 0; z-index: 2; text-transform: none; font-weight: 600; letter-spacing: 0; color: #222; padding: 2px 6px; }
     .cn-t thead tr:nth-child(2) th { top: 26px; }
-    .cn-t th.cn-gh { background: #efe6a6; } .cn-t th.cn-ch { background: #fff; min-width: 42px; } .cn-t th.cn-py { background: #efe6a6; }
-    .cn-t td.cn-n { width: 34px; background: #f4f6fb; } .cn-t td.cn-nom { text-align: left; padding: 0 8px; white-space: nowrap; min-width: 220px; cursor: pointer; background: #fff; position: sticky; left: 34px; z-index: 1; }
+    .cn-t th.cn-gh { background: #efe6a6; } .cn-t th.cn-ch { background: #fff; min-width: 31px; padding: 2px 2px; } .cn-t th.cn-py { background: #efe6a6; }
+    .cn-t td.cn-n { width: 34px; background: #f4f6fb; } .cn-t td.cn-nom { text-align: left; padding: 0 8px; white-space: nowrap; min-width: 160px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; cursor: pointer; background: #fff; position: sticky; left: 34px; z-index: 1; }
     .cn-t th.cn-n { position: sticky; left: 0; z-index: 3; } .cn-t th.cn-nom { position: sticky; left: 34px; z-index: 3; } .cn-t td.cn-n { position: sticky; left: 0; z-index: 1; }
-    .cn-t td.cn-pg { width: 48px; background: #f4f6fb; font-weight: 700; } .cn-t td.cn-py { background: #f2e8a6; font-weight: 700; min-width: 42px; }
-    .cn-t td.cn-c { background: #e3f6fc; min-width: 42px; }
-    .cn-in { width: 100%; height: 100%; min-width: 40px; box-sizing: border-box; border: none; background: transparent; text-align: center; font-weight: 700; font-size: 13.5px; padding: 3px 0; text-transform: uppercase; outline: none; }
+    .cn-t td.cn-pg { width: 48px; background: #f4f6fb; font-weight: 700; } .cn-t td.cn-py { background: #f2e8a6; font-weight: 700; min-width: 31px; }
+    .cn-t td.cn-c { background: #e3f6fc; min-width: 31px; }
+    .cn-in { width: 100%; height: 100%; min-width: 29px; box-sizing: border-box; border: none; background: transparent; text-align: center; font-weight: 700; font-size: 13.5px; padding: 3px 0; text-transform: uppercase; outline: none; }
     .cn-in:focus { background: #fff; box-shadow: inset 0 0 0 2px #2f6fd0; }
     .cn-c-azul { color: #0a2fd6; } .cn-c-rojo { color: #d41212; } .cn-in:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
     .cn-t tr.cn-ret td.cn-nom { color: #888; text-decoration: line-through; }
