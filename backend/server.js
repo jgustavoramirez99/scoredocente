@@ -55,6 +55,7 @@ app.use('/api/psico-fichas', require('./routes/psico_fichas'));
 app.use('/api/comunicados', require('./routes/comunicados'));
 app.use('/api/ficha-alumno', require('./routes/fichas_alumno'));
 app.use('/api/tesoreria', require('./routes/tesoreria'));
+app.use('/api/mantenimiento', require('./routes/mantenimiento'));
 const examenesRouter = require('./routes/examenes');
 const tutoresRouter = require('./routes/tutores');
 app.use('/api/examenes', examenesRouter);

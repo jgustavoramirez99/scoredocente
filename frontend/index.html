@@ -2720,6 +2720,32 @@
     .ts-tabs-c { padding: 0 0 12px; } .ts-tabs-c .pf-tabs { padding: 0 12px; } .ts-panel { padding: 12px 16px 0; }
     .ts-tabla tr.ts-sel td, .fc-tabla tr.ts-sel td { background: #4a8bd0 !important; color: #fff !important; }
     .ts-btns select, .ts-btns input { padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13.5px; }
+    .mn-wrap { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 14px; align-items: start; }
+    .mn-izq, .mn-der { padding: 12px; }
+    .mn-filtros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .mn-radios { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0; font-size: 13.5px; }
+    .mn-total { margin: 4px 0 8px; font-size: 14px; }
+    .mn-busca { display: grid; grid-template-columns: 1fr 2fr; gap: 6px; margin: 8px 0; }
+    .mn-busca input, .mn-card input, .mn-card select, .mn-filtros select { width: 100%; padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13.5px; box-sizing: border-box; }
+    .mn-card input[readonly] { opacity: .75; }
+    .mn-lista { max-height: 460px; overflow: auto; }
+    .mn-cab { font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .mn-bot { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mn-bot .intra-btn { color: #fff; border: none; }
+    .mn-bot .azul { background: #2f6fd0; } .mn-bot .verde { background: #1e8a4c; } .mn-bot .rojo { background: #c0392b; } .mn-bot .amarillo { background: #d9a400; color: #222; }
+    .mn-tit { font-weight: 700; font-size: 13px; letter-spacing: .5px; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--border2); }
+    .mn-datos { display: grid; grid-template-columns: 150px 1fr; gap: 14px; }
+    .mn-foto { position: relative; width: 140px; height: 170px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; }
+    .mn-foto img { width: 100%; height: 100%; object-fit: cover; }
+    .mn-foto-b { position: absolute; bottom: 4px; left: 4px; display: flex; gap: 4px; }
+    .mn-fbtn { border: none; border-radius: 6px; padding: 4px 8px; cursor: pointer; background: #2f6fd0; color: #fff; } .mn-fbtn.rojo { background: #c0392b; }
+    .mn-campos { display: grid; gap: 8px; }
+    .mn-f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mn-aca, .mn-lab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mn-lab .mn-f2 { grid-template-columns: 84px 1fr; } .mn-lab .ts-f { grid-template-columns: auto 1fr; }
+    .mn-checks { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .mn-chk { display: flex; align-items: center; gap: 4px; font-size: 13.5px; } .mn-chk input { width: auto; }
+    .mn-tabs .pf-tab { white-space: nowrap; } .mn-tabs { overflow-x: auto; }
+    @media (max-width: 900px) { .mn-wrap { grid-template-columns: 1fr; } .mn-datos { grid-template-columns: 1fr; } .mn-aca, .mn-lab { grid-template-columns: 1fr 1fr; } }
     .ts-checks .intra-btn { padding: 12px 14px; font-size: 14px; }
     .ts-est { padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; } .ts-est.ok { background: #d5f2e1; color: #17703e; } .ts-est.mal { background: #fbd9d7; color: #b42318; } .ts-est.med { background: #fdecc8; color: #8a5a00; }
     @media (max-width: 1000px) { .ts-form-g { grid-template-columns: 1fr; } .ts-f { grid-template-columns: 1fr; } .ts-f > span { text-align: left; } }
@@ -3432,6 +3458,8 @@
           <div class="nav-item" id="nav-tes-cons" onclick="showSection('tes-cons', this)">🔎 Consultar comprobantes</div>
           <div class="nav-item" id="nav-tes-envio" onclick="showSection('tes-envio', this)">✉️ Envío de comprobantes</div>
           <div class="nav-item" id="nav-tes-adj" onclick="showSection('tes-adj', this)">📎 Adjuntos recibidos</div>
+          <div class="nav-item" id="nav-tes-man-alumnos" onclick="showSection('tes-man-alumnos', this)">🧒 Mant. Alumnos</div>
+          <div class="nav-item" id="nav-tes-man-personal" onclick="showSection('tes-man-personal', this)">👥 Mant. Personal</div>
       </div>
 
       <div class="nav-modulo" data-modulo="seguridad">
@@ -4034,6 +4062,8 @@
       <div class="section" id="section-tes-cons"></div>
       <div class="section" id="section-tes-envio"></div>
       <div class="section" id="section-tes-adj"></div>
+      <div class="section" id="section-tes-man-alumnos"></div>
+      <div class="section" id="section-tes-man-personal"></div>
 
       <div class="section" id="section-actividad">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
@@ -8560,6 +8590,7 @@
     if (navPsF && !['director', 'directora'].includes(usuario.rol)) navPsF.style.display = 'none';
     const navTes = document.getElementById('nav-tes-pagos');
     if (!['director', 'directora'].includes(usuario.rol)) ['pagos','egresos','banco','nc','nd','cons','envio','adj'].forEach(k => { const n = document.getElementById('nav-tes-' + k); if (n) n.style.display = 'none'; });
+    if (usuario.rol !== 'director') { const n = document.getElementById('nav-tes-man-personal'); if (n) n.style.display = 'none'; }
     const navMed = document.getElementById('nav-med-dir');
     if (navMed && !['director', 'directora'].includes(usuario.rol)) navMed.style.display = 'none';
     iniciarSelectorModulos();
@@ -9854,6 +9885,8 @@
       if (id === 'tes-cons') iniciarTzCons();
       if (id === 'tes-envio') iniciarTzEnvio();
       if (id === 'tes-adj') iniciarTzAdj();
+      if (id === 'tes-man-alumnos') iniciarMnAlumnos();
+      if (id === 'tes-man-personal') iniciarMnPersonal();
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
@@ -12296,6 +12329,190 @@ async function eliminarEvaluacionTutor(id) {
         });
       });
     }
+    // ── Tesorería · Mantenimiento de Alumnos y Personal (estilo Cubicol) ──
+    const MN = { al: { todos: [], sel: null, salones: [], puede: false }, pe: { todos: [], sel: null, opc: null } };
+    async function mnApi(m, r, b) {
+      try { const res = await fetch('/api/mantenimiento' + r, { method: m, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: b !== undefined ? JSON.stringify(b) : undefined }); return { ok: res.ok, data: await res.json().catch(() => ({})) }; }
+      catch (e) { return { ok: false, data: { error: 'Error de conexión' } }; }
+    }
+    const $mn = (id) => document.getElementById('mn-' + id);
+    function mnInp(id, tipo, ph) { const i = document.createElement('input'); i.id = 'mn-' + id; i.type = tipo || 'text'; if (ph) i.placeholder = ph; if (!tipo || tipo === 'text') i.maxLength = 150; return i; }
+    function mnSel(id, opc, vacio) { const s = document.createElement('select'); s.id = 'mn-' + id; tzLlenar(s, (vacio ? [['', vacio]] : []).concat(opc)); return s; }
+    function mnChk(id, etq) { const l = te('label', 'mn-chk'); const c = document.createElement('input'); c.type = 'checkbox'; c.id = 'mn-' + id; l.appendChild(c); l.appendChild(document.createTextNode(' ' + etq)); return l; }
+    const mnTit = (t) => te('div', 'mn-tit', t);
+    const mnEdad = (f) => { if (!f) return ''; const d = new Date(f + 'T00:00:00'), h = new Date(); if (isNaN(d)) return ''; let e = h.getFullYear() - d.getFullYear(); if (h.getMonth() < d.getMonth() || (h.getMonth() === d.getMonth() && h.getDate() < d.getDate())) e--; return e >= 0 ? e + ' años' : ''; };
+    function mnMsg(p, txt, error) { const m = $mn(p + '-msg'); if (!m) return; m.textContent = txt || ''; m.style.color = error ? '#c0392b' : '#1e8a4c'; m.style.fontWeight = '600'; }
+    // Lista con fila seleccionable
+    function mnLista(cont, cols, filas, ids, sel, alElegir) {
+      cont.textContent = ''; const w = fcTabla(cols, filas); cont.appendChild(w); const trs = w.querySelectorAll('tbody tr');
+      trs.forEach((tr, i) => { if (i >= ids.length) return; if (ids[i] === sel) tr.classList.add('ts-sel'); tr.style.cursor = 'pointer'; tr.onclick = () => { trs.forEach(x => x.classList.remove('ts-sel')); tr.classList.add('ts-sel'); alElegir(ids[i]); }; });
+    }
+    function mnFoto(p, id) {
+      const caja = te('div', 'mn-foto'); const img = document.createElement('img'); img.id = 'mn-' + p + '-foto'; img.src = PF_SILUETA; img.alt = 'Foto'; caja.appendChild(img);
+      const b = te('div', 'mn-foto-b'); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png'; fi.style.display = 'none'; fi.id = 'mn-' + p + '-fotoarch';
+      fi.onchange = async () => { const f = fi.files[0]; fi.value = ''; if (!f) return; if (!MN[p].sel) { mnMsg(p, 'Guarda primero el registro para poner la foto', true); return; } const r = await pfReducirFoto(f); if (r.error) { mnMsg(p, r.error, true); return; } await mnFotoGuardar(p, r.foto); };
+      const c = te('button', 'mn-fbtn', '📷'); c.type = 'button'; c.id = 'mn-' + p + '-fcam'; c.onclick = () => fi.click(); const x = te('button', 'mn-fbtn rojo', '🗑'); x.type = 'button'; x.id = 'mn-' + p + '-fdel'; x.onclick = () => { if (MN[p].sel && confirm('¿Quitar la foto?')) mnFotoGuardar(p, null); };
+      b.appendChild(c); b.appendChild(x); caja.appendChild(b); caja.appendChild(fi); return caja;
+    }
+    async function mnFotoGuardar(p, foto) {
+      const url = p === 'al' ? '/api/ficha-alumno/alumnos/' + MN.al.sel + '/foto' : '/api/mantenimiento/personal/' + MN.pe.sel + '/foto';
+      try { const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ foto }) }); const d = await r.json().catch(() => ({})); if (!r.ok) { mnMsg(p, d.error || 'No se pudo guardar la foto', true); return; } $mn(p + '-foto').src = foto || PF_SILUETA; mnMsg(p, foto ? 'Foto guardada.' : 'Foto quitada.'); } catch (e) { mnMsg(p, 'Error de conexión', true); }
+    }
+    function mnPestanas(activa, lista) { const t = te('div', 'pf-tabs mn-tabs'); lista.forEach((n, i) => { const b = te('button', 'pf-tab' + (i === 0 ? ' act' : ''), n); b.type = 'button'; if (i) { b.disabled = true; b.title = 'Pendiente de armar'; b.style.opacity = '.55'; } t.appendChild(b); }); return t; }
+    function mnBotones(p, fn) {
+      const b = te('div', 'mn-bot'); [['⊕ Agregar', 'azul', fn.nuevo, 'nuevo'], ['💾 Guardar', 'verde', fn.guardar, 'guardar'], [p === 'al' ? '🗑 Retirar' : '🗑 Inactivar', 'rojo', fn.quitar, 'quitar'], ['📄 Ficha', 'amarillo', fn.ficha, 'ficha']].forEach(([t, c, f, id]) => { const x = fcBtn(t, c, f); x.id = 'mn-' + p + '-b-' + id; b.appendChild(x); }); return b;
+    }
+    // ───────── Mantenimiento de alumnos ─────────
+    async function iniciarMnAlumnos() {
+      tzSeccion('man-alumnos', '🧒 MANTENIMIENTO DE ALUMNOS', (sec) => {
+        const w = te('div', 'mn-wrap'), izq = tzCard('mn-izq'), der = tzCard('mn-der');
+        const fl = te('div', 'mn-filtros'); fl.appendChild(tzCampo('Nivel', mnSel('al-fn', [], '-Seleccione-'))); fl.appendChild(tzCampo('Grado', mnSel('al-fg', [], '-Seleccione-'))); fl.appendChild(tzCampo('Sección', mnSel('al-fs', [], '-Seleccione-')));
+        ['al-fn', 'al-fg', 'al-fs'].forEach(i => { fl.querySelector('#mn-' + i).onchange = () => { if (i === 'al-fn') { mnAlOpcFiltro('g'); } if (i !== 'al-fs') mnAlOpcFiltro(i === 'al-fn' ? 'g' : 's'); mnAlPintar(); }; });
+        izq.appendChild(fl);
+        const rd = te('div', 'mn-radios'); [['activos', 'Activos'], ['retirados', 'Retirados'], ['todos', 'Todos']].forEach(([v, t], i) => { const l = te('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = 'mn-al-estado'; r.value = v; r.checked = i === 0; r.onchange = mnAlCargar; l.appendChild(r); l.appendChild(document.createTextNode(' ' + t)); rd.appendChild(l); }); izq.appendChild(rd);
+        const tot = te('div', 'mn-total'); tot.appendChild(te('b', '', 'Total Alumnos: ')); const tv = te('span', '', '0'); tv.id = 'mn-al-total'; tot.appendChild(tv); izq.appendChild(tot);
+        const bq = te('div', 'mn-busca'); const q1 = mnInp('al-qc', 'text', 'Código'), q2 = mnInp('al-qn', 'text', 'Nombre'); q1.oninput = q2.oninput = mnAlPintar; bq.appendChild(q1); bq.appendChild(q2); izq.appendChild(bq);
+        const li = te('div', 'mn-lista'); li.id = 'mn-al-lista'; izq.appendChild(li);
+        const cab = te('div', 'mn-cab'); cab.id = 'mn-al-cab'; cab.textContent = 'Alumno nuevo'; der.appendChild(cab);
+        der.appendChild(mnBotones('al', { nuevo: mnAlNuevo, guardar: mnAlGuardar, quitar: mnAlRetirar, ficha: mnAlFicha }));
+        const card = te('div', 'mn-card'); card.appendChild(mnPestanas(0, ['Datos Principales', 'Datos Adicionales', 'Otros Datos', 'Datos Usuario', 'Movilidad', 'Legajo']));
+        card.appendChild(mnTit('DATOS PERSONALES')); const g = te('div', 'mn-datos'); g.appendChild(mnFoto('al'));
+        const c = te('div', 'mn-campos'); const cd = mnInp('al-codigo'); cd.readOnly = true; cd.placeholder = '(automático)';
+        const fila1 = te('div', 'mn-f2'); fila1.appendChild(tzCampo('Código', cd)); fila1.appendChild(tzCampo('Sexo', mnSel('al-sexo', ['Femenino', 'Masculino'], '-Seleccione-'))); c.appendChild(fila1);
+        c.appendChild(tzCampo('Ap. Paterno', mnInp('al-pat'))); c.appendChild(tzCampo('Ap. Materno', mnInp('al-mat'))); c.appendChild(tzCampo('Nombres', mnInp('al-nom')));
+        const f2 = te('div', 'mn-f2'); const fn = mnInp('al-fnac', 'date'); fn.onchange = () => { $mn('al-edad').value = mnEdad(fn.value); }; const ed = mnInp('al-edad'); ed.readOnly = true; f2.appendChild(tzCampo('Fecha Nac.', fn)); f2.appendChild(tzCampo('Edad', ed)); c.appendChild(f2);
+        const f3 = te('div', 'mn-f2'); f3.appendChild(tzCampo('Documento', mnSel('al-doc', ['DNI', 'Carné de extranjería', 'Pasaporte', 'Otro']))); f3.appendChild(tzCampo('Número', mnInp('al-dni'))); c.appendChild(f3);
+        const fa = mnInp('al-familia'); fa.readOnly = true; c.appendChild(tzCampo('Familia', fa)); c.appendChild(tzCampo('Correo Institucional', mnInp('al-correo', 'email')));
+        g.appendChild(c); card.appendChild(g);
+        card.appendChild(mnTit('DATOS ACADÉMICOS')); const ac = te('div', 'mn-aca'); const mt = mnInp('al-matric'); mt.readOnly = true;
+        ac.appendChild(tzCampo('Matriculado', mt)); ac.appendChild(tzCampo('Estado', mnSel('al-estado', ['Activo', 'Retirado']))); ac.appendChild(tzCampo('Año Ingreso', mnInp('al-anio', 'number')));
+        ac.appendChild(tzCampo('Nivel', mnSel('al-nivel', [], '-Seleccione-'))); ac.appendChild(tzCampo('Grado', mnSel('al-grado', [], '-Seleccione-'))); ac.appendChild(tzCampo('Sección', mnSel('al-seccion', [], '-Seleccione-')));
+        ['al-nivel', 'al-grado'].forEach(i => { ac.querySelector('#mn-' + i).onchange = () => mnAlOpcForm(i === 'al-nivel' ? 'g' : 's'); }); card.appendChild(ac);
+        card.appendChild(mnTit('MODALIDAD DE MATRÍCULA')); card.appendChild(tzCampo('Modalidad', mnSel('al-modal', ['Presencial', 'Virtual', 'Semipresencial'])));
+        card.appendChild(te('div', 'ts-msg')); card.lastChild.id = 'mn-al-msg'; der.appendChild(card); w.appendChild(izq); w.appendChild(der); sec.appendChild(w);
+      });
+      const c = await tzConfig(); MN.al.puede = !!(c && c.puede_escribir);
+      const s = await mnApi('GET', '/salones'); if (!s.ok) { mnMsg('al', s.data.error || 'No se pudo cargar', true); return; } MN.al.salones = s.data;
+      tzLlenar($mn('al-fn'), [['', '-Seleccione-']].concat(['I', 'P', 'S'].filter(n => s.data.some(x => x.n === n)).map(n => [n, { I: 'Inicial', P: 'Primaria', S: 'Secundaria' }[n]]))); tzLlenar($mn('al-nivel'), [['', '-Seleccione-']].concat(['Inicial', 'Primaria', 'Secundaria'].filter(n => s.data.some(x => x.nivel === n))));
+      mnAlOpcFiltro('g'); mnAlOpcForm('g');
+      ['al-b-nuevo', 'al-b-guardar', 'al-b-quitar', 'al-fcam', 'al-fdel'].forEach(i => { $mn(i).style.display = MN.al.puede ? '' : 'none'; });
+      await mnAlCargar(); if (!MN.al.sel) mnAlNuevo();
+    }
+    function mnAlOpcFiltro(nivelDe) {
+      const n = $mn('al-fn').value, g = $mn('al-fg').value; const sal = MN.al.salones;
+      if (nivelDe === 'g') { tzLlenar($mn('al-fg'), [['', '-Seleccione-']].concat(Array.from(new Set(sal.filter(x => !n || x.n === n).map(x => x.g))).sort((a, b) => a - b).map(x => [x, x]))); }
+      tzLlenar($mn('al-fs'), [['', '-Seleccione-']].concat(Array.from(new Set(sal.filter(x => (!n || x.n === n) && (!$mn('al-fg').value || String(x.g) === $mn('al-fg').value)).map(x => x.s))).sort().map(x => [x, x])));
+    }
+    function mnAlOpcForm(que, valores) {
+      const sal = MN.al.salones, niv = $mn('al-nivel').value;
+      if (que === 'g') tzLlenar($mn('al-grado'), [['', '-Seleccione-']].concat(Array.from(new Set(sal.filter(x => x.nivel === niv).map(x => x.g))).sort((a, b) => a - b).map(x => [x, x])));
+      tzLlenar($mn('al-seccion'), [['', '-Seleccione-']].concat(Array.from(new Set(sal.filter(x => x.nivel === niv && String(x.g) === $mn('al-grado').value).map(x => x.s))).sort().map(x => [x, x])));
+    }
+    const mnAlSalonId = () => { const s = MN.al.salones.find(x => x.nivel === $mn('al-nivel').value && String(x.g) === $mn('al-grado').value && x.s === $mn('al-seccion').value); return s ? s.id : null; };
+    async function mnAlCargar() {
+      const est = document.querySelector('input[name=mn-al-estado]:checked').value, r = await mnApi('GET', '/alumnos?estado=' + est);
+      if (!r.ok) { mnMsg('al', r.data.error || 'No se pudo cargar', true); return; } MN.al.todos = r.data.filas; mnAlPintar();
+    }
+    function mnAlPintar() {
+      const n = $mn('al-fn').value, g = $mn('al-fg').value, s = $mn('al-fs').value, qc = $mn('al-qc').value.toLowerCase(), qn = $mn('al-qn').value.toLowerCase();
+      const fs = MN.al.todos.filter(a => (!n || a.n === n) && (!g || String(a.g) === g) && (!s || a.s === s) && (!qc || a.codigo.toLowerCase().includes(qc)) && (!qn || a.nombre.toLowerCase().includes(qn)));
+      $mn('al-total').textContent = fs.length;
+      mnLista($mn('al-lista'), ['Código', 'Nombre Completo', 'N', 'G', 'S'], fs.map(a => [a.codigo, a.nombre, a.n, a.g, a.s]), fs.map(a => a.id), MN.al.sel, mnAlFicha1);
+    }
+    async function mnAlFicha1(id) {
+      const r = await mnApi('GET', '/alumnos/' + id); if (!r.ok) { mnMsg('al', r.data.error || 'No se pudo cargar', true); return; } const a = r.data; MN.al.sel = id; mnMsg('al', '');
+      $mn('al-cab').textContent = [a.ap_paterno, a.ap_materno, a.nombres].filter(Boolean).join(' ').toUpperCase(); $mn('al-codigo').value = a.codigo; $mn('al-sexo').value = a.sexo; $mn('al-pat').value = a.ap_paterno; $mn('al-mat').value = a.ap_materno; $mn('al-nom').value = a.nombres;
+      $mn('al-fnac').value = a.fecha_nac; $mn('al-edad').value = a.fecha_nac ? mnEdad(a.fecha_nac) : ''; $mn('al-doc').value = a.doc_tipo; $mn('al-dni').value = a.dni; $mn('al-familia').value = a.familia; $mn('al-correo').value = a.correo_inst; $mn('al-matric').value = a.matriculado; $mn('al-estado').value = a.activo ? 'Activo' : 'Retirado'; $mn('al-anio').value = a.anio_ingreso;
+      $mn('al-nivel').value = a.nivel; mnAlOpcForm('g'); $mn('al-grado').value = a.grado; mnAlOpcForm('s'); $mn('al-seccion').value = a.seccion; $mn('al-modal').value = a.modalidad; $mn('al-foto').src = a.foto || PF_SILUETA; mnAlPintar();
+    }
+    function mnAlNuevo() {
+      MN.al.sel = null; $mn('al-cab').textContent = 'Alumno nuevo'; ['al-codigo', 'al-pat', 'al-mat', 'al-nom', 'al-fnac', 'al-edad', 'al-dni', 'al-familia', 'al-correo', 'al-matric'].forEach(i => { $mn(i).value = ''; }); $mn('al-sexo').value = ''; $mn('al-doc').value = 'DNI'; $mn('al-estado').value = 'Activo'; $mn('al-anio').value = new Date().getFullYear(); $mn('al-nivel').value = ''; mnAlOpcForm('g'); $mn('al-modal').value = 'Presencial'; $mn('al-foto').src = PF_SILUETA; mnMsg('al', ''); mnAlPintar();
+    }
+    function mnAlCuerpo() { return { ap_paterno: $mn('al-pat').value, ap_materno: $mn('al-mat').value, nombres: $mn('al-nom').value, sexo: $mn('al-sexo').value, fecha_nac: $mn('al-fnac').value, doc_tipo: $mn('al-doc').value, dni: $mn('al-dni').value, correo_inst: $mn('al-correo').value, anio_ingreso: $mn('al-anio').value, modalidad: $mn('al-modal').value, salon_id: mnAlSalonId(), activo: $mn('al-estado').value === 'Activo' }; }
+    async function mnAlGuardar() {
+      const nuevo = !MN.al.sel, r = await mnApi(nuevo ? 'POST' : 'PUT', '/alumnos' + (nuevo ? '' : '/' + MN.al.sel), mnAlCuerpo()); if (!r.ok) { mnMsg('al', r.data.error || 'No se pudo guardar', true); return; }
+      const msg = nuevo ? 'Alumno agregado con el código ' + r.data.codigo + '.' : 'Cambios guardados.'; const id = nuevo ? r.data.id : MN.al.sel; await mnAlCargar(); await mnAlFicha1(id); mnMsg('al', msg);
+    }
+    async function mnAlRetirar() {
+      if (!MN.al.sel) { mnMsg('al', 'Elige un alumno de la lista', true); return; } if (!confirm('¿Retirar a este alumno? No se borra: conserva sus notas, pagos y fichas.')) return;
+      const r = await mnApi('DELETE', '/alumnos/' + MN.al.sel); if (!r.ok) { mnMsg('al', r.data.error || 'No se pudo retirar', true); return; } await mnAlCargar(); await mnAlFicha1(MN.al.sel); mnMsg('al', 'Alumno retirado.');
+    }
+    function mnAlFicha() {
+      if (!MN.al.sel) { mnMsg('al', 'Elige un alumno de la lista', true); return; }
+      tzPdf('Ficha del alumno ' + $mn('al-codigo').value, [$mn('al-cab').textContent], ['Dato', 'Valor'], [['Sexo', $mn('al-sexo').value], ['Fecha de nacimiento', tsFechaCorta($mn('al-fnac').value) + ' (' + $mn('al-edad').value + ')'], [$mn('al-doc').value, $mn('al-dni').value], ['Correo institucional', $mn('al-correo').value], ['Estado', $mn('al-estado').value], ['Nivel / Grado / Sección', $mn('al-nivel').value + ' / ' + $mn('al-grado').value + ' / ' + $mn('al-seccion').value], ['Año de ingreso', $mn('al-anio').value], ['Modalidad', $mn('al-modal').value]], [], 'Ficha_' + $mn('al-codigo').value + '.pdf');
+    }
+    // ───────── Mantenimiento de personal (solo Gerente) ─────────
+    const MN_PE_BOOL = ['docente', 'coordinador', 'asesor', 'encargado', 'asis_libre', 'asis_marca'];
+    async function iniciarMnPersonal() {
+      const op0 = await mnApi('GET', '/personal/opciones'); if (!op0.ok) { const s = document.getElementById('section-tes-man-personal'); if (!s.dataset.built) { s.textContent = ''; s.appendChild(te('div', 'ts-bar', '👥 MANTENIMIENTO DE EMPLEADOS')); s.appendChild(te('div', 'ts-msg', op0.data.error || 'Sin permiso')); } return; }
+      MN.pe.opc = op0.data; const O = MN.pe.opc;
+      tzSeccion('man-personal', '👥 MANTENIMIENTO DE EMPLEADOS', (sec) => {
+        const w = te('div', 'mn-wrap'), izq = tzCard('mn-izq'), der = tzCard('mn-der');
+        const rd = te('div', 'mn-radios'); [['activos', 'Activos'], ['inactivos', 'Inactivos'], ['todos', 'Todos']].forEach(([v, t], i) => { const l = te('label'); const r = document.createElement('input'); r.type = 'radio'; r.name = 'mn-pe-estado'; r.value = v; r.checked = i === 0; r.onchange = mnPeCargar; l.appendChild(r); l.appendChild(document.createTextNode(' ' + t)); rd.appendChild(l); }); izq.appendChild(rd);
+        const tot = te('div', 'mn-total'); tot.appendChild(te('b', '', 'Total Empleados: ')); const tv = te('span', '', '0'); tv.id = 'mn-pe-total'; tot.appendChild(tv); izq.appendChild(tot);
+        const imp = fcBtn('⬇ Traer docentes de las fichas', 'sec chico', mnPeImportar); imp.id = 'mn-pe-importar'; izq.appendChild(imp);
+        const bq = te('div', 'mn-busca'); const q1 = mnInp('pe-qc', 'text', 'Código'), q2 = mnInp('pe-qn', 'text', 'Nombre'); q1.oninput = q2.oninput = mnPePintar; bq.appendChild(q1); bq.appendChild(q2); izq.appendChild(bq);
+        const li = te('div', 'mn-lista'); li.id = 'mn-pe-lista'; izq.appendChild(li);
+        const cab = te('div', 'mn-cab', 'Empleado nuevo'); cab.id = 'mn-pe-cab'; der.appendChild(cab);
+        der.appendChild(mnBotones('pe', { nuevo: mnPeNuevo, guardar: mnPeGuardar, quitar: mnPeQuitar, ficha: mnPeFicha }));
+        const card = te('div', 'mn-card'); card.appendChild(mnPestanas(0, ['Datos Principales', 'Datos Adicionales', 'Datos familiares', 'Firma', 'Datos Usuario']));
+        card.appendChild(mnTit('DATOS PRINCIPALES')); const g = te('div', 'mn-datos'); g.appendChild(mnFoto('pe')); const c = te('div', 'mn-campos');
+        const cd = mnInp('pe-codigo'); cd.readOnly = true; cd.placeholder = '(automático)';
+        const f1 = te('div', 'mn-f2'); f1.appendChild(tzCampo('Código', cd)); f1.appendChild(tzCampo('Estado', mnSel('pe-estado', ['Activo', 'Inactivo']))); c.appendChild(f1);
+        const f2 = te('div', 'mn-f2'); f2.appendChild(tzCampo('Sexo', mnSel('pe-sexo', ['Femenino', 'Masculino'], '-Seleccione-'))); const ck = te('div', 'mn-checks'); ck.appendChild(mnChk('pe-docente', 'Docente')); ck.appendChild(mnChk('pe-coordinador', 'Coordinador')); f2.appendChild(ck); c.appendChild(f2);
+        c.appendChild(tzCampo('Ap. Paterno', mnInp('pe-pat'))); c.appendChild(tzCampo('Ap. Materno', mnInp('pe-mat'))); c.appendChild(tzCampo('Nombres', mnInp('pe-nom')));
+        const f3 = te('div', 'mn-f2'); const fn = mnInp('pe-fnac', 'date'); fn.onchange = () => { $mn('pe-edad').value = mnEdad(fn.value); }; const ed = mnInp('pe-edad'); ed.readOnly = true; f3.appendChild(tzCampo('Fecha Nac.', fn)); f3.appendChild(tzCampo('Edad', ed)); c.appendChild(f3);
+        const f4 = te('div', 'mn-f2'); f4.appendChild(tzCampo('Documento', mnSel('pe-doc', O.documentos))); f4.appendChild(tzCampo('Número', mnInp('pe-dni'))); c.appendChild(f4);
+        const f5 = te('div', 'mn-f2'); f5.appendChild(tzCampo('R.U.C.', mnInp('pe-ruc'))); const ck2 = te('div', 'mn-checks'); ck2.appendChild(mnChk('pe-asesor', 'Asesor')); f5.appendChild(ck2); c.appendChild(f5);
+        g.appendChild(c); card.appendChild(g);
+        card.appendChild(mnTit('DATOS LABORALES')); const L = te('div', 'mn-lab');
+        L.appendChild(tzCampo('Fec. Ingreso', mnInp('pe-fing', 'date'))); L.appendChild(tzCampo('Fec. Salida', mnInp('pe-fsal', 'date')));
+        L.appendChild(tzCampo('Teléfono Trab.', mnInp('pe-tel'))); const cel = te('div', 'mn-f2'); const pais = mnSel('pe-cpais', ['+51', '+1', '+34', '+57', '+56', '+54', '+591', '+593']); cel.appendChild(pais); cel.appendChild(mnInp('pe-cel', 'text', 'Celular')); L.appendChild(tzCampo('Celular Trab.', cel));
+        L.appendChild(tzCampo('Área psicológica', mnSel('pe-apsi', O.areas_psico, '-Seleccione-'))); L.appendChild(tzCampo('Área', mnSel('pe-area', O.areas, '-Seleccione-')));
+        L.appendChild(tzCampo('Motivo', mnSel('pe-motivo', O.motivos, '-Seleccione-'))); L.appendChild(tzCampo('Cargo Trab.', mnSel('pe-cargo', O.cargos, '-Seleccione-'))); L.appendChild(tzCampo('Email Trab.', mnInp('pe-email', 'email')));
+        const ck3 = te('div', 'mn-checks'); ck3.appendChild(mnChk('pe-encargado', 'Encargado')); ck3.appendChild(mnChk('pe-asis_libre', 'Asis. Libre')); ck3.appendChild(mnChk('pe-asis_marca', 'Asis. Marca')); L.appendChild(ck3); card.appendChild(L);
+        card.appendChild(mnTit('PERFIL DE SISTEMA')); card.appendChild(tzCampo('Perfil', mnSel('pe-perfil', O.perfiles, '-Seleccione-')));
+        const m = te('div', 'ts-msg'); m.id = 'mn-pe-msg'; card.appendChild(m); der.appendChild(card); w.appendChild(izq); w.appendChild(der); sec.appendChild(w);
+      });
+      await mnPeCargar(); if (!MN.pe.sel) mnPeNuevo();
+    }
+    async function mnPeCargar() {
+      const est = document.querySelector('input[name=mn-pe-estado]:checked').value, r = await mnApi('GET', '/personal?estado=' + est);
+      if (!r.ok) { mnMsg('pe', r.data.error || 'No se pudo cargar', true); return; } MN.pe.todos = r.data.filas; mnPePintar();
+    }
+    function mnPePintar() {
+      const qc = $mn('pe-qc').value.toLowerCase(), qn = $mn('pe-qn').value.toLowerCase();
+      const fs = MN.pe.todos.filter(p => (!qc || p.codigo.toLowerCase().includes(qc)) && (!qn || p.nombre.toLowerCase().includes(qn)));
+      $mn('pe-total').textContent = fs.length; mnLista($mn('pe-lista'), ['Código', 'Nombre Completo'], fs.map(p => [p.codigo, p.nombre]), fs.map(p => p.id), MN.pe.sel, mnPeFicha1);
+    }
+    const MN_PE_CAMPOS = { codigo: 'codigo', estado: 'estado', sexo: 'sexo', pat: 'ap_paterno', mat: 'ap_materno', nom: 'nombres', fnac: 'fecha_nac', doc: 'doc_tipo', dni: 'doc_numero', ruc: 'ruc', fing: 'fec_ingreso', fsal: 'fec_salida', tel: 'tel_trab', cpais: 'cel_pais', cel: 'cel_trab', apsi: 'area_psico', area: 'area', motivo: 'motivo', cargo: 'cargo', email: 'email_trab', perfil: 'perfil' };
+    async function mnPeFicha1(id) {
+      const r = await mnApi('GET', '/personal/' + id); if (!r.ok) { mnMsg('pe', r.data.error || 'No se pudo cargar', true); return; } const p = r.data; MN.pe.sel = id; mnMsg('pe', '');
+      Object.keys(MN_PE_CAMPOS).forEach(k => { $mn('pe-' + k).value = p[MN_PE_CAMPOS[k]] == null ? '' : p[MN_PE_CAMPOS[k]]; }); MN_PE_BOOL.forEach(k => { $mn('pe-' + k).checked = !!p[k]; });
+      $mn('pe-edad').value = p.fecha_nac ? mnEdad(p.fecha_nac) : ''; $mn('pe-cab').textContent = [p.ap_paterno, p.ap_materno, p.nombres].filter(Boolean).join(' ').toUpperCase(); $mn('pe-foto').src = p.foto || PF_SILUETA; mnPePintar();
+    }
+    function mnPeNuevo() {
+      MN.pe.sel = null; $mn('pe-cab').textContent = 'Empleado nuevo'; Object.keys(MN_PE_CAMPOS).forEach(k => { $mn('pe-' + k).value = ''; }); MN_PE_BOOL.forEach(k => { $mn('pe-' + k).checked = false; });
+      $mn('pe-estado').value = 'Activo'; $mn('pe-doc').value = 'DNI'; $mn('pe-cpais').value = '+51'; $mn('pe-edad').value = ''; $mn('pe-foto').src = PF_SILUETA; mnMsg('pe', ''); mnPePintar();
+    }
+    function mnPeCuerpo() { const b = {}; Object.keys(MN_PE_CAMPOS).forEach(k => { if (k !== 'codigo') b[MN_PE_CAMPOS[k]] = $mn('pe-' + k).value; }); MN_PE_BOOL.forEach(k => { b[k] = $mn('pe-' + k).checked; }); return b; }
+    async function mnPeGuardar() {
+      const nuevo = !MN.pe.sel, r = await mnApi(nuevo ? 'POST' : 'PUT', '/personal' + (nuevo ? '' : '/' + MN.pe.sel), mnPeCuerpo()); if (!r.ok) { mnMsg('pe', r.data.error || 'No se pudo guardar', true); return; }
+      const msg = nuevo ? 'Empleado agregado con el código ' + r.data.codigo + '.' : 'Cambios guardados.'; const id = nuevo ? r.data.id : MN.pe.sel; await mnPeCargar(); await mnPeFicha1(id); mnMsg('pe', msg);
+    }
+    async function mnPeQuitar() {
+      if (!MN.pe.sel) { mnMsg('pe', 'Elige un empleado de la lista', true); return; } if (!confirm('¿Pasar a este empleado a Inactivo? No se borra: queda en el historial.')) return;
+      const r = await mnApi('DELETE', '/personal/' + MN.pe.sel); if (!r.ok) { mnMsg('pe', r.data.error || 'No se pudo inactivar', true); return; } await mnPeCargar(); await mnPeFicha1(MN.pe.sel); mnMsg('pe', 'Empleado inactivado.');
+    }
+    async function mnPeImportar() {
+      if (!confirm('Se traerán a la lista los docentes que ya llenaron su ficha (los que ya están, por DNI, no se repiten). ¿Continuar?')) return;
+      const r = await mnApi('POST', '/personal/importar-fichas', {}); if (!r.ok) { mnMsg('pe', r.data.error || 'No se pudo importar', true); return; } mnMsg('pe', 'Importados: ' + r.data.nuevos + ' · Ya estaban: ' + r.data.existentes); await mnPeCargar();
+    }
+    function mnPeFicha() {
+      if (!MN.pe.sel) { mnMsg('pe', 'Elige un empleado de la lista', true); return; }
+      const v = (k) => $mn('pe-' + k).value; tzPdf('Ficha del empleado ' + v('codigo'), [$mn('pe-cab').textContent], ['Dato', 'Valor'], [['Estado', v('estado')], ['Sexo', v('sexo')], [v('doc'), v('dni')], ['R.U.C.', v('ruc')], ['Fecha de nacimiento', tsFechaCorta(v('fnac')) + ' (' + v('edad') + ')'], ['Fecha de ingreso', tsFechaCorta(v('fing'))], ['Fecha de salida', tsFechaCorta(v('fsal'))], ['Área / Cargo', v('area') + ' / ' + v('cargo')], ['Celular', v('cpais') + ' ' + v('cel')], ['Email de trabajo', v('email')], ['Perfil de sistema', v('perfil')]], [], 'Empleado_' + v('codigo') + '.pdf');
+    }
+
     // ── Fichas de alumnos (estilo Cubicol): Psicología y Médico ──
     async function fcApi(metodo, ruta, cuerpo) {
       try {

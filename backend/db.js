@@ -566,6 +566,25 @@ pool.query(`CREATE TABLE IF NOT EXISTS tes_envios (
   id SERIAL PRIMARY KEY, adjunto_id INTEGER NOT NULL, nombre VARCHAR(150), mime VARCHAR(80), datos BYTEA NOT NULL)`))
 .catch(err => console.error('⚠️  No se pudieron verificar las tablas de Tesorería (parte 3):', err.message));
 
+// Mantenimiento (Alumnos y Personal estilo Cubicol)
+pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS ap_paterno VARCHAR(80)')
+.then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS ap_materno VARCHAR(80)'))
+.then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS nombres VARCHAR(120)'))
+.then(() => pool.query("ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS doc_tipo VARCHAR(30)"))
+.then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS correo_inst VARCHAR(120)'))
+.then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS anio_ingreso INTEGER'))
+.then(() => pool.query('ALTER TABLE alumnos ADD COLUMN IF NOT EXISTS modalidad VARCHAR(20)'))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS personal (
+  id SERIAL PRIMARY KEY, codigo VARCHAR(10) UNIQUE, estado VARCHAR(10) NOT NULL DEFAULT 'Activo', sexo VARCHAR(12),
+  docente BOOLEAN NOT NULL DEFAULT false, coordinador BOOLEAN NOT NULL DEFAULT false,
+  ap_paterno VARCHAR(80) NOT NULL, ap_materno VARCHAR(80), nombres VARCHAR(120) NOT NULL, fecha_nac DATE,
+  doc_tipo VARCHAR(30), doc_numero VARCHAR(12), ruc VARCHAR(11), asesor BOOLEAN NOT NULL DEFAULT false,
+  fec_ingreso DATE, fec_salida DATE, motivo VARCHAR(30), tel_trab VARCHAR(20), cel_pais VARCHAR(6) DEFAULT '+51', cel_trab VARCHAR(15),
+  email_trab VARCHAR(120), area VARCHAR(30), cargo VARCHAR(30), area_psico VARCHAR(20),
+  encargado BOOLEAN NOT NULL DEFAULT false, asis_libre BOOLEAN NOT NULL DEFAULT false, asis_marca BOOLEAN NOT NULL DEFAULT false,
+  perfil VARCHAR(40), foto TEXT, creado_por VARCHAR(120), creado_en TIMESTAMP DEFAULT NOW(), actualizado_en TIMESTAMP DEFAULT NOW())`))
+.catch(err => console.error('⚠️  No se pudieron verificar las tablas de Mantenimiento:', err.message));
+
 // Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
 pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
   id SERIAL PRIMARY KEY,
