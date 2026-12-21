@@ -2718,6 +2718,9 @@
     .ts-efec input { width: 110px; padding: 7px 8px; text-align: right; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); margin-left: 6px; }
     .ts-msg { margin-top: 10px; font-size: 13.5px; min-height: 16px; }
     .ts-tabs-c { padding: 0 0 12px; } .ts-tabs-c .pf-tabs { padding: 0 12px; } .ts-panel { padding: 12px 16px 0; }
+    .ts-tabla tr.ts-sel td, .fc-tabla tr.ts-sel td { background: #4a8bd0 !important; color: #fff !important; }
+    .ts-btns select, .ts-btns input { padding: 7px 9px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; color: var(--text); font-size: 13.5px; }
+    .ts-checks .intra-btn { padding: 12px 14px; font-size: 14px; }
     .ts-est { padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; } .ts-est.ok { background: #d5f2e1; color: #17703e; } .ts-est.mal { background: #fbd9d7; color: #b42318; } .ts-est.med { background: #fdecc8; color: #8a5a00; }
     @media (max-width: 1000px) { .ts-form-g { grid-template-columns: 1fr; } .ts-f { grid-template-columns: 1fr; } .ts-f > span { text-align: left; } }
     .pf-ficha { padding: 0; min-width: 0; }
@@ -3422,6 +3425,13 @@
       <div class="nav-modulo" data-modulo="tesoreria">
         <div class="nav-section">Tesorería</div>
           <div class="nav-item" id="nav-tes-pagos" onclick="showSection('tes-pagos', this)">💵 Registro de pagos</div>
+          <div class="nav-item" id="nav-tes-egresos" onclick="showSection('tes-egresos', this)">📤 Egresos</div>
+          <div class="nav-item" id="nav-tes-banco" onclick="showSection('tes-banco', this)">🏦 Banco</div>
+          <div class="nav-item" id="nav-tes-nc" onclick="showSection('tes-nc', this)">↩️ Nota de crédito</div>
+          <div class="nav-item" id="nav-tes-nd" onclick="showSection('tes-nd', this)">↪️ Nota de débito</div>
+          <div class="nav-item" id="nav-tes-cons" onclick="showSection('tes-cons', this)">🔎 Consultar comprobantes</div>
+          <div class="nav-item" id="nav-tes-envio" onclick="showSection('tes-envio', this)">✉️ Envío de comprobantes</div>
+          <div class="nav-item" id="nav-tes-adj" onclick="showSection('tes-adj', this)">📎 Adjuntos recibidos</div>
       </div>
 
       <div class="nav-modulo" data-modulo="seguridad">
@@ -4017,6 +4027,13 @@
       <div class="section" id="section-psico-fichas-dir"></div>
       <div class="section" id="section-med-dir"></div>
       <div class="section" id="section-tes-pagos"></div>
+      <div class="section" id="section-tes-egresos"></div>
+      <div class="section" id="section-tes-banco"></div>
+      <div class="section" id="section-tes-nc"></div>
+      <div class="section" id="section-tes-nd"></div>
+      <div class="section" id="section-tes-cons"></div>
+      <div class="section" id="section-tes-envio"></div>
+      <div class="section" id="section-tes-adj"></div>
 
       <div class="section" id="section-actividad">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
@@ -8542,7 +8559,7 @@
     const navPsF = document.getElementById('nav-psico-fichas-dir');
     if (navPsF && !['director', 'directora'].includes(usuario.rol)) navPsF.style.display = 'none';
     const navTes = document.getElementById('nav-tes-pagos');
-    if (navTes && !['director', 'directora'].includes(usuario.rol)) navTes.style.display = 'none';
+    if (!['director', 'directora'].includes(usuario.rol)) ['pagos','egresos','banco','nc','nd','cons','envio','adj'].forEach(k => { const n = document.getElementById('nav-tes-' + k); if (n) n.style.display = 'none'; });
     const navMed = document.getElementById('nav-med-dir');
     if (navMed && !['director', 'directora'].includes(usuario.rol)) navMed.style.display = 'none';
     iniciarSelectorModulos();
@@ -9830,6 +9847,13 @@
       if (id === 'psico-fichas-dir') iniciarFichasPsico('dpf-', true);
       if (id === 'med-dir') iniciarFichasPsico('dmd-', true);
       if (id === 'tes-pagos') iniciarTesoreria();
+      if (id === 'tes-egresos') iniciarTzEgresos();
+      if (id === 'tes-banco') iniciarTzBanco();
+      if (id === 'tes-nc') iniciarTzNc();
+      if (id === 'tes-nd') iniciarTzNd();
+      if (id === 'tes-cons') iniciarTzCons();
+      if (id === 'tes-envio') iniciarTzEnvio();
+      if (id === 'tes-adj') iniciarTzAdj();
       if (id === 'intra-pub') cargarIntraPub();
       if (id === 'intra-crono') cargarIntraCrono();
       if (id === 'intra-docs') cargarIntraDocs();
@@ -11544,7 +11568,7 @@ async function eliminarEvaluacionTutor(id) {
       if (!r.ok) { tsMsg(r.data.error || 'No se pudo cargar Tesorería', true); return; }
       TS.cfg = r.data;
       const llenar = (id, vals, sel) => { const e = $ts(id); e.textContent = ''; vals.forEach(v => { const o = document.createElement('option'); o.value = v.v; o.textContent = v.t; e.appendChild(o); }); if (sel != null) e.value = sel; };
-      llenar('tal', TS.cfg.talonarios.map(t => ({ v: t.id, t: t.nombre })));
+      llenar('tal', TS.cfg.talonarios.filter(t => t.tipo === 'pago').map(t => ({ v: t.id, t: t.nombre })));
       llenar('origen', TS.cfg.origenes.map(o => ({ v: o, t: o })), 'Caja');
       llenar('pagador', TS.cfg.pagadores.map(o => ({ v: o, t: o })), 'ALUMNO');
       const resp = TS.cfg.responsables.slice(); if (!resp.includes(usuario.nombre)) resp.unshift(usuario.nombre);
@@ -11807,6 +11831,471 @@ async function eliminarEvaluacionTutor(id) {
       p.textContent = ''; p.appendChild(fcTabla(['Año', 'Mes', 'Concepto', 'Vence', 'Monto neto', 'Pagado', 'Pendiente', 'Estado'], filas));
     }
 
+    // ── Tesorería · Egresos, Banco, Notas de crédito/débito, Consulta, Envío y Adjuntos ──
+    const TZ = { sel: {}, eg: { items: [] }, nc: { doc: null }, nd: { alumno: null, items: [] }, bco: { lineas: [], sin: false, sup: {} }, cons: { filas: [] }, ad: {} };
+    function te(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    const tzNum = (s, n) => s + '-' + String(n).padStart(8, '0');
+    const tzI = (id) => document.getElementById('tz-' + id);
+    function tzInput(id, tipo, valor, ph) { const i = document.createElement('input'); i.id = 'tz-' + id; i.type = tipo || 'text'; if (valor != null) i.value = valor; if (ph) i.placeholder = ph; if (!tipo || tipo === 'text') i.maxLength = 150; return i; }
+    function tzSel(id, opciones, valor) { const s = document.createElement('select'); s.id = 'tz-' + id; tzLlenar(s, opciones, valor); return s; }
+    function tzLlenar(s, opciones, valor) { s.textContent = ''; opciones.forEach(o => { const op = document.createElement('option'); const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; op.value = v; op.textContent = t; s.appendChild(op); }); if (valor != null) s.value = valor; }
+    function tzCampo(etq, ...els) { const l = te('label', 'ts-f'); l.appendChild(te('span', '', etq)); if (els.length > 1) { const d = te('div', 'ts-in'); els.forEach(e => d.appendChild(e)); l.appendChild(d); } else l.appendChild(els[0]); return l; }
+    function tzBtn(txt, clase, fn, id) { const b = fcBtn(txt, 'chico ' + clase, fn); if (id) b.id = 'tz-' + id; return b; }
+    function tzNro(id) { const d = te('div', 'ts-nro'); const a = tzInput(id + '-serie'), b = tzInput(id + '-numero'); a.readOnly = b.readOnly = true; d.appendChild(a); d.appendChild(te('span', '', '–')); d.appendChild(b); return d; }
+    function tzSeccion(clave, titulo, armar) {
+      const sec = document.getElementById('section-tes-' + clave);
+      if (!sec.dataset.built) { sec.textContent = ''; sec.appendChild(te('div', 'ts-bar', titulo)); armar(sec); sec.dataset.built = '1'; }
+      return sec;
+    }
+    function tzCard(cls) { return te('div', 'table-card ' + (cls || '')); }
+    function tzMsg(id, txt, error) { const m = tzI(id); if (!m) return; m.textContent = txt || ''; m.style.color = error ? '#c0392b' : '#1e8a4c'; m.style.fontWeight = '600'; }
+    async function tzConfig() {
+      const r = await tsApi('GET', '/config');
+      if (r.ok) TS.cfg = r.data; return r.ok ? r.data : null;
+    }
+    function tzTalonarios(idSel, tipo) {
+      const s = tzI(idSel); const ant = s.value;
+      tzLlenar(s, TS.cfg.talonarios.filter(t => t.tipo === tipo).map(t => [t.id, t.nombre]));
+      if (ant) s.value = ant; return s;
+    }
+    function tzNumeroSig(idBase, idSel) {
+      const t = TS.cfg.talonarios.find(x => x.id === Number(tzI(idSel).value));
+      tzI(idBase + '-serie').value = t ? t.serie : ''; tzI(idBase + '-numero').value = t ? String(t.correlativo + 1).padStart(8, '0') : '';
+    }
+    function tzLista(cont, clave, cols, filas, ids) {
+      cont.textContent = ''; const w = fcTabla(cols, filas); cont.appendChild(w); TZ.sel[clave] = null;
+      const trs = w.querySelectorAll('tbody tr');
+      if (ids.length) trs.forEach((tr, i) => { if (i >= ids.length) return; tr.style.cursor = 'pointer'; tr.onclick = () => { trs.forEach(x => x.classList.remove('ts-sel')); tr.classList.add('ts-sel'); TZ.sel[clave] = ids[i]; }; });
+    }
+    function tzPdf(titulo, lineas, cols, filas, pie, archivo, vista, ancho) {
+      if (!window.jspdf) { alert('No se pudo cargar el generador de PDF. Revisa tu conexión a internet.'); return; }
+      const { jsPDF } = window.jspdf; const doc = ancho ? new jsPDF({ format: 'a4', orientation: 'landscape' }) : new jsPDF({ format: 'a5' });
+      doc.setFontSize(14); doc.text('CERVANTES SCHOOL', 14, 16); doc.setFontSize(11); doc.text(titulo, 14, 24); doc.setFontSize(10);
+      let y = 32; lineas.forEach(l => { doc.text(String(l), 14, y); y += 6; });
+      doc.autoTable({ startY: y + 2, head: [cols], body: filas, styles: { fontSize: 9 }, headStyles: { fillColor: [52, 69, 122] } });
+      y = doc.lastAutoTable.finalY + 8; pie.forEach(l => { doc.text(String(l), 14, y); y += 6; });
+      if (vista) window.open(doc.output('bloburl'), '_blank'); else doc.save(archivo);
+    }
+    function tzLeerB64(f, max) {
+      return new Promise((resolve) => {
+        if (!f) return resolve(null);
+        if (f.size > max) return resolve({ error: 'El archivo pesa más de 3 MB.' });
+        if (!/^(application\/pdf|image\/(png|jpeg))$/.test(f.type)) return resolve({ error: 'Solo se aceptan PDF, PNG o JPG.' });
+        const l = new FileReader(); l.onerror = () => resolve({ error: 'No se pudo leer el archivo.' });
+        l.onload = () => resolve({ base64: String(l.result).split(',')[1] || '', mime: f.type, nombre: f.name }); l.readAsDataURL(f);
+      });
+    }
+    async function tzBajar(ruta, nombre) {
+      try {
+        const r = await fetch('/api/tesoreria' + ruta, { headers: { 'Authorization': 'Bearer ' + token } });
+        if (!r.ok) { alert('No se pudo descargar el archivo'); return; }
+        const b = await r.blob(), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = nombre || 'adjunto'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      } catch (e) { alert('Error de conexión'); }
+    }
+    function tzElegirAlumno(titulo, alElegir) {
+      auModal(titulo, [{ id: 'q', etiqueta: 'Apellido o nombre del alumno', tipo: 'text' }], 'Buscar', async (v) => {
+        if ((v.q || '').trim().length < 2) return 'Escribe al menos 2 letras';
+        const r = await tsApi('GET', '/alumnos?buscar=' + encodeURIComponent(v.q.trim())); if (!r.ok) return r.data.error || 'Error';
+        if (!r.data.length) return 'Sin resultados';
+        setTimeout(() => auModal('Elige al alumno', [{ id: 'a', etiqueta: 'Alumno', tipo: 'select', opciones: r.data.map(a => ({ v: a.id, t: a.apellidos_nombres + (a.salon ? ' — ' + a.salon : '') })) }], 'Elegir', async (w) => { const a = r.data.find(x => String(x.id) === String(w.a)); alElegir(a); return null; }), 50);
+        return null;
+      });
+    }
+    // ───────── Egresos ─────────
+    async function iniciarTzEgresos() {
+      tzSeccion('egresos', '📤 REGISTRO DE EGRESOS', (sec) => {
+        const f = tzCard('ts-form'), g = te('div', 'ts-form-g'), c1 = te('div', 'ts-cols');
+        c1.appendChild(tzCampo('Talonario', tzSel('eg-tal', [])));
+        c1.appendChild(tzCampo('Nombre', tzInput('eg-nombre', 'text', '', 'Beneficiario / proveedor')));
+        c1.appendChild(tzCampo('DNI / RUC', tzInput('eg-dni')));
+        c1.appendChild(tzCampo('Fec. Egr.', tzInput('eg-fecha', 'date', tsHoy())));
+        c1.appendChild(tzCampo('Doc. Asociado', tzSel('eg-dtipo', [['', 'Ninguno'], 'Factura', 'Boleta', 'Recibo', 'Ticket', 'Otro']), tzInput('eg-dserie', 'text', '', 'Serie'), tzInput('eg-dnumero', 'text', '', 'Número')));
+        c1.appendChild(tzCampo('Origen', tzSel('eg-origen', [])));
+        const fi = tzInput('eg-adj', 'file'); fi.accept = '.pdf,.png,.jpg,.jpeg'; c1.appendChild(tzCampo('Adj. Comprobante', fi));
+        g.appendChild(c1); const c2 = te('div'); c2.appendChild(tzNro('eg')); g.appendChild(c2);
+        const c3 = te('div', 'ts-checks'); const l = te('label'); const ck = document.createElement('input'); ck.type = 'checkbox'; ck.id = 'tz-eg-editnro'; ck.onchange = () => { tzI('eg-numero').readOnly = !ck.checked; if (!ck.checked) tzNumeroSig('eg', 'eg-tal'); }; l.appendChild(ck); l.appendChild(document.createTextNode(' Editar Nro.Pago')); c3.appendChild(l);
+        c3.appendChild(tzSel('eg-tipo', ['LIBRE', 'RENDIBLE'])); c3.appendChild(tzBtn('💾 Grabar', 'verde', tzEgGrabar, 'eg-grabar')); g.appendChild(c3); f.appendChild(g); sec.appendChild(f);
+        const d = tzCard('ts-det'), h = te('div', 'ts-det-h'); h.appendChild(te('span', '', 'Detalle')); const bb = te('div', 'ts-btns'); bb.appendChild(tzBtn('⊕ Agregar Item', 'azul', tzEgItem, 'eg-item')); h.appendChild(bb); d.appendChild(h);
+        d.insertAdjacentHTML('beforeend', '<div class="fc-tabla-w"><table class="fc-tabla ts-tabla"><thead><tr><th>Item</th><th>Año</th><th>Mes</th><th>Concepto</th><th>Monto Unit.</th><th>Cant.</th><th>Monto</th><th>IGV</th><th>Total</th><th></th></tr></thead><tbody id="tz-eg-body"></tbody><tfoot><tr><td colspan="6" class="ts-tot">Totales S/.</td><td id="tz-eg-tm">0.00</td><td id="tz-eg-ti">0.00</td><td id="tz-eg-tt">0.00</td><td></td></tr></tfoot></table></div>');
+        const pie = te('div', 'ts-pie'); pie.appendChild(tzCampo('Comentario:', tzInput('eg-coment'))); pie.lastChild.classList.add('ts-coment'); d.appendChild(pie); d.appendChild(te('div', 'ts-msg')); d.lastChild.id = 'tz-eg-msg'; sec.appendChild(d);
+        const t = tzCard('ts-tabs-c'), tabs = te('div', 'pf-tabs ts-tabs'); [['egr', 'Egresos'], ['rend', 'Rendibles'], ['oc', 'Orden de Compras']].forEach(([k, n], i) => { const b = te('button', 'pf-tab' + (i ? '' : ' act'), n); b.type = 'button'; b.dataset.t = k; b.onclick = () => tzEgTab(k); tabs.appendChild(b); });
+        t.appendChild(tabs); const bar = te('div', 'ts-btns'); bar.id = 'tz-eg-bar'; bar.style.padding = '10px 16px 0'; t.appendChild(bar); const p = te('div', 'ts-panel'); p.id = 'tz-eg-panel'; t.appendChild(p); sec.appendChild(t);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('eg-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzTalonarios('eg-tal', 'egreso').onchange = () => tzNumeroSig('eg', 'eg-tal');
+      tzLlenar(tzI('eg-origen'), c.origenes, 'Caja'); tzNumeroSig('eg', 'eg-tal');
+      ['eg-grabar', 'eg-item'].forEach(i => { tzI(i).style.display = c.puede_escribir ? '' : 'none'; });
+      tzEgPintar(); tzEgTab(TZ.egTab || 'egr');
+    }
+    function tzEgItem() {
+      const a = new Date().getFullYear();
+      auModal('Agregar item', [
+        { id: 'anio', etiqueta: 'Año', tipo: 'text', valor: String(a), mitad: true },
+        { id: 'mes', etiqueta: 'Mes', tipo: 'select', opciones: TS_MESES.map((m, i) => ({ v: i, t: m })), valor: new Date().getMonth() + 1, mitad: true },
+        { id: 'concepto', etiqueta: 'Concepto', tipo: 'text' },
+        { id: 'unit', etiqueta: 'Monto unitario', tipo: 'text', mitad: true }, { id: 'cant', etiqueta: 'Cantidad', tipo: 'text', valor: '1', mitad: true },
+        { id: 'igv', etiqueta: 'IGV (monto)', tipo: 'text', valor: '0', mitad: true }
+      ], 'Agregar', (v) => {
+        const u = Number(String(v.unit).replace(',', '.')), c = parseInt(v.cant, 10), i = Number(String(v.igv || 0).replace(',', '.'));
+        if (!(v.concepto || '').trim()) return 'Escribe el concepto'; if (!(u > 0)) return 'Monto unitario inválido'; if (!(c >= 1)) return 'Cantidad inválida'; if (!(i >= 0)) return 'IGV inválido';
+        TZ.eg.items.push({ anio: parseInt(v.anio, 10) || null, mes: Number(v.mes), concepto: v.concepto.trim(), monto_unit: u, cantidad: c, igv: i }); tzEgPintar(); return null;
+      });
+    }
+    function tzEgPintar() {
+      const tb = tzI('eg-body'); tb.textContent = ''; let tm = 0, ti = 0;
+      if (!TZ.eg.items.length) { const tr = te('tr'), td = te('td', 'fc-vacio', 'No data to display'); td.colSpan = 10; tr.appendChild(td); tb.appendChild(tr); }
+      TZ.eg.items.forEach((it, i) => {
+        const m = Math.round(it.monto_unit * it.cantidad * 100) / 100; tm += m; ti += it.igv; const tr = te('tr');
+        [i + 1, it.anio || '', it.mes ? TS_MESES[it.mes] : '', it.concepto, tsM(it.monto_unit), it.cantidad, tsM(m), tsM(it.igv), tsM(m + it.igv)].forEach(v => tr.appendChild(te('td', '', v)));
+        const x = te('td'); x.appendChild(tzBtn('✕', 'peli', () => { TZ.eg.items.splice(i, 1); tzEgPintar(); })); tr.appendChild(x); tb.appendChild(tr);
+      });
+      tzI('eg-tm').textContent = tsM(tm); tzI('eg-ti').textContent = tsM(ti); tzI('eg-tt').textContent = tsM(tm + ti);
+    }
+    async function tzEgGrabar() {
+      const adj = await tzLeerB64(tzI('eg-adj').files[0], 3 * 1024 * 1024); if (adj && adj.error) { tzMsg('eg-msg', adj.error, true); return; }
+      const cuerpo = { talonario_id: Number(tzI('eg-tal').value), tipo: tzI('eg-tipo').value, nombre: tzI('eg-nombre').value, dni: tzI('eg-dni').value, fec_egr: tzI('eg-fecha').value, doc_tipo: tzI('eg-dtipo').value, doc_serie: tzI('eg-dserie').value, doc_numero: tzI('eg-dnumero').value, origen: tzI('eg-origen').value, comentario: tzI('eg-coment').value, items: TZ.eg.items, adjunto: adj || undefined };
+      if (tzI('eg-editnro').checked) { cuerpo.editar_numero = true; cuerpo.numero = tzI('eg-numero').value; }
+      const r = await tsApi('POST', '/egresos', cuerpo); if (!r.ok) { tzMsg('eg-msg', r.data.error || 'No se pudo grabar', true); return; }
+      TZ.eg.items = []; ['eg-nombre', 'eg-dni', 'eg-dserie', 'eg-dnumero', 'eg-coment', 'eg-adj'].forEach(i => { tzI(i).value = ''; }); tzI('eg-editnro').checked = false; tzI('eg-numero').readOnly = true;
+      tzMsg('eg-msg', 'Egreso ' + tzNum(r.data.serie, r.data.numero) + ' grabado por S/ ' + tsM(r.data.total) + '.');
+      await tzConfig(); tzTalonarios('eg-tal', 'egreso'); tzNumeroSig('eg', 'eg-tal'); tzEgPintar(); tzEgTab(TZ.egTab || 'egr');
+    }
+    async function tzEgImprimir(id) {
+      const r = await tsApi('GET', '/egresos/' + id); if (!r.ok) { alert(r.data.error || 'No se pudo cargar'); return; } const e = r.data;
+      tzPdf('Egreso ' + tzNum(e.serie, e.numero) + (e.anulado ? ' (ANULADO)' : ''), ['Pagado a: ' + e.nombre + (e.dni ? '  (' + e.dni + ')' : ''), 'Fecha: ' + tsFechaCorta(e.fec_egr) + '   Origen: ' + e.origen + '   Tipo: ' + e.tipo, e.doc_tipo ? 'Doc. asociado: ' + e.doc_tipo + ' ' + (e.doc_serie || '') + '-' + (e.doc_numero || '') : ''],
+        ['Concepto', 'Mes', 'Monto', 'IGV', 'Total'], e.items.map(i => [i.concepto, i.mes ? TS_MESES[i.mes] + ' ' + (i.anio || '') : '', tsM(i.monto), tsM(i.igv), tsM(i.total)]), ['TOTAL: S/ ' + tsM(e.total), e.comentario ? 'Comentario: ' + e.comentario : ''], 'Egreso_' + tzNum(e.serie, e.numero) + '.pdf');
+    }
+    async function tzEgTab(t) {
+      TZ.egTab = t; document.querySelectorAll('#section-tes-egresos .ts-tabs .pf-tab').forEach(b => b.classList.toggle('act', b.dataset.t === t));
+      const bar = tzI('eg-bar'), p = tzI('eg-panel'); bar.textContent = ''; p.textContent = '';
+      const w = TS.cfg && TS.cfg.puede_escribir, g = TS.cfg && TS.cfg.puede_anular;
+      if (t === 'oc') {
+        if (w) bar.appendChild(tzBtn('⊕ Nueva orden', 'azul', () => auModal('Nueva orden de compra', [{ id: 'proveedor', etiqueta: 'Proveedor', tipo: 'text' }, { id: 'concepto', etiqueta: 'Concepto', tipo: 'text' }, { id: 'monto', etiqueta: 'Monto S/', tipo: 'text', mitad: true }, { id: 'fecha', etiqueta: 'Fecha', tipo: 'date', valor: tsHoy(), mitad: true }, { id: 'comentario', etiqueta: 'Comentario', tipo: 'text' }], 'Crear', async (v) => { const r = await tsApi('POST', '/ordenes', v); if (!r.ok) return r.data.error || 'Error'; tzEgTab('oc'); return null; })));
+        if (w) ['Atendida', 'Anulada', 'Pendiente'].forEach(est => bar.appendChild(tzBtn(est === 'Atendida' ? '✔ Marcar atendida' : est === 'Anulada' ? 'Anular' : 'Volver a pendiente', est === 'Atendida' ? 'verde' : est === 'Anulada' ? 'amarillo' : 'oscuro', async () => { const id = TZ.sel.oc; if (!id) { alert('Elige una orden de la lista'); return; } const r = await tsApi('PUT', '/ordenes/' + id + '/estado', { estado: est }); if (!r.ok) alert(r.data.error || 'Error'); tzEgTab('oc'); })));
+        const r = await tsApi('GET', '/ordenes'); if (!r.ok) { tsVacio(p, r.data.error || 'Error'); return; }
+        tzLista(p, 'oc', ['Fecha', 'Proveedor', 'Concepto', 'Monto', 'Estado', 'Comentario'], r.data.map(o => [tsFechaCorta(o.fecha), o.proveedor, o.concepto, tsM(o.monto), o.estado, o.comentario || '']), r.data.map(o => o.id)); return;
+      }
+      if (g) bar.appendChild(tzBtn('Eliminar', 'rojo', async () => { const id = TZ.sel.eg; if (!id) { alert('Elige un egreso de la lista'); return; } if (!confirm('¿Eliminar este egreso?')) return; const r = await tsApi('DELETE', '/egresos/' + id); if (!r.ok) alert(r.data.error || 'Error'); tzEgTab(t); }));
+      bar.appendChild(tzBtn('🖨 Imprimir', 'oscuro', () => { const id = TZ.sel.eg; if (!id) { alert('Elige un egreso de la lista'); return; } tzEgImprimir(id); }));
+      if (g) bar.appendChild(tzBtn('Anular', 'amarillo', async () => { const id = TZ.sel.eg; if (!id) { alert('Elige un egreso de la lista'); return; } if (!confirm('¿Anular este egreso?')) return; const r = await tsApi('POST', '/egresos/' + id + '/anular'); if (!r.ok) alert(r.data.error || 'Error'); tzEgTab(t); }));
+      if (t === 'rend' && w) bar.appendChild(tzBtn('✔ Marcar rendido', 'verde', async () => { const id = TZ.sel.eg; if (!id) { alert('Elige un egreso de la lista'); return; } const r = await tsApi('PUT', '/egresos/' + id + '/rendir'); if (!r.ok) alert(r.data.error || 'Error'); tzEgTab(t); }));
+      const r = await tsApi('GET', '/egresos' + (t === 'rend' ? '?tipo=RENDIBLE' : '')); if (!r.ok) { tsVacio(p, r.data.error || 'Error'); return; }
+      tzLista(p, 'eg', ['Tipo', 'Serie', 'Número', 'Nombre', 'Fec. Egr.', 'Concepto', 'Monto', 'Estado'], r.data.map(e => [e.tipo, e.serie, String(e.numero).padStart(8, '0'), e.nombre, tsFechaCorta(e.fec_egr), e.conceptos || '', tsM(e.total), e.anulado ? 'Anulado' : (e.tipo === 'RENDIBLE' ? (e.rendido ? 'Rendido' : 'Por rendir') : 'Vigente')]), r.data.map(e => e.id));
+    }
+    // ───────── Banco ─────────
+    function tzFechaXls(v) {
+      if (typeof v === 'number') return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+      const s = String(v || '').trim(); let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
+    }
+    function tzParseBanco(rows) {
+      const claves = { fecha: /fecha/i, hora: /hora/i, descripcion: /descrip|concepto|detalle|movimiento|glosa|nombre/i, monto: /monto|importe|abono|dep[oó]sito|valor/i, referencia: /oper|refer|nro|n[uú]mero|voucher/i };
+      let h = -1, col = {};
+      for (let i = 0; i < Math.min(rows.length, 15) && h < 0; i++) {
+        const r = (rows[i] || []).map(x => String(x == null ? '' : x)), c = {};
+        Object.keys(claves).forEach(k => { const j = r.findIndex((t, idx) => claves[k].test(t) && !Object.values(c).includes(idx)); if (j >= 0) c[k] = j; });
+        if (c.fecha != null && c.monto != null) { h = i; col = c; }
+      }
+      if (h < 0) return { error: 'No encontré las columnas "Fecha" y "Monto" en el archivo. Revisa que la primera fila tenga los títulos.' };
+      const out = [];
+      for (let i = h + 1; i < rows.length; i++) {
+        const r = rows[i] || []; const fecha = tzFechaXls(r[col.fecha]); const bruto = r[col.monto];
+        const monto = typeof bruto === 'number' ? bruto : Number(String(bruto == null ? '' : bruto).replace(/[^0-9.,-]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+        if (!fecha || !(monto > 0)) continue;
+        out.push({ fecha, hora: col.hora != null ? String(r[col.hora] == null ? '' : r[col.hora]).slice(0, 8) : '', descripcion: col.descripcion != null ? String(r[col.descripcion] == null ? '' : r[col.descripcion]) : '', referencia: col.referencia != null ? String(r[col.referencia] == null ? '' : r[col.referencia]) : '', monto });
+      }
+      return { filas: out };
+    }
+    async function iniciarTzBanco() {
+      tzSeccion('banco', '🏦 REGISTRO DE BANCO', (sec) => {
+        const f = tzCard('ts-form'), g = te('div', 'ts-form-g'), c1 = te('div', 'ts-cols');
+        c1.appendChild(tzCampo('Talonario', tzSel('bco-tal', [])));
+        const sb = tzSel('bco-banco', []); const nb = te('button', 'ts-ico', '＋'); nb.type = 'button'; nb.title = 'Nuevo banco'; nb.id = 'tz-bco-nuevo';
+        nb.onclick = () => auModal('Nuevo banco', [{ id: 'nombre', etiqueta: 'Nombre del banco', tipo: 'text' }], 'Crear', async (v) => { const r = await tsApi('POST', '/bancos', v); if (!r.ok) return r.data.error || 'Error'; await iniciarTzBanco(); tzI('bco-banco').value = r.data.id; tzBcoCargar(); return null; });
+        c1.appendChild(tzCampo('Banco', sb, nb));
+        const fi = tzInput('bco-arch', 'file'); fi.accept = '.xlsx,.xls,.csv'; fi.onchange = tzBcoImportar; c1.appendChild(tzCampo('Archivo', fi));
+        g.appendChild(c1); const c2 = te('div'); c2.appendChild(tzNro('bco')); g.appendChild(c2);
+        const c3 = te('div', 'ts-checks'); c3.appendChild(tzBtn('Actualizar Pagos', 'amarillo', tzBcoAplicar, 'bco-aplicar')); c3.appendChild(tzBtn('📊 Reporte', 'verde', tzBcoReporte)); c3.appendChild(tzBtn('🖨 Imprimir', 'oscuro', () => tzBcoPdf())); g.appendChild(c3); f.appendChild(g); f.appendChild(te('div', 'ts-msg')); f.lastChild.id = 'tz-bco-msg'; sec.appendChild(f);
+        const d = tzCard('ts-det'), h = te('div', 'ts-det-h'); h.appendChild(te('span', '', 'Detalle')); const bb = te('div', 'ts-btns');
+        const filtro = tzInput('bco-filtro', 'text', '', 'Filtrar…'); filtro.style.maxWidth = '180px'; filtro.oninput = tzBcoPintar; bb.appendChild(filtro);
+        bb.appendChild(tzBtn('S. sin errores', 'azul', () => { TZ.bco.sin = !TZ.bco.sin; tzBcoCargar(); }, 'bco-sin')); bb.appendChild(tzBtn('Re-Validar', 'verde', tzBcoRevalidar, 'bco-reval')); bb.appendChild(tzBtn('Eliminar', 'rojo', tzBcoEliminar, 'bco-elim')); h.appendChild(bb); d.appendChild(h);
+        const p = te('div'); p.id = 'tz-bco-lista'; d.appendChild(p); const r = te('div', 'ts-msg'); r.id = 'tz-bco-res'; d.appendChild(r); sec.appendChild(d);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('bco-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzTalonarios('bco-tal', 'pago').onchange = () => tzNumeroSig('bco', 'bco-tal'); tzNumeroSig('bco', 'bco-tal');
+      const sb = tzI('bco-banco'), ant = sb.value; tzLlenar(sb, c.bancos.map(b => [b.id, b.nombre])); if (ant) sb.value = ant; sb.onchange = tzBcoCargar;
+      ['bco-aplicar', 'bco-reval', 'bco-elim'].forEach(i => { tzI(i).style.display = c.puede_escribir ? '' : 'none'; }); tzI('bco-nuevo').style.display = c.puede_escribir ? '' : 'none'; tzI('bco-arch').disabled = !c.puede_escribir;
+      tzBcoCargar();
+    }
+    async function tzBcoCargar() {
+      const b = tzI('bco-banco').value; const r = await tsApi('GET', '/banco/lineas?banco_id=' + (b || '') + (TZ.bco.sin ? '&sin_errores=1' : ''));
+      if (!r.ok) { tzMsg('bco-msg', r.data.error || 'No se pudo cargar', true); return; } TZ.bco.lineas = r.data; TZ.bco.sup = {}; tzBcoPintar();
+    }
+    function tzBcoPintar() {
+      const cont = tzI('bco-lista'), q = (tzI('bco-filtro').value || '').toLowerCase();
+      const ls = TZ.bco.lineas.filter(l => !q || [l.alumno, l.descripcion, l.referencia, l.error].join(' ').toLowerCase().includes(q));
+      const todos = document.createElement('input'); todos.type = 'checkbox'; todos.onchange = () => { ls.forEach(l => { todos.checked ? (TZ.bco.sup[l.id] = true) : delete TZ.bco.sup[l.id]; }); tzBcoPintar(); }; todos.checked = ls.length > 0 && ls.every(l => TZ.bco.sup[l.id]);
+      const filas = ls.map(l => {
+        const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!TZ.bco.sup[l.id]; ck.onchange = () => { ck.checked ? (TZ.bco.sup[l.id] = true) : delete TZ.bco.sup[l.id]; };
+        const per = te('span'); per.textContent = l.alumno || '—';
+        if (TS.cfg.puede_escribir && l.estado === 'error') { const a = tzBtn('Asignar', 'sec', () => tzElegirAlumno('Asignar depósito a un alumno', async (al) => { const r = await tsApi('PUT', '/banco/lineas/' + l.id + '/alumno', { alumno_id: al.id }); if (!r.ok) alert(r.data.error || 'Error'); tzBcoCargar(); })); a.style.marginLeft = '8px'; per.appendChild(a); }
+        const est = te('span', 'ts-est ' + (l.estado === 'error' ? 'mal' : 'ok'), l.estado === 'error' ? l.error : (l.estado === 'aplicado' ? 'Aplicado' : 'Validado'));
+        return [ck, per, l.descripcion || l.referencia || '', tsFechaCorta(l.fecha), l.hora || '', l.vence ? tsFechaCorta(l.vence) : '', tsM(l.monto), '0.00', est];
+      });
+      cont.textContent = ''; const w = fcTabla(['', 'Pertenece', 'Descripción', 'Fec. Pago', 'Hora Pago', 'Fec. Vcto.', 'Monto', 'Mora/Dscto.', 'Estado'], filas); w.querySelector('thead th').appendChild(todos); cont.appendChild(w);
+      const val = ls.filter(l => l.estado === 'validado'), err = ls.filter(l => l.estado === 'error');
+      tzI('bco-res').textContent = ls.length + ' movimientos · ' + val.length + ' validados por S/ ' + tsM(val.reduce((s, l) => s + Number(l.monto), 0)) + ' · ' + err.length + ' con error';
+    }
+    async function tzBcoImportar() {
+      const inp = tzI('bco-arch'), f = inp.files[0]; if (!f) return;
+      if (!window.XLSX) { tzMsg('bco-msg', 'No se pudo cargar el lector de Excel. Revisa tu conexión a internet.', true); return; }
+      const banco = Number(tzI('bco-banco').value); if (!banco) { tzMsg('bco-msg', 'Elige un banco primero', true); inp.value = ''; return; }
+      try {
+        const buf = await f.arrayBuffer(), wb = XLSX.read(buf, { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+        const p = tzParseBanco(rows); if (p.error) { tzMsg('bco-msg', p.error, true); return; } if (!p.filas.length) { tzMsg('bco-msg', 'El archivo no tiene depósitos válidos.', true); return; }
+        const r = await tsApi('POST', '/banco/importar', { banco_id: banco, filas: p.filas }); if (!r.ok) { tzMsg('bco-msg', r.data.error || 'No se pudo importar', true); return; }
+        tzMsg('bco-msg', 'Importados ' + r.data.nuevas + ' movimientos' + (r.data.duplicadas ? ' · ' + r.data.duplicadas + ' ya estaban' : '') + (r.data.descartadas ? ' · ' + r.data.descartadas + ' filas inválidas' : '') + '.'); await tzBcoCargar();
+      } catch (e) { tzMsg('bco-msg', 'No se pudo leer el archivo.', true); }
+      inp.value = '';
+    }
+    const tzBcoIds = () => Object.keys(TZ.bco.sup).map(Number);
+    async function tzBcoRevalidar() { const r = await tsApi('POST', '/banco/validar', { ids: tzBcoIds() }); if (!r.ok) { tzMsg('bco-msg', r.data.error || 'Error', true); return; } tzMsg('bco-msg', 'Validados: ' + r.data.validadas + ' · Con error: ' + r.data.con_error); tzBcoCargar(); }
+    async function tzBcoEliminar() {
+      const ids = tzBcoIds(); if (!ids.length) { tzMsg('bco-msg', 'Marca los movimientos que quieres eliminar', true); return; }
+      if (!confirm('¿Eliminar ' + ids.length + ' movimiento(s)? Los ya aplicados no se eliminan.')) return;
+      const r = await tsApi('DELETE', '/banco/lineas', { ids }); if (!r.ok) { tzMsg('bco-msg', r.data.error || 'Error', true); return; } tzMsg('bco-msg', 'Eliminados: ' + r.data.eliminadas); tzBcoCargar();
+    }
+    async function tzBcoAplicar() {
+      const ids = tzBcoIds(), n = ids.length ? 'los ' + ids.length + ' marcados' : 'todos los validados';
+      if (!confirm('Se generará un pago (origen Banco) por ' + n + ' y se descontará de la deuda más antigua de cada alumno. ¿Continuar?')) return;
+      const r = await tsApi('POST', '/banco/aplicar', { talonario_id: Number(tzI('bco-tal').value), ids }); if (!r.ok) { tzMsg('bco-msg', r.data.error || 'No se pudo actualizar', true); return; }
+      tzMsg('bco-msg', 'Pagos generados: ' + r.data.aplicadas + ' por S/ ' + tsM(r.data.total) + (r.data.fallidas ? ' · ' + r.data.fallidas + ' no se pudieron aplicar' : '')); await tzConfig(); tzTalonarios('bco-tal', 'pago'); tzNumeroSig('bco', 'bco-tal'); tzBcoCargar();
+    }
+    function tzBcoReporte() {
+      if (!window.XLSX) { alert('No se pudo cargar el generador de Excel.'); return; }
+      const ws = XLSX.utils.aoa_to_sheet([['Alumno', 'Descripción', 'Referencia', 'Fecha', 'Hora', 'Vence', 'Monto', 'Estado']].concat(TZ.bco.lineas.map(l => [l.alumno || '', l.descripcion || '', l.referencia || '', tsFechaCorta(l.fecha), l.hora || '', l.vence ? tsFechaCorta(l.vence) : '', Number(l.monto), l.estado === 'error' ? l.error : l.estado])));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Banco'); XLSX.writeFile(wb, 'Reporte_banco.xlsx');
+    }
+    function tzBcoPdf() {
+      const ls = TZ.bco.lineas; tzPdf('Registro de banco', ['Movimientos: ' + ls.length], ['Pertenece', 'Descripción', 'Fec. Pago', 'Monto', 'Estado'], ls.map(l => [l.alumno || '—', l.descripcion || '', tsFechaCorta(l.fecha), tsM(l.monto), l.estado === 'error' ? l.error : l.estado]), ['TOTAL: S/ ' + tsM(ls.reduce((s, l) => s + Number(l.monto), 0))], 'Registro_banco.pdf', false, true);
+    }
+    // ───────── Nota de crédito ─────────
+    async function iniciarTzNc() {
+      tzSeccion('nc', '↩️ REGISTRO NOTA DE CRÉDITO', (sec) => {
+        const f = tzCard('ts-form'), g = te('div', 'ts-form-g'), c1 = te('div', 'ts-cols');
+        c1.appendChild(tzCampo('Talonario', tzSel('nc-tal', [])));
+        const nm = tzInput('nc-nombre'); nm.readOnly = true; c1.appendChild(tzCampo('Nombre', nm));
+        c1.appendChild(tzCampo('Fecha', tzInput('nc-fecha', 'date', tsHoy())));
+        const ac = tzSel('nc-accion', ['Devolución', 'Descuento', 'Anulación']); ac.onchange = tzNcPintar; c1.appendChild(tzCampo('Acción', ac));
+        c1.appendChild(tzCampo('Doc.Referen.', tzInput('nc-rserie', 'text', '', 'Serie'), tzInput('nc-rnumero', 'text', '', 'Número')));
+        g.appendChild(c1); const c2 = te('div'); c2.appendChild(tzNro('nc')); g.appendChild(c2);
+        const c3 = te('div', 'ts-checks'); c3.appendChild(tzBtn('🔍 Buscar', 'azul', tzNcBuscar)); c3.appendChild(tzBtn('💾 Grabar', 'verde', tzNcGrabar, 'nc-grabar')); c3.appendChild(tzBtn('👁 Vista Previa', 'rojo', () => tzNcVista())); g.appendChild(c3); f.appendChild(g); sec.appendChild(f);
+        const d = tzCard('ts-det'), h = te('div', 'ts-det-h'); h.appendChild(te('span', '', 'Detalle')); d.appendChild(h);
+        d.insertAdjacentHTML('beforeend', '<div class="fc-tabla-w"><table class="fc-tabla ts-tabla"><thead><tr><th>Item</th><th>Año</th><th>Mes</th><th>Concepto</th><th>Monto Pagado</th><th>Ya acreditado</th><th>Acreditar</th></tr></thead><tbody id="tz-nc-body"></tbody><tfoot><tr><td colspan="6" class="ts-tot">Totales S/.</td><td id="tz-nc-tt">0.00</td></tr></tfoot></table></div>');
+        const pie = te('div', 'ts-pie'); pie.appendChild(tzCampo('Comentario:', tzInput('nc-coment'))); pie.lastChild.classList.add('ts-coment'); d.appendChild(pie); d.appendChild(te('div', 'ts-msg')); d.lastChild.id = 'tz-nc-msg'; sec.appendChild(d);
+        const l = tzCard('ts-det'); l.appendChild(te('div', 'ts-det-h', 'Nota de Crédito')); const b = te('div'); b.id = 'tz-nc-lista'; l.appendChild(b); sec.appendChild(l);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('nc-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzTalonarios('nc-tal', 'nota_credito').onchange = () => tzNumeroSig('nc', 'nc-tal'); tzNumeroSig('nc', 'nc-tal'); tzI('nc-grabar').style.display = c.puede_escribir ? '' : 'none';
+      tzNcPintar(); tzNotasLista('credito', 'nc-lista');
+    }
+    async function tzNcBuscar() {
+      const r = await tsApi('GET', '/documento?serie=' + encodeURIComponent(tzI('nc-rserie').value.trim()) + '&numero=' + encodeURIComponent(tzI('nc-rnumero').value.trim()));
+      if (!r.ok) { TZ.nc.doc = null; tzI('nc-nombre').value = ''; tzNcPintar(); tzMsg('nc-msg', r.data.error || 'No se encontró el documento', true); return; }
+      TZ.nc.doc = r.data; tzI('nc-nombre').value = r.data.nombre; tzMsg('nc-msg', ''); tzNcPintar();
+    }
+    function tzNcPintar() {
+      const tb = tzI('nc-body'); tb.textContent = ''; const d = TZ.nc.doc, anul = tzI('nc-accion').value === 'Anulación';
+      if (!d) { const tr = te('tr'), td = te('td', 'fc-vacio', 'Busca el pago de referencia (serie y número)'); td.colSpan = 7; tr.appendChild(td); tb.appendChild(tr); tzI('nc-tt').textContent = '0.00'; return; }
+      d.items.forEach((it, i) => {
+        const tr = te('tr'); [i + 1, it.anio || '', it.mes ? TS_MESES[it.mes] : '', it.concepto, tsM(it.total), tsM(it.acreditado)].forEach(v => tr.appendChild(te('td', '', v)));
+        const td = te('td'), inp = document.createElement('input'); inp.type = 'number'; inp.min = '0'; inp.step = '0.01'; inp.className = 'ts-n'; inp.dataset.id = it.id; inp.value = anul ? tsM(it.disponible) : '0.00'; inp.readOnly = anul; inp.max = it.disponible; inp.oninput = tzNcTotal; td.appendChild(inp); tr.appendChild(td); tb.appendChild(tr);
+      });
+      tzNcTotal();
+    }
+    function tzNcItems() { return Array.from(document.querySelectorAll('#tz-nc-body input[data-id]')).map(i => ({ pago_item_id: Number(i.dataset.id), monto: Number(i.value) || 0 })).filter(x => x.monto > 0); }
+    function tzNcTotal() { tzI('nc-tt').textContent = tsM(tzNcItems().reduce((s, x) => s + x.monto, 0)); }
+    async function tzNcGrabar() {
+      const d = TZ.nc.doc; if (!d) { tzMsg('nc-msg', 'Busca primero el documento de referencia', true); return; }
+      const items = tzNcItems(); if (!items.length) { tzMsg('nc-msg', 'Indica el monto a acreditar', true); return; }
+      if (!confirm('¿Grabar la nota de crédito por S/ ' + tzI('nc-tt').textContent + ' (' + tzI('nc-accion').value + ')?')) return;
+      const r = await tsApi('POST', '/notas', { tipo: 'credito', talonario_id: Number(tzI('nc-tal').value), pago_id: d.id, fecha: tzI('nc-fecha').value, accion: tzI('nc-accion').value, comentario: tzI('nc-coment').value, items });
+      if (!r.ok) { tzMsg('nc-msg', r.data.error || 'No se pudo grabar', true); return; }
+      tzMsg('nc-msg', 'Nota de crédito ' + tzNum(r.data.serie, r.data.numero) + ' grabada por S/ ' + tsM(r.data.total) + '.'); TZ.nc.doc = null; tzI('nc-nombre').value = ''; tzI('nc-rserie').value = tzI('nc-rnumero').value = tzI('nc-coment').value = '';
+      await tzConfig(); tzTalonarios('nc-tal', 'nota_credito'); tzNumeroSig('nc', 'nc-tal'); tzNcPintar(); tzNotasLista('credito', 'nc-lista');
+    }
+    function tzNcVista() {
+      const d = TZ.nc.doc; if (!d) { tzMsg('nc-msg', 'Busca primero el documento de referencia', true); return; }
+      const items = tzNcItems().map(x => { const it = d.items.find(i => i.id === x.pago_item_id); return [it.concepto, it.mes ? TS_MESES[it.mes] + ' ' + it.anio : '', tsM(x.monto)]; });
+      tzPdf('Nota de crédito ' + tzI('nc-serie').value + '-' + tzI('nc-numero').value + ' (vista previa)', ['Alumno: ' + d.nombre, 'Documento: ' + tzNum(d.serie, d.numero) + '   Acción: ' + tzI('nc-accion').value, 'Fecha: ' + tsFechaCorta(tzI('nc-fecha').value)], ['Concepto', 'Mes', 'Monto'], items, ['TOTAL: S/ ' + tzI('nc-tt').textContent, tzI('nc-coment').value ? 'Comentario: ' + tzI('nc-coment').value : ''], 'Nota_credito.pdf', true);
+    }
+    async function tzNotasLista(tipo, contId) {
+      const c = tzI(contId), r = await tsApi('GET', '/notas?tipo=' + tipo); if (!r.ok) { tsVacio(c, r.data.error || 'Error'); return; }
+      tzLista(c, contId, ['Tipo', 'Serie', 'Número', 'Nombre', 'Fecha', 'Concepto', 'Acción', tipo === 'credito' ? 'Doc. ref.' : 'Comentario', 'Total'], r.data.map(n => [tipo === 'credito' ? 'NC' : 'ND', n.serie, String(n.numero).padStart(8, '0'), n.nombre, tsFechaCorta(n.fecha), n.conceptos || '', n.accion, tipo === 'credito' ? (n.ref_serie ? tzNum(n.ref_serie, n.ref_numero) : '') : (n.comentario || ''), tsM(n.total)]), r.data.map(n => n.id));
+    }
+    // ───────── Nota de débito ─────────
+    async function iniciarTzNd() {
+      tzSeccion('nd', '↪️ REGISTRO NOTA DE DÉBITO', (sec) => {
+        const f = tzCard('ts-form'), g = te('div', 'ts-form-g'), c1 = te('div', 'ts-cols');
+        c1.appendChild(tzCampo('Talonario', tzSel('nd-tal', [])));
+        const nm = tzInput('nd-nombre'); nm.readOnly = true; nm.placeholder = 'Pulsa 🔍 para elegir al alumno'; const bl = te('button', 'ts-ico', '🔍'); bl.type = 'button'; bl.onclick = () => tzElegirAlumno('Elegir alumno', (a) => { TZ.nd.alumno = a; tzI('nd-nombre').value = a.apellidos_nombres; }); c1.appendChild(tzCampo('Nombre', nm, bl));
+        c1.appendChild(tzCampo('Fecha', tzInput('nd-fecha', 'date', tsHoy())));
+        c1.appendChild(tzCampo('Acción', tzSel('nd-accion', ['Mora', 'Intereses', 'Otros cargos'])));
+        g.appendChild(c1); const c2 = te('div'); c2.appendChild(tzNro('nd')); g.appendChild(c2);
+        const c3 = te('div', 'ts-checks'); c3.appendChild(tzBtn('💾 Grabar', 'verde', tzNdGrabar, 'nd-grabar')); g.appendChild(c3); f.appendChild(g); sec.appendChild(f);
+        const d = tzCard('ts-det'), h = te('div', 'ts-det-h'); h.appendChild(te('span', '', 'Detalle')); const bb = te('div', 'ts-btns'); bb.appendChild(tzBtn('⊕ Agregar Item', 'azul', tzNdItem, 'nd-item')); h.appendChild(bb); d.appendChild(h);
+        d.insertAdjacentHTML('beforeend', '<div class="fc-tabla-w"><table class="fc-tabla ts-tabla"><thead><tr><th>Item</th><th>Año</th><th>Mes</th><th>Concepto</th><th>Monto Unitario</th><th>Cant.</th><th>Total</th><th></th></tr></thead><tbody id="tz-nd-body"></tbody><tfoot><tr><td colspan="6" class="ts-tot">Totales S/.</td><td id="tz-nd-tt">0.00</td><td></td></tr></tfoot></table></div>');
+        const pie = te('div', 'ts-pie'); pie.appendChild(tzCampo('Comentario:', tzInput('nd-coment'))); pie.lastChild.classList.add('ts-coment'); d.appendChild(pie); d.appendChild(te('div', 'ts-msg')); d.lastChild.id = 'tz-nd-msg'; sec.appendChild(d);
+        const l = tzCard('ts-det'); l.appendChild(te('div', 'ts-det-h', 'Nota de Débito')); const b = te('div'); b.id = 'tz-nd-lista'; l.appendChild(b); sec.appendChild(l);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('nd-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzTalonarios('nd-tal', 'nota_debito').onchange = () => tzNumeroSig('nd', 'nd-tal'); tzNumeroSig('nd', 'nd-tal');
+      ['nd-grabar', 'nd-item'].forEach(i => { tzI(i).style.display = c.puede_escribir ? '' : 'none'; }); tzNdPintar(); tzNotasLista('debito', 'nd-lista');
+    }
+    function tzNdItem() {
+      auModal('Agregar item', [{ id: 'anio', etiqueta: 'Año', tipo: 'text', valor: String(new Date().getFullYear()), mitad: true }, { id: 'mes', etiqueta: 'Mes', tipo: 'select', opciones: TS_MESES.map((m, i) => ({ v: i, t: m })), valor: new Date().getMonth() + 1, mitad: true }, { id: 'concepto', etiqueta: 'Concepto', tipo: 'text', valor: tzI('nd-accion').value }, { id: 'unit', etiqueta: 'Monto unitario', tipo: 'text', mitad: true }, { id: 'cant', etiqueta: 'Cantidad', tipo: 'text', valor: '1', mitad: true }], 'Agregar', (v) => {
+        const u = Number(String(v.unit).replace(',', '.')), c = parseInt(v.cant, 10); if (!(v.concepto || '').trim()) return 'Escribe el concepto'; if (!(u > 0)) return 'Monto inválido'; if (!(c >= 1)) return 'Cantidad inválida';
+        TZ.nd.items.push({ anio: parseInt(v.anio, 10) || null, mes: Number(v.mes), concepto: v.concepto.trim(), monto_unit: u, cantidad: c }); tzNdPintar(); return null;
+      });
+    }
+    function tzNdPintar() {
+      const tb = tzI('nd-body'); tb.textContent = ''; let t = 0;
+      if (!TZ.nd.items.length) { const tr = te('tr'), td = te('td', 'fc-vacio', 'No data to display'); td.colSpan = 8; tr.appendChild(td); tb.appendChild(tr); }
+      TZ.nd.items.forEach((it, i) => { const m = Math.round(it.monto_unit * it.cantidad * 100) / 100; t += m; const tr = te('tr'); [i + 1, it.anio || '', it.mes ? TS_MESES[it.mes] : '', it.concepto, tsM(it.monto_unit), it.cantidad, tsM(m)].forEach(v => tr.appendChild(te('td', '', v))); const x = te('td'); x.appendChild(tzBtn('✕', 'peli', () => { TZ.nd.items.splice(i, 1); tzNdPintar(); })); tr.appendChild(x); tb.appendChild(tr); });
+      tzI('nd-tt').textContent = tsM(t);
+    }
+    async function tzNdGrabar() {
+      if (!TZ.nd.alumno) { tzMsg('nd-msg', 'Elige al alumno', true); return; }
+      const r = await tsApi('POST', '/notas', { tipo: 'debito', talonario_id: Number(tzI('nd-tal').value), alumno_id: TZ.nd.alumno.id, fecha: tzI('nd-fecha').value, accion: tzI('nd-accion').value, comentario: tzI('nd-coment').value, items: TZ.nd.items });
+      if (!r.ok) { tzMsg('nd-msg', r.data.error || 'No se pudo grabar', true); return; }
+      tzMsg('nd-msg', 'Nota de débito ' + tzNum(r.data.serie, r.data.numero) + ' grabada: el cargo de S/ ' + tsM(r.data.total) + ' quedó como deuda pendiente.'); TZ.nd = { alumno: null, items: [] }; tzI('nd-nombre').value = tzI('nd-coment').value = '';
+      await tzConfig(); tzTalonarios('nd-tal', 'nota_debito'); tzNumeroSig('nd', 'nd-tal'); tzNdPintar(); tzNotasLista('debito', 'nd-lista');
+    }
+    // ───────── Consultar comprobantes ─────────
+    async function iniciarTzCons() {
+      tzSeccion('cons', '🔎 CONSULTA DE COMPROBANTES', (sec) => {
+        const f = tzCard('ts-form'), g = te('div', 'ts-form-g'), c1 = te('div', 'ts-cols');
+        c1.appendChild(tzCampo('Talonario', tzSel('cn-tal', []))); c1.appendChild(tzCampo('Nombre', tzInput('cn-nombre')));
+        c1.appendChild(tzCampo('Tipo', tzSel('cn-tipo', [['', 'Todos'], ['pago', 'Pago'], ['egreso', 'Egreso'], ['nc', 'Nota de crédito'], ['nd', 'Nota de débito']]))); c1.appendChild(tzCampo('Nro.Ope.', tzInput('cn-ope', 'text', '', 'Nro. operación/Voucher')));
+        const c2 = te('div', 'ts-cols'); c2.appendChild(tzCampo('Número', tzInput('cn-numero', 'text', '', 'Comprobante'))); c2.appendChild(tzCampo('Código', tzInput('cn-codigo'))); c2.appendChild(tzCampo('Origen', tzSel('cn-origen', [])));
+        const c3 = te('div', 'ts-cols'); c3.appendChild(tzCampo('Fecha por', tzSel('cn-campo', [['emision', 'Fec. Emisión'], ['pago', 'Fec. Pago'], ['registro', 'Fec. Registro']]))); c3.appendChild(tzCampo('Desde', tzInput('cn-desde', 'date', tsHoy()))); c3.appendChild(tzCampo('Hasta', tzInput('cn-hasta', 'date', tsHoy())));
+        c3.appendChild(tzCampo('Estado', tzSel('cn-estado', [['', 'Todos'], ['vigente', 'Vigentes'], ['anulado', 'Anulados']]))); c3.appendChild(tzCampo('Usuario', tzSel('cn-usuario', [['', 'Todos']])));
+        g.appendChild(c1); g.appendChild(c2); g.appendChild(c3); f.appendChild(g);
+        const bb = te('div', 'ts-btns'); bb.style.marginTop = '12px'; bb.appendChild(tzBtn('🔍 Buscar', 'azul', tzConsBuscar)); bb.appendChild(tzBtn('⚠ Comprob. Anulado', 'rojo', () => { tzI('cn-estado').value = 'anulado'; tzConsBuscar(); })); bb.appendChild(tzBtn('🖨 Imprimir en Bloque', 'oscuro', tzConsBloque)); bb.appendChild(tzBtn('📊 Exportar', 'verde', tzConsExportar)); f.appendChild(bb); sec.appendChild(f);
+        const l = tzCard('ts-det'), h = te('div', 'ts-det-h'); const tt = te('span', '', 'Comprobantes'); const cnt = te('small', '', ' (0 Registros)'); cnt.id = 'tz-cn-cnt'; cnt.style.color = '#c0392b'; tt.appendChild(cnt); h.appendChild(tt);
+        const b2 = te('div', 'ts-btns'); b2.appendChild(tzBtn('🖨 Imprimir', 'oscuro', tzConsImprimir)); b2.appendChild(tzBtn('@ Enviar', 'azul', tzConsEnviar, 'cn-enviar')); b2.appendChild(tzBtn('Anular', 'amarillo', tzConsAnular, 'cn-anular')); b2.appendChild(tzBtn('Eliminar', 'rojo', tzConsEliminar, 'cn-elim')); h.appendChild(b2); l.appendChild(h);
+        const p = te('div'); p.id = 'tz-cn-lista'; l.appendChild(p); l.appendChild(te('div', 'ts-msg')); l.lastChild.id = 'tz-cn-msg'; sec.appendChild(l);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('cn-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzLlenar(tzI('cn-tal'), [['', 'Todos']].concat(c.talonarios.map(t => [t.id, t.nombre]))); tzLlenar(tzI('cn-origen'), [['', 'Todos']].concat(c.origenes));
+      ['cn-anular', 'cn-elim'].forEach(i => { tzI(i).style.display = c.puede_anular ? '' : 'none'; }); tzI('cn-enviar').style.display = c.puede_escribir ? '' : 'none'; tzConsBuscar();
+    }
+    async function tzConsBuscar() {
+      const q = new URLSearchParams(), m = { talonario_id: 'cn-tal', nombre: 'cn-nombre', tipo: 'cn-tipo', nro_ope: 'cn-ope', numero: 'cn-numero', codigo: 'cn-codigo', origen: 'cn-origen', campo: 'cn-campo', desde: 'cn-desde', hasta: 'cn-hasta', estado: 'cn-estado', usuario: 'cn-usuario' };
+      Object.keys(m).forEach(k => { const v = tzI(m[k]).value; if (v) q.set(k, v); });
+      const r = await tsApi('GET', '/comprobantes?' + q.toString()); if (!r.ok) { tzMsg('cn-msg', r.data.error || 'No se pudo consultar', true); return; }
+      TZ.cons.filas = r.data.filas; const u = tzI('cn-usuario'), ant = u.value; tzLlenar(u, [['', 'Todos']].concat(r.data.usuarios)); u.value = ant;
+      tzI('cn-cnt').textContent = ' (' + r.data.filas.length + ' Registros)'; tzMsg('cn-msg', '');
+      const tot = r.data.filas.filter(f => !f.anulado).reduce((s, f) => s + f.total, 0);
+      const filas = r.data.filas.map(f => [f.tipo_t, f.serie, String(f.numero).padStart(8, '0'), f.nombre, tsFechaCorta(f.fec_emision), tsFechaCorta(f.fec_pago), f.concepto || '', tsM(f.monto), tsM(f.mora), tsM(f.total), f.anulado ? 'Anulado' : 'Vigente', f.usuario || '']);
+      const ids = r.data.filas.map((f, i) => i);
+      if (filas.length) filas.push(['', '', '', '', '', '', 'TOTAL VIGENTES', '', '', tsM(tot), '', '']);
+      tzLista(tzI('cn-lista'), 'cons', ['Tipo', 'Serie', 'Número', 'Nombre', 'Fec. Emisión', 'Fec. Pago', 'Concepto', 'Monto', 'Mora/Dsct', 'Total', 'Estado', 'Usuario'], filas, ids);
+    }
+    const tzConsSel = () => { const i = TZ.sel.cons; if (i == null) { tzMsg('cn-msg', 'Elige un comprobante de la lista', true); return null; } return TZ.cons.filas[i]; };
+    async function tzConsImprimir() {
+      const f = tzConsSel(); if (!f) return;
+      if (f.tipo === 'pago') return tsComprobante(f.id); if (f.tipo === 'egreso') return tzEgImprimir(f.id);
+      const r = await tsApi('GET', '/notas/' + f.id); if (!r.ok) { tzMsg('cn-msg', r.data.error || 'Error', true); return; } const n = r.data;
+      tzPdf('Nota de ' + (n.tipo === 'credito' ? 'crédito ' : 'débito ') + tzNum(n.serie, n.numero), ['Alumno: ' + n.nombre, 'Fecha: ' + tsFechaCorta(n.fecha) + '   Acción: ' + n.accion + (n.ref_serie ? '   Ref.: ' + tzNum(n.ref_serie, n.ref_numero) : '')], ['Concepto', 'Mes', 'Total'], n.items.map(i => [i.concepto, i.mes ? TS_MESES[i.mes] + ' ' + (i.anio || '') : '', tsM(i.total)]), ['TOTAL: S/ ' + tsM(n.total), n.comentario ? 'Comentario: ' + n.comentario : ''], 'Nota_' + tzNum(n.serie, n.numero) + '.pdf');
+    }
+    function tzConsBloque() { const fs = TZ.cons.filas; if (!fs.length) { tzMsg('cn-msg', 'No hay comprobantes para imprimir', true); return; } tzPdf('Comprobantes (' + tzI('cn-desde').value + ' a ' + tzI('cn-hasta').value + ')', ['Registros: ' + fs.length], ['Tipo', 'Número', 'Nombre', 'Fecha', 'Concepto', 'Total', 'Estado'], fs.map(f => [f.tipo_t, tzNum(f.serie, f.numero), f.nombre, tsFechaCorta(f.fec_emision), f.concepto || '', tsM(f.total), f.anulado ? 'Anulado' : 'Vigente']), ['TOTAL VIGENTES: S/ ' + tsM(fs.filter(f => !f.anulado).reduce((s, f) => s + f.total, 0))], 'Comprobantes.pdf', false, true); }
+    function tzConsExportar() {
+      if (!window.XLSX) { alert('No se pudo cargar el generador de Excel.'); return; }
+      const ws = XLSX.utils.aoa_to_sheet([['Tipo', 'Serie', 'Número', 'Nombre', 'Fec. Emisión', 'Fec. Pago', 'Concepto', 'Monto', 'Mora', 'Total', 'Estado', 'Usuario']].concat(TZ.cons.filas.map(f => [f.tipo_t, f.serie, f.numero, f.nombre, tsFechaCorta(f.fec_emision), tsFechaCorta(f.fec_pago), f.concepto || '', f.monto, f.mora, f.total, f.anulado ? 'Anulado' : 'Vigente', f.usuario || ''])));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Comprobantes'); XLSX.writeFile(wb, 'Comprobantes.xlsx');
+    }
+    async function tzConsAnular() {
+      const f = tzConsSel(); if (!f) return; if (f.tipo === 'nc' || f.tipo === 'nd') { tzMsg('cn-msg', 'Las notas no se anulan: se compensan con otra nota.', true); return; } if (f.anulado) { tzMsg('cn-msg', 'Ya está anulado', true); return; }
+      if (!confirm('¿Anular ' + f.tipo_t + ' ' + tzNum(f.serie, f.numero) + '?')) return;
+      const r = await tsApi('POST', '/' + (f.tipo === 'pago' ? 'pagos' : 'egresos') + '/' + f.id + '/anular'); if (!r.ok) { tzMsg('cn-msg', r.data.error || 'No se pudo anular', true); return; } tzConsBuscar();
+    }
+    async function tzConsEliminar() {
+      const f = tzConsSel(); if (!f) return; if (f.tipo !== 'egreso') { tzMsg('cn-msg', 'Solo se eliminan egresos. Los pagos y las notas se anulan o se compensan para mantener el historial.', true); return; }
+      if (!confirm('¿Eliminar el egreso ' + tzNum(f.serie, f.numero) + '?')) return; const r = await tsApi('DELETE', '/egresos/' + f.id); if (!r.ok) { tzMsg('cn-msg', r.data.error || 'Error', true); return; } tzConsBuscar();
+    }
+    function tzConsEnviar() { const f = tzConsSel(); if (!f) return; tzEnviarModal(f); }
+    // ───────── Envío de comprobantes ─────────
+    function tzEnviarModal(f) {
+      auModal('Enviar comprobante ' + tzNum(f.serie, f.numero), [
+        { id: 'medio', etiqueta: 'Medio', tipo: 'select', opciones: [{ v: 'Correo', t: 'Correo electrónico' }, { v: 'WhatsApp', t: 'WhatsApp' }] },
+        { id: 'dest', etiqueta: 'Correo o celular del destinatario', tipo: 'text' }, { id: 'asunto', etiqueta: 'Asunto', tipo: 'text', valor: 'Comprobante ' + tzNum(f.serie, f.numero) + ' - Cervantes School' }
+      ], 'Preparar envío', async (v) => {
+        const cuerpo = 'Estimado(a): le remitimos el comprobante ' + tzNum(f.serie, f.numero) + ' a nombre de ' + f.nombre + ' por S/ ' + tsM(f.total) + ' (' + tsFechaCorta(f.fec_emision) + '). Cervantes School.';
+        const r = await tsApi('POST', '/envios', { tipo: f.tipo, doc_id: f.id, destinatario: v.dest, medio: v.medio, asunto: v.asunto }); if (!r.ok) return r.data.error || 'No se pudo registrar';
+        const url = v.medio === 'WhatsApp' ? 'https://wa.me/51' + String(v.dest).replace(/\D/g, '').slice(-9) + '?text=' + encodeURIComponent(cuerpo) : 'mailto:' + encodeURIComponent(v.dest) + '?subject=' + encodeURIComponent(v.asunto) + '&body=' + encodeURIComponent(cuerpo);
+        const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+        if (tzI('env-lista')) tzEnvHistorial(); return null;
+      });
+    }
+    async function iniciarTzEnvio() {
+      tzSeccion('envio', '✉️ ENVÍO DE COMPROBANTES', (sec) => {
+        const f = tzCard('ts-form'); f.appendChild(te('div', 'ts-info', 'Elige un comprobante y pulsa Enviar: se abre tu correo o WhatsApp con el mensaje listo y el envío queda registrado en el historial. El sistema no manda correos por sí solo; el PDF lo descargas con 🖨 Imprimir y lo adjuntas.'));
+        const b = te('div', 'ts-btns'); b.style.marginTop = '10px'; const q = tzInput('env-q', 'text', '', 'Buscar por nombre…'); q.style.maxWidth = '240px'; q.onkeydown = (e) => { if (e.key === 'Enter') tzEnvCargar(); }; b.appendChild(q);
+        b.appendChild(tzBtn('🔍 Buscar', 'azul', tzEnvCargar)); b.appendChild(tzBtn('@ Enviar', 'verde', () => { const i = TZ.sel.envdoc; if (i == null) { tzMsg('env-msg', 'Elige un comprobante', true); return; } tzEnviarModal(TZ.env[i]); }, 'env-enviar')); b.appendChild(tzBtn('🖨 Imprimir', 'oscuro', () => { const i = TZ.sel.envdoc; if (i == null) { tzMsg('env-msg', 'Elige un comprobante', true); return; } const d = TZ.env[i]; if (d.tipo === 'pago') tsComprobante(d.id); })); f.appendChild(b); f.appendChild(te('div', 'ts-msg')); f.lastChild.id = 'tz-env-msg'; sec.appendChild(f);
+        const l = tzCard('ts-det'); l.appendChild(te('div', 'ts-det-h', 'Comprobantes recientes')); const p = te('div'); p.id = 'tz-env-docs'; l.appendChild(p); sec.appendChild(l);
+        const h = tzCard('ts-det'); h.appendChild(te('div', 'ts-det-h', 'Historial de envíos')); const hp = te('div'); hp.id = 'tz-env-lista'; h.appendChild(hp); sec.appendChild(h);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('env-msg', 'No se pudo cargar Tesorería', true); return; }
+      tzI('env-enviar').style.display = c.puede_escribir ? '' : 'none'; tzEnvCargar(); tzEnvHistorial();
+    }
+    async function tzEnvCargar() {
+      const d = new Date(); d.setDate(d.getDate() - 60); const q = new URLSearchParams({ desde: icIso(d), hasta: tsHoy(), estado: 'vigente', nombre: tzI('env-q').value.trim() });
+      const r = await tsApi('GET', '/comprobantes?' + q.toString()); if (!r.ok) { tzMsg('env-msg', r.data.error || 'Error', true); return; }
+      TZ.env = r.data.filas.filter(f => f.tipo !== 'egreso').slice(0, 150);
+      tzLista(tzI('env-docs'), 'envdoc', ['Tipo', 'Número', 'Nombre', 'Fecha', 'Concepto', 'Total'], TZ.env.map(f => [f.tipo_t, tzNum(f.serie, f.numero), f.nombre, tsFechaCorta(f.fec_emision), f.concepto || '', tsM(f.total)]), TZ.env.map((f, i) => i));
+    }
+    async function tzEnvHistorial() {
+      const r = await tsApi('GET', '/envios'); const c = tzI('env-lista'); if (!r.ok) { tsVacio(c, r.data.error || 'Error'); return; }
+      tzLista(c, 'envhist', ['Fecha', 'Medio', 'Destinatario', 'Comprobante', 'Estado', 'Registrado por'], r.data.map(e => [String(e.creado_en).slice(0, 16).replace('T', ' '), e.medio, e.destinatario, { pago: 'Pago', egreso: 'Egreso', nc: 'N. Crédito', nd: 'N. Débito' }[e.tipo] + ' #' + e.doc_id, e.estado, e.creado_por || '']), []);
+    }
+    // ───────── Consulta de adjuntos recibidos ─────────
+    async function iniciarTzAdj() {
+      tzSeccion('adj', '📎 CONSULTA DEUDA - ADJUNTOS', (sec) => {
+        const f = tzCard('ts-form'), bar = te('div', 'ts-btns'); bar.style.alignItems = 'center';
+        bar.appendChild(te('b', '', 'Usuario')); const u = tzSel('ad-usuario', [['', '< Todos >']]); u.onchange = tzAdjCargar; bar.appendChild(u);
+        bar.appendChild(te('b', '', 'Estado')); const e = tzSel('ad-estado', [['', 'Todos'], 'Pendiente', 'Atendido', 'Rechazado'], 'Pendiente'); e.onchange = tzAdjCargar; bar.appendChild(e);
+        bar.appendChild(tzBtn('⊕ Registrar adjunto', 'azul', tzAdjNuevo, 'ad-nuevo')); bar.appendChild(tzBtn('✔ Atendido', 'verde', () => tzAdjEstado('Atendido'), 'ad-ok')); bar.appendChild(tzBtn('Rechazar', 'amarillo', () => tzAdjEstado('Rechazado'), 'ad-no')); bar.appendChild(tzBtn('Eliminar', 'rojo', tzAdjEliminar, 'ad-elim')); f.appendChild(bar); f.appendChild(te('div', 'ts-msg')); f.lastChild.id = 'tz-ad-msg'; sec.appendChild(f);
+        const l = tzCard('ts-det'); const th = te('div', 'ts-det-h'); th.id = 'tz-ad-tot'; l.appendChild(th); const p = te('div'); p.id = 'tz-ad-lista'; l.appendChild(p); sec.appendChild(l);
+      });
+      const c = await tzConfig(); if (!c) { tzMsg('ad-msg', 'No se pudo cargar Tesorería', true); return; }
+      ['ad-nuevo', 'ad-ok', 'ad-no', 'ad-elim'].forEach(i => { tzI(i).style.display = c.puede_escribir ? '' : 'none'; }); tzAdjCargar();
+    }
+    async function tzAdjCargar() {
+      const r = await tsApi('GET', '/adjuntos?estado=' + encodeURIComponent(tzI('ad-estado').value) + '&usuario=' + encodeURIComponent(tzI('ad-usuario').value));
+      if (!r.ok) { tzMsg('ad-msg', r.data.error || 'Error', true); return; }
+      const u = tzI('ad-usuario'), ant = u.value; tzLlenar(u, [['', '< Todos >']].concat(r.data.usuarios)); u.value = ant;
+      tzI('ad-tot').textContent = 'Total Registros : ' + r.data.filas.length;
+      const filas = r.data.filas.map(a => { const b = tzBtn('📎 Ver adjuntos (' + a.archivos + ')', 'sec', async (ev) => { ev.stopPropagation(); const fr = await tsApi('GET', '/adjuntos/' + a.id + '/archivos'); if (!fr.ok) { tzMsg('ad-msg', fr.data.error || 'Error', true); return; } tzAdjVer(a, fr.data); }); return [a.nombre, a.concepto || '', String(a.creado_en).slice(0, 16).replace('T', ' '), b, a.estado]; });
+      tzLista(tzI('ad-lista'), 'adj', ['Nombre', 'Concepto', 'Fecha', 'Documento', 'Estado'], filas, r.data.filas.map(a => a.id));
+    }
+    function tzAdjVer(a, archivos) {
+      const fondo = te('div', 'au-modal-fondo'), caja = te('div', 'au-modal'), cab = te('div', 'au-modal-cab'); cab.appendChild(te('span', '', 'Adjuntos de ' + a.nombre)); const x = te('button', 'au-modal-x', '×'); x.type = 'button'; cab.appendChild(x); caja.appendChild(cab);
+      const cu = te('div', 'au-modal-cuerpo'); cu.appendChild(te('div', '', a.concepto || '')); archivos.forEach(f => { const b = tzBtn('⬇ ' + f.nombre, 'sec', () => tzBajar('/adjuntos/archivo/' + f.id, f.nombre)); b.style.margin = '6px 6px 0 0'; cu.appendChild(b); }); caja.appendChild(cu); fondo.appendChild(caja); document.body.appendChild(fondo);
+      x.onclick = () => fondo.remove(); fondo.addEventListener('mousedown', (e) => { if (e.target === fondo) fondo.remove(); });
+    }
+    async function tzAdjEstado(est) { const id = TZ.sel.adj; if (!id) { tzMsg('ad-msg', 'Elige un adjunto de la lista', true); return; } const r = await tsApi('PUT', '/adjuntos/' + id + '/estado', { estado: est }); if (!r.ok) { tzMsg('ad-msg', r.data.error || 'Error', true); return; } tzAdjCargar(); }
+    async function tzAdjEliminar() { const id = TZ.sel.adj; if (!id) { tzMsg('ad-msg', 'Elige un adjunto de la lista', true); return; } if (!confirm('¿Eliminar este adjunto?')) return; const r = await tsApi('DELETE', '/adjuntos/' + id); if (!r.ok) { tzMsg('ad-msg', r.data.error || 'Error', true); return; } tzAdjCargar(); }
+    function tzAdjNuevo() {
+      tzElegirAlumno('Registrar adjunto recibido', async (al) => {
+        const pr = await tsApi('GET', '/provision/' + al.id + '?estado=pendiente'); const ops = [{ v: '', t: '(Otro pago / sin deuda específica)' }].concat((pr.ok ? pr.data : []).map(p => ({ v: p.id, t: p.concepto + (p.mes ? ' ' + TS_MESES[p.mes] + ' ' + p.anio : '') + ' — pendiente S/ ' + tsM(p.pendiente) })));
+        auModal('Adjunto de ' + al.apellidos_nombres, [{ id: 'prov', etiqueta: 'Deuda que paga', tipo: 'select', opciones: ops }, { id: 'nota', etiqueta: 'Nota (opcional)', tipo: 'text' }, { id: 'f1', etiqueta: 'Voucher (PDF, PNG o JPG, máx. 3 MB)', tipo: 'file' }, { id: 'f2', etiqueta: 'Segundo archivo (opcional)', tipo: 'file' }], 'Guardar', async (v) => {
+          const archivos = []; for (const k of ['f1', 'f2']) { if (v[k]) { const b = await tzLeerB64(v[k], 3 * 1024 * 1024); if (b && b.error) return b.error; if (b) archivos.push(b); } }
+          if (!archivos.length) return 'Adjunta al menos un archivo';
+          const r = await tsApi('POST', '/adjuntos', { alumno_id: al.id, provision_id: v.prov ? Number(v.prov) : null, nota: v.nota, archivos }); if (!r.ok) return r.data.error || 'No se pudo guardar'; tzAdjCargar(); return null;
+        });
+      });
+    }
     // ── Fichas de alumnos (estilo Cubicol): Psicología y Médico ──
     async function fcApi(metodo, ruta, cuerpo) {
       try {

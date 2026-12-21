@@ -13,6 +13,7 @@ const escribir = (req, res, next) => puedeEscribir(req.usuario) ? next() : res.s
 router.use(verificarToken, ver);
 
 const ORIGENES = ['Caja', 'Banco', 'Yape', 'Plin', 'Transferencia'];
+const TIPOS_TAL = { pago: ['Recibos de caja', '001'], egreso: ['Egresos', 'E001'], nota_credito: ['Notas de crédito', 'NC01'], nota_debito: ['Notas de débito', 'ND01'] };
 const PAGADORES = ['ALUMNO', 'APODERADO'];
 const num = (v) => { const n = Number(String(v == null ? '' : v).replace(',', '.')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
 const fechaOk = (f) => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && !isNaN(new Date(f + 'T12:00:00'));
@@ -23,22 +24,29 @@ const pend = (p) => Math.round((Number(p.monto) - Number(p.beca) - Number(p.exo_
 // ── Configuración: talonarios, conceptos, origen, responsables
 router.get('/config', async (req, res) => {
   try {
-    const [t, c, r] = await Promise.all([
-      db.query('SELECT id, nombre, serie, correlativo FROM tes_talonarios WHERE activo = true ORDER BY nombre'),
+    // Siempre debe existir al menos un talonario de cada tipo de documento
+    for (const tipo of Object.keys(TIPOS_TAL)) {
+      const ya = await db.query('SELECT 1 FROM tes_talonarios WHERE tipo = $1 AND activo = true LIMIT 1', [tipo]);
+      if (!ya.rows.length && puedeEscribir(req.usuario)) await db.query('INSERT INTO tes_talonarios (nombre, serie, correlativo, tipo) VALUES ($1,$2,0,$3)', [TIPOS_TAL[tipo][0], TIPOS_TAL[tipo][1], tipo]);
+    }
+    const [t, c, r, bn] = await Promise.all([
+      db.query('SELECT id, nombre, serie, correlativo, tipo FROM tes_talonarios WHERE activo = true ORDER BY nombre'),
       db.query('SELECT id, nombre, monto FROM tes_conceptos WHERE activo = true ORDER BY nombre'),
-      db.query("SELECT nombre FROM usuarios WHERE rol IN ('director','directora','auxiliar','coordinador_general') AND COALESCE(activo, true) = true ORDER BY nombre")
+      db.query("SELECT nombre FROM usuarios WHERE rol IN ('director','directora','auxiliar','coordinador_general') AND COALESCE(activo, true) = true ORDER BY nombre"),
+      db.query('SELECT id, nombre FROM tes_bancos WHERE activo = true ORDER BY nombre')
     ]);
-    res.json({ talonarios: t.rows, conceptos: c.rows, responsables: r.rows.map(x => x.nombre), origenes: ORIGENES, pagadores: PAGADORES, puede_escribir: puedeEscribir(req.usuario), puede_anular: req.usuario.rol === 'director' });
+    res.json({ talonarios: t.rows, bancos: bn.rows, conceptos: c.rows, responsables: r.rows.map(x => x.nombre), origenes: ORIGENES, pagadores: PAGADORES, puede_escribir: puedeEscribir(req.usuario), puede_anular: req.usuario.rol === 'director' });
   } catch (e) { console.error(e); res.status(500).json({ error: 'No se pudo cargar la configuración' }); }
 });
 router.post('/talonarios', escribir, async (req, res) => {
   const nombre = String(req.body.nombre || '').trim().slice(0, 80), serie = String(req.body.serie || '001').trim().slice(0, 10);
   const inicio = parseInt(req.body.correlativo, 10) || 0;
+  const tipo = Object.keys(TIPOS_TAL).includes(req.body.tipo) ? req.body.tipo : 'pago';
   if (!nombre) return res.status(400).json({ error: 'Escribe el nombre del talonario' });
   if (!/^[A-Za-z0-9]{1,10}$/.test(serie)) return res.status(400).json({ error: 'La serie solo lleva letras y números' });
   if (inicio < 0 || inicio > 99999999) return res.status(400).json({ error: 'Correlativo inválido' });
   try {
-    const r = await db.query('INSERT INTO tes_talonarios (nombre, serie, correlativo) VALUES ($1,$2,$3) RETURNING id, nombre, serie, correlativo', [nombre, serie, inicio]);
+    const r = await db.query('INSERT INTO tes_talonarios (nombre, serie, correlativo, tipo) VALUES ($1,$2,$3,$4) RETURNING id, nombre, serie, correlativo, tipo', [nombre, serie, inicio, tipo]);
     await registrarAuditoria({ tabla: 'tes_talonarios', registro_id: r.rows[0].id, accion: 'crear', usuario: req.usuario, descripcion: 'Talonario ' + nombre + ' (' + serie + ')', datos: r.rows[0] });
     res.json(r.rows[0]);
   } catch (e) { console.error(e); res.status(500).json({ error: 'No se pudo crear el talonario' }); }
@@ -228,7 +236,7 @@ router.post('/pagos', escribir, async (req, res) => {
     if (!(efectivo >= 0)) throw { http: 400, msg: 'Pago en efectivo inválido' };
     if (!soloEmitir && !gratis && efectivo + 0.004 < total) throw { http: 400, msg: 'El efectivo (S/ ' + efectivo.toFixed(2) + ') no alcanza para el total (S/ ' + total.toFixed(2) + ')' };
     const vuelto = (!soloEmitir && !gratis) ? Math.round((efectivo - total) * 100) / 100 : 0;
-    const t = await client.query('SELECT * FROM tes_talonarios WHERE id = $1 AND activo = true FOR UPDATE', [tal]);
+    const t = await client.query("SELECT * FROM tes_talonarios WHERE id = $1 AND activo = true AND tipo = 'pago' FOR UPDATE", [tal]);
     if (!t.rows.length) throw { http: 400, msg: 'Talonario no válido' };
     let numero = t.rows[0].correlativo + 1;
     if (b.editar_numero) { numero = parseInt(b.numero, 10); if (!(numero > 0)) throw { http: 400, msg: 'Número de pago inválido' }; }
@@ -261,6 +269,8 @@ router.post('/pagos/:id/anular', async (req, res) => {
     const p = await client.query('SELECT * FROM tes_pagos WHERE id = $1 FOR UPDATE', [Number(req.params.id)]);
     if (!p.rows.length) throw { http: 404, msg: 'Pago no encontrado' };
     if (p.rows[0].anulado) throw { http: 400, msg: 'El pago ya estaba anulado' };
+    const nc = await client.query("SELECT 1 FROM tes_notas WHERE pago_id = $1 AND tipo = 'credito' LIMIT 1", [p.rows[0].id]);
+    if (nc.rows.length) throw { http: 400, msg: 'Este pago tiene notas de crédito; ya no se puede anular directamente.' };
     const items = await client.query('SELECT * FROM tes_pago_items WHERE pago_id = $1', [p.rows[0].id]);
     if (!p.rows[0].solo_emitir) for (const i of items.rows) if (i.provision_id) await client.query('UPDATE tes_provision SET pagado = GREATEST(0, pagado - $1), exo_dscto = GREATEST(0, exo_dscto - $2), mora = GREATEST(0, mora - $3) WHERE id = $4', [Number(i.monto) - Number(i.descuento), Number(i.descuento), Number(i.mora), i.provision_id]);
     await client.query('UPDATE tes_pagos SET anulado = true, anulado_por = $1, anulado_en = NOW() WHERE id = $2', [autor(req.usuario), p.rows[0].id]);
@@ -273,5 +283,8 @@ router.post('/pagos/:id/anular', async (req, res) => {
     console.error(e); res.status(500).json({ error: 'No se pudo anular' });
   } finally { client.release(); }
 });
+
+router.use('/', require('./tesoreria_mov'));
+router.use('/', require('./tesoreria_con'));
 
 module.exports = router;

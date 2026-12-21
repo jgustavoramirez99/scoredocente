@@ -521,6 +521,51 @@ pool.query(`CREATE TABLE IF NOT EXISTS tes_talonarios (
 .then(() => console.log('✅ Tablas de Tesorería verificadas'))
 .catch(err => console.error('⚠️  No se pudieron verificar las tablas de Tesorería:', err.message));
 
+// Tesorería (parte 2): egresos, órdenes de compra, banco (conciliación) y notas de crédito/débito.
+pool.query("ALTER TABLE tes_talonarios ADD COLUMN IF NOT EXISTS tipo VARCHAR(20) NOT NULL DEFAULT 'pago'")
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_bancos (id SERIAL PRIMARY KEY, nombre VARCHAR(80) NOT NULL, activo BOOLEAN NOT NULL DEFAULT true)`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_egresos (
+  id SERIAL PRIMARY KEY, talonario_id INTEGER, serie VARCHAR(10), numero INTEGER, tipo VARCHAR(10) NOT NULL DEFAULT 'LIBRE',
+  nombre VARCHAR(150) NOT NULL, dni VARCHAR(12), fec_egr DATE NOT NULL, doc_tipo VARCHAR(20), doc_serie VARCHAR(10), doc_numero VARCHAR(20),
+  origen VARCHAR(30) DEFAULT 'Caja', comentario TEXT, total NUMERIC(10,2) NOT NULL DEFAULT 0, rendido BOOLEAN NOT NULL DEFAULT false,
+  adjunto_nombre VARCHAR(150), adjunto_mime VARCHAR(80), adjunto BYTEA, anulado BOOLEAN NOT NULL DEFAULT false, anulado_por VARCHAR(120),
+  activo BOOLEAN NOT NULL DEFAULT true, creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_egreso_items (
+  id SERIAL PRIMARY KEY, egreso_id INTEGER NOT NULL, anio INTEGER, mes INTEGER, concepto VARCHAR(150) NOT NULL,
+  monto_unit NUMERIC(10,2) NOT NULL DEFAULT 0, cantidad INTEGER NOT NULL DEFAULT 1, monto NUMERIC(10,2) NOT NULL DEFAULT 0,
+  igv NUMERIC(10,2) NOT NULL DEFAULT 0, total NUMERIC(10,2) NOT NULL DEFAULT 0)`))
+.then(() => pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_tes_egresos_numero ON tes_egresos(serie, numero) WHERE numero IS NOT NULL AND anulado = false AND activo = true'))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_ordenes (
+  id SERIAL PRIMARY KEY, proveedor VARCHAR(150) NOT NULL, fecha DATE NOT NULL, concepto VARCHAR(200) NOT NULL, monto NUMERIC(10,2) NOT NULL DEFAULT 0,
+  comentario TEXT, estado VARCHAR(12) NOT NULL DEFAULT 'Pendiente', creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_banco_lineas (
+  id SERIAL PRIMARY KEY, banco_id INTEGER NOT NULL, fecha DATE NOT NULL, hora VARCHAR(8), descripcion VARCHAR(250), referencia VARCHAR(60),
+  monto NUMERIC(10,2) NOT NULL DEFAULT 0, alumno_id INTEGER, estado VARCHAR(12) NOT NULL DEFAULT 'pendiente', error VARCHAR(250), pago_id INTEGER,
+  activo BOOLEAN NOT NULL DEFAULT true, creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_notas (
+  id SERIAL PRIMARY KEY, tipo VARCHAR(10) NOT NULL, talonario_id INTEGER, serie VARCHAR(10), numero INTEGER, alumno_id INTEGER NOT NULL,
+  pago_id INTEGER, fecha DATE NOT NULL, accion VARCHAR(30) NOT NULL, comentario TEXT, total NUMERIC(10,2) NOT NULL DEFAULT 0,
+  creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_nota_items (
+  id SERIAL PRIMARY KEY, nota_id INTEGER NOT NULL, pago_item_id INTEGER, provision_id INTEGER, anio INTEGER, mes INTEGER,
+  concepto VARCHAR(150) NOT NULL, monto_unit NUMERIC(10,2) NOT NULL DEFAULT 0, cantidad INTEGER NOT NULL DEFAULT 1, total NUMERIC(10,2) NOT NULL DEFAULT 0)`))
+.then(() => pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_tes_notas_numero ON tes_notas(tipo, serie, numero) WHERE numero IS NOT NULL'))
+.then(() => console.log('✅ Tablas de Tesorería (egresos, banco, notas) verificadas'))
+.catch(err => console.error('⚠️  No se pudieron verificar las tablas de Tesorería (parte 2):', err.message));
+
+// Tesorería (parte 3): envíos de comprobantes y adjuntos recibidos (vouchers de las familias).
+pool.query(`CREATE TABLE IF NOT EXISTS tes_envios (
+  id SERIAL PRIMARY KEY, tipo VARCHAR(10) NOT NULL, doc_id INTEGER NOT NULL, destinatario VARCHAR(150) NOT NULL,
+  medio VARCHAR(15) NOT NULL DEFAULT 'Correo', asunto VARCHAR(200), estado VARCHAR(12) NOT NULL DEFAULT 'Enviado',
+  creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`)
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_adjuntos_rec (
+  id SERIAL PRIMARY KEY, alumno_id INTEGER NOT NULL, provision_id INTEGER, concepto VARCHAR(150),
+  estado VARCHAR(12) NOT NULL DEFAULT 'Pendiente', nota VARCHAR(300), activo BOOLEAN NOT NULL DEFAULT true,
+  creado_por VARCHAR(120), creado_en TIMESTAMPTZ DEFAULT NOW())`))
+.then(() => pool.query(`CREATE TABLE IF NOT EXISTS tes_adjunto_archivos (
+  id SERIAL PRIMARY KEY, adjunto_id INTEGER NOT NULL, nombre VARCHAR(150), mime VARCHAR(80), datos BYTEA NOT NULL)`))
+.catch(err => console.error('⚠️  No se pudieron verificar las tablas de Tesorería (parte 3):', err.message));
+
 // Comunicados del Gerente/Directora (mensajes a grupos: cuentas y familias).
 pool.query(`CREATE TABLE IF NOT EXISTS intranet_comunicados (
   id SERIAL PRIMARY KEY,
