@@ -238,6 +238,7 @@ pool.query(`CREATE TABLE IF NOT EXISTS examenes_clave_estado (
   aprobada_en TIMESTAMP,
   PRIMARY KEY (salon_id, curso)
 )`)
+  .then(() => pool.query('ALTER TABLE examenes_clave_estado ADD COLUMN IF NOT EXISTS preguntas_validas INTEGER'))
   .then(() => console.log('✅ Tabla "examenes_clave_estado" verificada'))
   .then(() => pool.query(`
     INSERT INTO examenes_clave_estado (salon_id, curso, aprobada, aprobada_en)

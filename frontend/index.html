@@ -17039,7 +17039,7 @@ async function guardarEvaluacionTutor() {
           const g = await res.json();
           if (!res.ok) continue;
           const als = g.alumnos || [];
-          const f = { nombre: sa.nombre, digitadores: g.digitadores || [], alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa, lista: [] };
+          const f = { sid: sa.id, curso, tclave: g.config && g.config.total_clave, tpv: g.config && g.config.preguntas_validas, nombre: sa.nombre, digitadores: g.digitadores || [], alumnos: als.length, completos: 0, AD: 0, A: 0, B: 0, C: 0, suma: 0, claveOk: !!g.clave_completa, lista: [] };
           als.forEach(a => {
             const r = a.resumen;
             const ok = !!(r && r.total && r.respondidas === r.total);
@@ -17083,11 +17083,21 @@ async function guardarEvaluacionTutor() {
         const est = av >= 100 ? ['✅ Completo', '#2ecc71'] : av >= 80 ? ['🟢 Casi listo', '#2ecc71'] : av > 0 ? ['🟡 En proceso', '#f1c40f'] : ['⚪ Sin empezar', '#95a5a6'];
         const avCol = av >= 80 ? '#2ecc71' : av > 0 ? '#f1c40f' : '#95a5a6';
         const avCel = `<div style="display:flex;align-items:center;gap:6px"><div style="width:70px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden"><div style="width:${av}%;height:100%;background:${avCol}"></div></div><b>${av}%</b></div><div style="font-size:11px;color:${est[1]}">${est[0]}</div>`;
-        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px">${avCel}</td><td style="padding:6px 8px;font-size:12px;color:var(--text2)">${escTut(textoDigitadores(f))}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
+        const ctl = (usuario && usuario.rol === 'director' && f.tclave) ? `<div style="font-size:11px;color:var(--text2)">${f.tpv ? 'Se cuentan ' + f.tpv + ' de ' + f.tclave + ' preguntas · ' : ''}<a href="#" style="color:var(--accent,#5b8def)" onclick="event.preventDefault();fijarPreguntasValidas(${f.sid})">${f.tpv ? 'cambiar' : 'contar solo las primeras N'}</a></div>` : '';
+        return `<tr><td style="padding:6px 8px">${escTut(f.nombre)}${ctl}</td><td style="padding:6px 8px;text-align:center">${f.completos}/${f.alumnos}</td><td style="padding:6px 8px">${avCel}</td><td style="padding:6px 8px;font-size:12px;color:var(--text2)">${escTut(textoDigitadores(f))}</td><td style="padding:6px 8px;text-align:center">${f.AD}</td><td style="padding:6px 8px;text-align:center">${f.A}</td><td style="padding:6px 8px;text-align:center">${f.B}</td><td style="padding:6px 8px;text-align:center">${f.C}</td><td style="padding:6px 8px;text-align:center">${f.aprobados}</td><td style="padding:6px 8px">${barra}</td></tr>`;
       }).join('');
       cont.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--text2)"><th style="padding:6px 8px">Salón</th><th style="padding:6px 8px;text-align:center">Completos</th><th style="padding:6px 8px">Avance de digitación</th><th style="padding:6px 8px">Digitado por</th><th style="padding:6px 8px;text-align:center">AD</th><th style="padding:6px 8px;text-align:center">A</th><th style="padding:6px 8px;text-align:center">B</th><th style="padding:6px 8px;text-align:center">C</th><th style="padding:6px 8px;text-align:center">Aprobados</th><th style="padding:6px 8px">% aprobados</th></tr></thead><tbody>${filasHtml}</tbody></table>`;
     }
 
+
+    async function fijarPreguntasValidas(sid) {
+      const f = (dashBimDatos && dashBimDatos.filas || []).find(x => String(x.sid) === String(sid)); if (!f) return;
+      const v = prompt('¿Cuántas preguntas se cuentan en ' + f.nombre + '? (la clave tiene ' + f.tclave + '). Los alumnos con esas respondidas contarán como completos y el puntaje se calculará sobre ese número. Deja vacío para contar todas.', f.tpv || '');
+      if (v === null) return;
+      const r = await fetch('/api/examenes/preguntas-validas', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ salon_id: Number(sid), curso: f.curso, preguntas: v.trim() === '' ? null : Number(v) }) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) { alert(d.error || 'No se pudo guardar'); return; }
+      cargarDashboardBimestre();
+    }
 
     // PDF del IV Bimestre: resumen general + una pagina por salon (grafico de niveles, aprobados/desaprobados y lista de alumnos)
     function descargarPDFResumenBimestre(btn) {

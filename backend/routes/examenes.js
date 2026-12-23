@@ -121,7 +121,12 @@ async function configSalon(salon_id, curso) {
   let n = 0;
   while (conLetra.has(n + 1)) n++;
   const completa = n >= 1 && n <= max && conLetra.size === n;
-  return { ...base, letras, max, total: n, completa };
+  // El Gerente puede indicar que de ese salón solo se cuenten las primeras N preguntas (p. ej. se digitaron 20 de 25):
+  // así los alumnos con esas N respondidas cuentan como completos y el puntaje se calcula sobre N.
+  const ovRes = await db.query('SELECT preguntas_validas FROM examenes_clave_estado WHERE salon_id = $1 AND curso = $2', [salon_id, curso]);
+  const ov = ovRes.rows[0] && ovRes.rows[0].preguntas_validas;
+  const totalEf = ov && ov >= 1 && ov < n ? ov : n;
+  return { ...base, letras, max, total: totalEf, total_clave: n, preguntas_validas: ov || null, completa };
 }
 
 // Resuelve si la clave de un salón+curso está completa y, si lo está, si ya fue
@@ -250,6 +255,28 @@ router.put('/clave/lote', verificarToken, permitirRoles(...ROLES_CLAVE), async (
     res.status(500).json({ error: 'Error al guardar la clave de respuestas' });
   } finally {
     client.release();
+  }
+});
+
+// PUT /api/examenes/preguntas-validas  { salon_id, curso, preguntas }  (preguntas = null → contar todas)
+// Solo el Gerente General. Sirve cuando de un salón solo se digitaron las primeras N preguntas.
+router.put('/preguntas-validas', verificarToken, permitirRoles('director'), async (req, res) => {
+  try {
+    const { salon_id, curso } = req.body || {};
+    if (!salon_id || !curso) return res.status(400).json({ error: 'salon_id y curso son requeridos' });
+    const cfg = await configSalon(salon_id, curso);
+    if (cfg.modo !== 'puntaje') return res.status(400).json({ error: 'Esta opción es solo para los exámenes por puntaje (IV Bimestre)' });
+    let n = req.body.preguntas;
+    if (n === null || n === '' || n === undefined) n = null;
+    else { n = Number(n); if (!Number.isInteger(n) || n < 1 || n > cfg.total_clave) return res.status(400).json({ error: 'Escribe un número entre 1 y ' + cfg.total_clave }); if (n === cfg.total_clave) n = null; }
+    await db.query(`INSERT INTO examenes_clave_estado (salon_id, curso, preguntas_validas) VALUES ($1, $2, $3)
+      ON CONFLICT (salon_id, curso) DO UPDATE SET preguntas_validas = $3`, [salon_id, curso, n]);
+    registrarAuditoria({ tabla: 'examenes_clave_estado', registro_id: `${salon_id}-${curso}`, accion: 'preguntas_validas', usuario: req.usuario,
+      descripcion: `Examen ${curso}, salón ${salon_id}: ${n ? 'se cuentan solo las primeras ' + n + ' preguntas' : 'se cuentan todas las preguntas'}`, datos: { salon_id, curso, preguntas: n } });
+    const c2 = await configSalon(salon_id, curso);
+    res.json({ ok: true, total: c2.total, total_clave: c2.total_clave, preguntas_validas: c2.preguntas_validas });
+  } catch (err) {
+    res.status(500).json({ error: 'No se pudo guardar' });
   }
 });
 
